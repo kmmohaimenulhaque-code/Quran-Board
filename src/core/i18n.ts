@@ -903,3 +903,61 @@ export function formatSurahShortLabel(surahId: number, lang: LangCode): string {
   }
   return `${getOfflineCopy(lang).surahPrefix}${num} ${name}`;
 }
+
+const PASS_LABELS: Record<LangCode, string> = {
+  en: 'PASS',
+  fr: 'TOUR',
+  ar: 'تكرار',
+  es: 'PASO',
+  pt: 'PASSO',
+  de: 'DURCHG.',
+  ru: 'КРУГ',
+  zh: '第',
+  hi: 'चक्र',
+  ur: 'دور',
+  bn: 'বার',
+  id: 'ULANG',
+  ja: '反復'
+};
+
+export interface FaceBTelemetryParams {
+  currentPass: number;
+  repetition: number;
+  playbackMode: 'page' | 'surah';
+  selectedSurahId: number | null;
+  page: number;
+  verseSpan: string;
+  lang: LangCode;
+}
+
+export function formatFaceBTelemetry({
+  currentPass,
+  repetition,
+  playbackMode,
+  selectedSurahId,
+  page,
+  verseSpan,
+  lang
+}: FaceBTelemetryParams): string {
+  const passCur = formatLocalizedDigits(currentPass, lang, 2);
+  const passTot = formatLocalizedDigits(repetition, lang, 2);
+  const passLabel = PASS_LABELS[lang] ?? 'PASS';
+  const passChunk = lang === 'zh' ? `第${passCur}/${passTot}遍` : `${passLabel} ${passCur}/${passTot}`;
+
+  let scopeTag: string;
+  if (playbackMode === 'surah' && selectedSurahId !== null) {
+    const sNum = formatLocalizedDigits(selectedSurahId, lang, 3);
+    if (lang === 'zh' || lang === 'ja') {
+      scopeTag = `第${sNum}章`;
+    } else {
+      scopeTag = `${getOfflineCopy(lang).surahPrefix}${sNum}`;
+    }
+  } else {
+    const pNum = formatLocalizedDigits(page, lang, 2);
+    const pUnit = SURAH_META_UNITS[lang]?.page ?? 'P.';
+    scopeTag = `${pUnit}${pNum}`;
+  }
+
+  const localizedSpan = formatLocalizedDigits(verseSpan, lang);
+  return `${passChunk} · ${scopeTag} · ${localizedSpan}`;
+}

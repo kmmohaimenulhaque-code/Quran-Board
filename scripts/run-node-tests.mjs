@@ -571,5 +571,31 @@ test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits 
   assert.ok(css.includes('.rtl-ui .offline-header-title') && css.includes('.rtl-ui .surah-close-btn'), 'styles.css must disable letter-spacing for Arabic/Urdu Offline header & close button');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.6.4', 'package.json version must be 1.6.4');
+  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+});
+
+test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL Joining) & Quran-Board Branding', () => {
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  assert.ok(i18n.includes('formatFaceBTelemetry') && i18n.includes('PASS_LABELS'), 'i18n.ts must export formatFaceBTelemetry and PASS_LABELS');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('formatFaceBTelemetry({'), 'App.tsx must use formatFaceBTelemetry');
+  assert.ok(!app.includes('`PASS ${String('), 'App.tsx must not hardcode English PASS telemetry');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.rtl-ui .face-b-bezel .telemetry-text') && css.includes('letter-spacing: 0 !important'), 'styles.css must disable letter-spacing on Arabic/Urdu Face B telemetry');
+
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  assert.strictEqual(tauriConf.productName, 'Quran-Board', 'Tauri productName must be Quran-Board');
+  assert.strictEqual(tauriConf.app.windows[0].title, 'Quran-Board', 'Window title must be Quran-Board');
+  assert.strictEqual(tauriConf.version, '1.6.5', 'Tauri version must be 1.6.5');
+
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
+  assert.ok(wf.includes('Quran-Board-android-universal-${VERSION}.apk'), 'Android APK asset must be named Quran-Board-android-universal-<version>.apk');
+  assert.ok(wf.includes('Quran-Board-ios-unsigned-${VERSION}.ipa'), 'iOS IPA asset must be named Quran-Board-ios-unsigned-<version>.ipa');
+  assert.ok(wf.includes('Quran-Board-pwa-offline-${VERSION}.zip'), 'PWA zip asset must be named Quran-Board-pwa-offline-<version>.zip');
+  assert.ok(wf.includes('Quran-Board-pack-${{ matrix.reciter }}-${VERSION}.zip'), 'Opus pack zip must be named Quran-Board-pack-<reciter>-<version>.zip');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.6.5', 'package.json version must be 1.6.5');
 });

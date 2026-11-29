@@ -5,7 +5,8 @@ import type { Reciter, VerseEntry } from './core/types';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
 import { getReciterDisplayName, getReciterShortName, getSurahDisplayName,
-  formatLocalizedDigits, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
+  formatLocalizedDigits,
+  formatFaceBTelemetry, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
 import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
@@ -460,13 +461,15 @@ export const App: React.FC = () => {
       .filter((b) => !b.isBismillah)
       .map((b) => ({ verseKey: b.verseKey, surah: b.surah, ayah: b.ayah, textUthmani: '' }))
   );
-  const scopeTag =
-    playbackMode === 'surah' && selectedSurahId !== null
-      ? `S.${String(selectedSurahId).padStart(3, '0')}`
-      : `P.${String(store.page).padStart(2, '0')}`;
-  const telemetryLeft = `PASS ${String(store.currentPass).padStart(2, '0')}/${String(
-    store.repetition
-  ).padStart(2, '0')} · ${scopeTag} · ${verseSpan}`;
+  const telemetryLeft = formatFaceBTelemetry({
+    currentPass: store.currentPass,
+    repetition: store.repetition,
+    playbackMode,
+    selectedSurahId,
+    page: store.page,
+    verseSpan,
+    lang
+  });
 
   // Map 1-based scope indices to actual Surah Ayah numbers for Face A LEDs
   const displayRangeStart = activeScopeVerses[store.rangeStart - 1]?.ayah ?? store.rangeStart;
@@ -639,6 +642,7 @@ export const App: React.FC = () => {
           playbackRate={playbackRate}
           slateLines={slateLines}
           textScale={textScale}
+          lang={lang}
           strings={strings}
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}

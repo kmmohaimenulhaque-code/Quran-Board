@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AyahBundle, PlaybackPhase } from '../core/types';
-import type { UiStrings } from '../core/i18n';
+import { isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 
 function toArabicDigits(num: number): string {
@@ -25,6 +25,7 @@ interface RecitationSlateProps {
   playbackRate: number;
   slateLines: number;
   textScale: number;
+  lang: LangCode;
   strings: UiStrings;
   onCycleSpeed: () => void;
   onCycleLines: () => void;
@@ -42,6 +43,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   playbackRate,
   slateLines,
   textScale,
+  lang,
   strings,
   onCycleSpeed,
   onCycleLines,
@@ -283,7 +285,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
         )}
       </div>
 
-      <div className="face-b-bezel">
+      <div className="face-b-bezel" dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}>
         <span className="telemetry-text telemetry-left">
           <span
             className={`slate-status-dot ${

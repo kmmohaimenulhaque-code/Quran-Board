@@ -1,4 +1,4 @@
-name: Publish Complete Offline Quran Instrument (Desktop + Android + iOS + PWA + Opus Packs)
+name: Publish Complete Offline Quran-Board (Desktop + Android + iOS + PWA + Opus Packs)
 
 on:
   push:
@@ -61,14 +61,15 @@ jobs:
           node scripts/build-offline-packs.mjs --reciters=${{ matrix.reciter }} --format=$FORMAT --concurrency=8
       - name: Package Reciter Pack
         run: |
+          VERSION="${GITHUB_REF_NAME:-v1.6.5}"
           mkdir -p release-packs
           cd public/audio-packs
-          zip -r -0 "../../release-packs/quran-pack-${{ matrix.reciter }}.zip" "${{ matrix.reciter }}"
-          ls -lh "../../release-packs/quran-pack-${{ matrix.reciter }}.zip"
+          zip -r -0 "../../release-packs/Quran-Board-pack-${{ matrix.reciter }}-${VERSION}.zip" "${{ matrix.reciter }}"
+          ls -lh "../../release-packs/Quran-Board-pack-${{ matrix.reciter }}-${VERSION}.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: pack-${{ matrix.reciter }}
-          path: release-packs/quran-pack-${{ matrix.reciter }}.zip
+          path: release-packs/Quran-Board-pack-${{ matrix.reciter }}-*.zip
           retention-days: 7
 
   # ---------------------------------------------------------------------------
@@ -109,13 +110,14 @@ jobs:
       - name: Build Offline PWA Zip (Linux runner)
         if: matrix.os == 'ubuntu-22.04'
         run: |
+          VERSION="${GITHUB_REF_NAME:-v1.6.5}"
           npm run build
-          cd dist && zip -r ../quran-instrument-pwa-offline.zip .
+          cd dist && zip -r "../Quran-Board-pwa-offline-${VERSION}.zip" .
       - uses: actions/upload-artifact@v4
         if: matrix.os == 'ubuntu-22.04'
         with:
           name: pwa-offline-bundle
-          path: quran-instrument-pwa-offline.zip
+          path: Quran-Board-pwa-offline-*.zip
           retention-days: 7
       - name: Build Native Tauri v2 Desktop Installers
         uses: tauri-apps/tauri-action@v0
@@ -123,8 +125,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name || 'v1.0.1' }}
-          releaseName: 'Quran Instrument ${{ github.ref_name || ''v1.0.1'' }} (Complete Offline Edition)'
-          releaseBody: 'Cross-platform Tactile Quran Recitation Instrument (Windows, macOS, Linux, Android APK, iOS IPA, PWA) with all 114 Surahs and 6 Reciters including Sheikh Muhammad Hisham and Yasser Al-Dosari.'
+          releaseName: 'Quran-Board ${{ github.ref_name || ''v1.6.5'' }} (Complete Offline Edition)'
+          releaseBody: 'Cross-platform Quran-Board (Windows, macOS, Linux, Android APK, iOS IPA, PWA) with all 114 Surahs, 13 languages, and 6 Reciters including Sheikh Muhammad Hisham and Yasser Al-Dosari.'
           releaseDraft: false
           prerelease: false
 
@@ -191,13 +193,15 @@ jobs:
           BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           "$BUILD_TOOLS/zipalign" -v -p 4 "$RAW_APK" android-out/aligned.apk
           keytool -genkeypair -v -keystore android-out/release.keystore -alias quran_instrument             -keyalg RSA -keysize 2048 -validity 10000             -storepass quran123456 -keypass quran123456             -dname "CN=Quran Instrument, OU=Mobile, O=QuranInstrument, L=Dhaka, S=BD, C=BD"
-          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore             --ks-key-alias quran_instrument --ks-pass pass:quran123456 --key-pass pass:quran123456             --out android-out/quran-instrument-android-universal.apk android-out/aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose android-out/quran-instrument-android-universal.apk
-          ls -lh android-out/quran-instrument-android-universal.apk
+          VERSION="${GITHUB_REF_NAME:-v1.6.5}"
+          APK_OUT="android-out/Quran-Board-android-universal-${VERSION}.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore             --ks-key-alias quran_instrument --ks-pass pass:quran123456 --key-pass pass:quran123456             --out "$APK_OUT" android-out/aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK_OUT"
+          ls -lh "$APK_OUT"
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android-out/quran-instrument-android-universal.apk
+          path: android-out/Quran-Board-android-universal-*.apk
           retention-days: 7
 
   # ---------------------------------------------------------------------------
@@ -234,12 +238,14 @@ jobs:
           echo "Found built iOS .app: $APP_PATH"
           mkdir -p ios-ipa-stage/Payload
           cp -r "$APP_PATH" ios-ipa-stage/Payload/
-          (cd ios-ipa-stage && zip -r "$GITHUB_WORKSPACE/quran-instrument-ios-unsigned.ipa" Payload)
-          ls -lh "$GITHUB_WORKSPACE/quran-instrument-ios-unsigned.ipa"
+          VERSION="${GITHUB_REF_NAME:-v1.6.5}"
+          IPA_OUT="$GITHUB_WORKSPACE/Quran-Board-ios-unsigned-${VERSION}.ipa"
+          (cd ios-ipa-stage && zip -r "$IPA_OUT" Payload)
+          ls -lh "$IPA_OUT"
       - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: quran-instrument-ios-unsigned.ipa
+          path: Quran-Board-ios-unsigned-*.ipa
           retention-days: 7
 
   # ---------------------------------------------------------------------------
@@ -258,7 +264,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name || 'v1.0.1' }}
-          name: 'Quran Instrument Offline Release (${{ github.ref_name || ''v1.0.1'' }})'
+          name: 'Quran-Board ${{ github.ref_name || ''v1.6.5'' }} (Complete Offline Edition)'
           files: |
             release-assets/*.zip
             release-assets/*.apk

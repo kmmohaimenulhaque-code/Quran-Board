@@ -160,11 +160,31 @@ jobs:
       - run: npm ci
       - run: node scripts/sync-version.mjs
       - run: npm run generate:mushaf
+      - name: Cache Gradle & Maven Dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-android-${{ runner.os }}-${{ hashFiles('package.json', 'src-tauri/Cargo.toml') }}
+          restore-keys: |
+            gradle-android-${{ runner.os }}-
       - name: Initialize Android, Apply Custom Logo, Build & Sign Universal APK
         run: |
           npx tauri android init --ci
           npx tauri icon public/icons/icon-512.png
-          npx tauri android build --apk --target aarch64 --target armv7
+          for attempt in 1 2 3; do
+            echo "Android APK build attempt $attempt/3..."
+            if npx tauri android build --apk --target aarch64 --target armv7; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Android build failed after 3 attempts"
+              exit 1
+            fi
+            echo "Transient Gradle/Maven error (e.g. HTTP 429); retrying in 25s..."
+            sleep 25
+          done
           mkdir -p android-out
           RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
           echo "Signing APK: $RAW_APK"

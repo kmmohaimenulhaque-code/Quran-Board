@@ -485,3 +485,11 @@ test('v1.5.1 Localized 114 Surahs + Arabic/Urdu Nastaliq RTL Verification', () =
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('Noto+Nastaliq+Urdu'), 'index.html must load Noto Nastaliq Urdu');
 });
+
+test('v1.5.2 Language Popover Z-Index & Android Gradle 429 Resilience Verification', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('z-index: 999 !important') && css.includes('z-index: 1000 !important'), 'Language popover must sit above 114 Surahs & Offline drawers');
+
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
+  assert.ok(wf.includes('~/.gradle/caches') && wf.includes('for attempt in 1 2 3;'), 'Android CI must cache Gradle and retry on Maven Central HTTP 429');
+});

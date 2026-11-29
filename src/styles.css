@@ -1487,3 +1487,22 @@
     .rtl-ui .row-label {
       text-align: right;
     }
+
+
+    /* v1.5.2 Language Popover Top Stacking Context (always above 114 Surahs & Offline drawers) */
+    .slab-shell {
+      z-index: 10;
+    }
+
+    .face-dock {
+      position: relative;
+      z-index: 20;
+    }
+
+    .lang-control-wrap {
+      z-index: 999 !important;
+    }
+
+    .lang-popover {
+      z-index: 1000 !important;
+    }

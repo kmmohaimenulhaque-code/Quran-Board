@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Reciter } from '../core/types';
 import surahsJson from '../assets/data/surahs-114.json';
 import type { PlatformBridge } from '../platform/bridge';
-import { formatAyahCount, formatLocalizedDigits, getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
+import { formatAyahCount, formatLocalizedDigits, formatSurahShortLabel, getOfflineCopy, getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 
 interface SurahItem {
   id: number;
@@ -172,12 +172,22 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     [bridge]
   );
 
+  const copy = getOfflineCopy(lang);
+  const rtl = isRtlLanguage(lang);
+  const hishamRangeLabel = `${formatLocalizedDigits(2, lang)}:${formatLocalizedDigits(1, lang)}–${formatLocalizedDigits(10, lang)}`;
+  const totalSurahsLabel = formatLocalizedDigits(TOTAL_SURAHS, lang);
+  const totalAyahsLabel = formatAyahCount(TOTAL_AYAHS, lang);
+
   const handleToggleSingleSurah = async (rec: Reciter) => {
     const key = `${rec.id}-${curSurah.id}`;
+    const surahLabel = formatSurahShortLabel(curSurah.id, lang);
+    const ayahsLabel = formatAyahCount(curSurah.ayahs, lang);
+    const totalNum = formatLocalizedDigits(curSurah.ayahs, lang);
+
     if (singleRunning[key]) {
       singleAbortRefs.current[key]?.abort();
       setSingleRunning((prev) => ({ ...prev, [key]: false }));
-      setSingleNote((prev) => ({ ...prev, [key]: `Paused · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)}` }));
+      setSingleNote((prev) => ({ ...prev, [key]: copy.paused(surahLabel) }));
       return;
     }
 
@@ -187,7 +197,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     setSinglePct((prev) => ({ ...prev, [key]: 0 }));
     setSingleNote((prev) => ({
       ...prev,
-      [key]: `Caching S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (0/${curSurah.ayahs})…`
+      [key]: copy.caching(surahLabel, formatLocalizedDigits(0, lang), totalNum)
     }));
 
     try {
@@ -195,7 +205,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         setSinglePct((prev) => ({ ...prev, [key]: Math.round((done / total) * 100) }));
         setSingleNote((prev) => ({
           ...prev,
-          [key]: `Caching S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${done}/${total})…`
+          [key]: copy.caching(surahLabel, formatLocalizedDigits(done, lang), formatLocalizedDigits(total, lang))
         }));
       });
 
@@ -206,18 +216,18 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         setSinglePct((prev) => ({ ...prev, [key]: 100 }));
         setSingleNote((prev) => ({
           ...prev,
-          [key]: `Saved offline · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs}v)`
+          [key]: copy.savedOffline(surahLabel, ayahsLabel)
         }));
       } else if (res.succeeded > 0) {
         setSingleNote((prev) => ({
           ...prev,
-          [key]: `Partial (${res.succeeded}/${res.total}) · Tap to resume online`
+          [key]: copy.partial(formatLocalizedDigits(res.succeeded, lang), formatLocalizedDigits(res.total, lang))
         }));
       } else {
         setSinglePct((prev) => ({ ...prev, [key]: 0 }));
         setSingleNote((prev) => ({
           ...prev,
-          [key]: 'Offline — connect to internet to cache this Surah'
+          [key]: copy.offlineErr
         }));
       }
     } finally {
@@ -229,17 +239,18 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     const existing = fullState[rec.id];
     if (existing?.running) {
       fullAbortRefs.current[rec.id]?.abort();
+      const savedNow = countCachedSurahs(rec.id);
       setFullState((prev) => ({
         ...prev,
         [rec.id]: {
           ...(prev[rec.id] ?? {
             currentSurahId: 1,
-            currentSurahName: SURAHS[0].english,
+            currentSurahName: getSurahDisplayName(1, lang),
             currentSurahPct: 0,
-            completedSurahs: countCachedSurahs(rec.id)
+            completedSurahs: savedNow
           }),
           running: false,
-          statusNote: `Paused at ${countCachedSurahs(rec.id)}/${TOTAL_SURAHS} Surahs · Tap to resume`
+          statusNote: copy.fullPaused(formatLocalizedDigits(savedNow, lang), totalSurahsLabel)
         }
       }));
       return;
@@ -255,10 +266,10 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
       [rec.id]: {
         running: true,
         currentSurahId: 1,
-        currentSurahName: SURAHS[0].english,
+        currentSurahName: getSurahDisplayName(1, lang),
         currentSurahPct: 0,
         completedSurahs: completed,
-        statusNote: `Starting Full Quran (${completed}/${TOTAL_SURAHS} Surahs saved)…`
+        statusNote: copy.fullStarting(formatLocalizedDigits(completed, lang), totalSurahsLabel)
       }
     }));
 
@@ -267,6 +278,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
       if (ac.signal.aborted) break;
       if (isSurahMarkedCached(rec.id, surah.id)) continue;
 
+      const sLabel = formatSurahShortLabel(surah.id, lang);
       setFullState((prev) => ({
         ...prev,
         [rec.id]: {
@@ -275,7 +287,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
           currentSurahName: getSurahDisplayName(surah.id, lang),
           currentSurahPct: 0,
           completedSurahs: completed,
-          statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${getSurahDisplayName(surah.id, lang)} (0/${surah.ayahs})…`
+          statusNote: copy.caching(sLabel, formatLocalizedDigits(0, lang), formatLocalizedDigits(surah.ayahs, lang))
         }
       }));
 
@@ -289,7 +301,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
             currentSurahName: getSurahDisplayName(surah.id, lang),
             currentSurahPct: sPct,
             completedSurahs: completed,
-            statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${getSurahDisplayName(surah.id, lang)} · ${sPct}%`
+            statusNote: `${sLabel} · ${formatLocalizedDigits(sPct, lang)}%`
           }
         }));
       });
@@ -311,7 +323,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
               currentSurahName: getSurahDisplayName(surah.id, lang),
               currentSurahPct: 0,
               completedSurahs: completed,
-              statusNote: `Network offline at S.${surah.id} (${completed}/${TOTAL_SURAHS} saved) · Tap to resume`
+              statusNote: copy.fullNetOffline(sLabel, formatLocalizedDigits(completed, lang), totalSurahsLabel)
             }
           }));
           return;
@@ -326,34 +338,30 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         [rec.id]: {
           running: false,
           currentSurahId: TOTAL_SURAHS,
-          currentSurahName: SURAHS[TOTAL_SURAHS - 1].english,
+          currentSurahName: getSurahDisplayName(TOTAL_SURAHS, lang),
           currentSurahPct: finalCount === TOTAL_SURAHS ? 100 : 0,
           completedSurahs: finalCount,
           statusNote:
             finalCount === TOTAL_SURAHS
-              ? `Full Quran Offline OK · All 114 Surahs (${TOTAL_AYAHS} ayahs)`
-              : `Saved ${finalCount}/${TOTAL_SURAHS} Surahs · Tap to resume`
+              ? copy.fullAllOk(totalSurahsLabel, totalAyahsLabel)
+              : copy.fullPartialSaved(formatLocalizedDigits(finalCount, lang), totalSurahsLabel)
         }
       }));
     }
   };
 
+  const activeSurahShort = formatSurahShortLabel(curSurah.id, lang);
+  const activeAyahsLabel = formatAyahCount(curSurah.ayahs, lang);
+
   return (
-    <div className={`surah-sheet ${open ? 'open' : ''} ${isRtlLanguage(lang) ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`} dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'} aria-label={strings.offlineHeader}>
+    <div
+      className={`surah-sheet ${open ? 'open' : ''} ${rtl ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`}
+      dir={rtl ? 'rtl' : 'ltr'}
+      aria-label={strings.offlineHeader}
+    >
       <div className="surah-sheet-head">
         <img src="/favicon.png" alt="Logo" className="sheet-logo" />
-        <span
-          style={{
-            flex: 1,
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10.5px',
-            letterSpacing: '0.07em',
-            color: '#7AD8F5',
-            textTransform: 'uppercase'
-          }}
-        >
-          {strings.offlineHeader}
-        </span>
+        <span className="offline-header-title">{strings.offlineHeader}</span>
         <button type="button" className="surah-close-btn" onClick={onClose}>
           {strings.close}
         </button>
@@ -361,7 +369,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
 
       <div className="surah-list">
         <div className="offline-section-label">
-          {strings.activeSurah} · {formatLocalizedDigits(curSurah.id, lang)}. {getSurahDisplayName(curSurah.id, lang)} ({formatAyahCount(curSurah.ayahs, lang)})
+          {strings.activeSurah} · <bdi>{activeSurahShort}</bdi> (<bdi>{activeAyahsLabel}</bdi>)
         </div>
 
         {reciters.map((r) => {
@@ -370,21 +378,17 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
           const running = Boolean(singleRunning[key]);
           const pct = cached && !running ? 100 : singlePct[key] ?? 0;
           const defaultSub =
-            r.id === 1
-              ? curSurah.id === 2
-                ? `Caches S.2 Al-Baqarah (2:1–10 embedded Hisham + rest)`
-                : `Caches S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs}v · Hisham profile)`
-              : `Caches only S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs} ayahs)`;
-          const note =
-            singleNote[key] ??
-            (cached ? `Saved offline · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)}` : defaultSub);
+            r.id === 1 && curSurah.id === 2
+              ? copy.cachesHishamBaqarah(activeSurahShort, hishamRangeLabel)
+              : copy.cachesOnly(activeSurahShort, activeAyahsLabel);
+          const note = singleNote[key] ?? (cached ? copy.savedOffline(activeSurahShort) : defaultSub);
 
           return (
             <div key={`single-${r.id}`} className="offline-card">
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {formatLocalizedDigits(r.id, lang, 2)} · {getReciterDisplayName(r.id, lang)}
+                    <bdi>{formatLocalizedDigits(r.id, lang, 2)}</bdi> · <bdi>{getReciterDisplayName(r.id, lang)}</bdi>
                   </div>
                   <div className="offline-sub">{note}</div>
                 </div>
@@ -404,11 +408,12 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         })}
 
         <div className="offline-section-label" style={{ marginTop: '14px' }}>
-          {strings.fullQuranAll114} ({formatLocalizedDigits(TOTAL_AYAHS, lang)})
+          {strings.fullQuranAll114} (<bdi>{formatLocalizedDigits(TOTAL_AYAHS, lang)}</bdi>)
         </div>
 
         {reciters.map((r) => {
           const savedCount = countCachedSurahs(r.id);
+          const savedLabel = formatLocalizedDigits(savedCount, lang);
           const fs = fullState[r.id];
           const running = Boolean(fs?.running);
           const isAllDone = savedCount >= TOTAL_SURAHS;
@@ -416,17 +421,17 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
           const subText =
             fs?.statusNote ??
             (isAllDone
-              ? `Full Quran Offline OK · 114/114 Surahs saved`
+              ? copy.fullAllOk(totalSurahsLabel, totalAyahsLabel)
               : r.id === 1
-              ? `All 114 Surahs · Hisham 2:1–10 embedded + full cache (${savedCount}/114)`
-              : `All 114 Surahs (${savedCount}/${TOTAL_SURAHS} cached · resumable)`);
+              ? copy.fullHishamSub(strings.surahs114, hishamRangeLabel, savedLabel, totalSurahsLabel)
+              : copy.fullDefaultSub(strings.surahs114, savedLabel, totalSurahsLabel));
 
           return (
             <div key={`full-${r.id}`} className="offline-card offline-card-full">
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {formatLocalizedDigits(r.id, lang, 2)} · {getReciterDisplayName(r.id, lang)} ({strings.surahs114})
+                    <bdi>{formatLocalizedDigits(r.id, lang, 2)}</bdi> · <bdi>{getReciterDisplayName(r.id, lang)}</bdi> (<bdi>{strings.surahs114}</bdi>)
                   </div>
                   <div className="offline-sub">{subText}</div>
                 </div>
@@ -440,22 +445,20 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
                     : isAllDone
                     ? strings.all114Ok
                     : savedCount > 0
-                    ? `${strings.resume} ${formatLocalizedDigits(savedCount, lang)}/${formatLocalizedDigits(TOTAL_SURAHS, lang)}`
+                    ? `${strings.resume} ${savedLabel}/${totalSurahsLabel}`
                     : strings.cacheAll114}
                 </button>
               </div>
-              {/* Overall 114-Surah progress bar */}
               <div className="offline-progress-track">
                 <div className="offline-progress-fill" style={{ width: `${overallPct}%` }} />
               </div>
-              {/* Active Surah sub-progress bar while downloading */}
               {running && fs && (
                 <div className="offline-sub-progress">
                   <span className="offline-sub-label">
-                    {formatLocalizedDigits(fs.currentSurahId, lang, 3)} · {fs.currentSurahName}
+                    <bdi>{formatLocalizedDigits(fs.currentSurahId, lang, 3)}</bdi> · <bdi>{fs.currentSurahName}</bdi>
                   </span>
                   <div className="offline-progress-track mini">
-                    <div className="offline-progress-fill cyan" style={{ width: `${formatLocalizedDigits(fs.currentSurahPct, lang)}%` }} />
+                    <div className="offline-progress-fill cyan" style={{ width: `${fs.currentSurahPct}%` }} />
                   </div>
                   <span className="offline-sub-pct">{formatLocalizedDigits(fs.currentSurahPct, lang)}%</span>
                 </div>

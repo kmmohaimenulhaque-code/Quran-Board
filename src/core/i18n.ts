@@ -140,7 +140,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     offlineHeader: 'الصوت دون إنترنت',
     activeSurah: 'السورة الحالية',
     fullQuranAll114: 'المصحف الكامل · ١١٤ سورة',
-    cacheSurahPrefix: 'حفظ س.',
+    cacheSurahPrefix: 'حفظ سورة ',
     cacheAll114: 'حفظ ١١٤',
     pause: 'إيقاف',
     resume: 'استئناف',
@@ -329,7 +329,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     offlineHeader: 'آف لائن آڈیو',
     activeSurah: 'موجودہ سورت',
     fullQuranAll114: 'مکمل قرآن · ۱۱۴ سورتیں',
-    cacheSurahPrefix: 'محفوظ س.',
+    cacheSurahPrefix: 'محفوظ سورت ',
     cacheAll114: 'تمام ۱۱۴',
     pause: 'وقفہ',
     resume: 'جاری',
@@ -647,4 +647,259 @@ export function formatSurahMeta(startPage: number, ayahs: number, lang: LangCode
   const pageNum = formatLocalizedDigits(startPage, lang, 3);
   const ayahNum = formatLocalizedDigits(ayahs, lang);
   return `${units.page}${pageNum} · ${ayahNum}${units.verse}`;
+}
+
+export interface OfflineCopy {
+  surahPrefix: string;
+  cachesOnly: (surahLabel: string, ayahsLabel: string) => string;
+  cachesHishamBaqarah: (surahLabel: string, rangeLabel: string) => string;
+  savedOffline: (surahLabel: string, ayahsLabel?: string) => string;
+  caching: (surahLabel: string, done: string, total: string) => string;
+  paused: (surahLabel: string) => string;
+  partial: (done: string, total: string) => string;
+  offlineErr: string;
+  fullAllOk: (totalSurahs: string, totalAyahs: string) => string;
+  fullHishamSub: (allLabel: string, rangeLabel: string, done: string, total: string) => string;
+  fullDefaultSub: (allLabel: string, done: string, total: string) => string;
+  fullStarting: (done: string, total: string) => string;
+  fullPaused: (done: string, total: string) => string;
+  fullNetOffline: (surahLabel: string, done: string, total: string) => string;
+  fullPartialSaved: (done: string, total: string) => string;
+}
+
+const OFFLINE_COPY: Record<LangCode, OfflineCopy> = {
+  en: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Caches only ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Caches ${s} (${r} embedded + rest)`,
+    savedOffline: (s, a) => (a ? `Saved offline · ${s} (${a})` : `Saved offline · ${s}`),
+    caching: (s, d, t) => `Caching ${s} (${d}/${t})…`,
+    paused: (s) => `Paused · ${s}`,
+    partial: (d, t) => `Partial (${d}/${t}) · Tap to resume online`,
+    offlineErr: 'Offline — connect to internet to cache this Surah',
+    fullAllOk: (n, a) => `Full Quran offline OK · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} embedded + full cache (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} cached · resumable)`,
+    fullStarting: (d, t) => `Starting Full Quran (${d}/${t} saved)…`,
+    fullPaused: (d, t) => `Paused at ${d}/${t} · Tap to resume`,
+    fullNetOffline: (s, d, t) => `Offline at ${s} (${d}/${t} saved) · Tap to resume`,
+    fullPartialSaved: (d, t) => `Saved ${d}/${t} · Tap to resume`
+  },
+  fr: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Met en cache uniquement ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Met en cache ${s} (${r} inclus + reste)`,
+    savedOffline: (s, a) => (a ? `Enregistré hors ligne · ${s} (${a})` : `Enregistré hors ligne · ${s}`),
+    caching: (s, d, t) => `Mise en cache ${s} (${d}/${t})…`,
+    paused: (s) => `En pause · ${s}`,
+    partial: (d, t) => `Partiel (${d}/${t}) · Touchez pour reprendre`,
+    offlineErr: 'Hors ligne — connectez-vous pour enregistrer cette sourate',
+    fullAllOk: (n, a) => `Coran complet prêt · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} inclus + cache complet (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} en cache · reprenable)`,
+    fullStarting: (d, t) => `Démarrage (${d}/${t} enregistrées)…`,
+    fullPaused: (d, t) => `En pause à ${d}/${t} · Touchez pour reprendre`,
+    fullNetOffline: (s, d, t) => `Hors ligne à ${s} (${d}/${t}) · Touchez pour reprendre`,
+    fullPartialSaved: (d, t) => `${d}/${t} enregistrées · Touchez pour reprendre`
+  },
+  ar: {
+    surahPrefix: 'سورة ',
+    cachesOnly: (s, a) => `يحفظ ${s} فقط (${a})`,
+    cachesHishamBaqarah: (s, r) => `يحفظ ${s} (${r} مدمجة + الباقي)`,
+    savedOffline: (s, a) => (a ? `محفوظ دون إنترنت · ${s} (${a})` : `محفوظ دون إنترنت · ${s}`),
+    caching: (s, d, t) => `جارٍ حفظ ${s} (${d}/${t})…`,
+    paused: (s) => `متوقف مؤقتاً · ${s}`,
+    partial: (d, t) => `محفوظ جزئياً (${d}/${t}) · اضغط للاستكمال`,
+    offlineErr: 'دون إنترنت — اتصل بالإنترنت لحفظ هذه السورة',
+    fullAllOk: (n, a) => `القرآن كاملاً جاهز دون إنترنت · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} مدمجة + حفظ كامل (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} محفوظة · قابل للاستكمال)`,
+    fullStarting: (d, t) => `بدء حفظ القرآن كاملاً (${d}/${t})…`,
+    fullPaused: (d, t) => `متوقف عند ${d}/${t} · اضغط للاستكمال`,
+    fullNetOffline: (s, d, t) => `انقطع الاتصال عند ${s} (${d}/${t}) · اضغط للاستكمال`,
+    fullPartialSaved: (d, t) => `تم حفظ ${d}/${t} · اضغط للاستكمال`
+  },
+  es: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Guarda solo ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Guarda ${s} (${r} incluidas + resto)`,
+    savedOffline: (s, a) => (a ? `Guardado sin conexión · ${s} (${a})` : `Guardado sin conexión · ${s}`),
+    caching: (s, d, t) => `Guardando ${s} (${d}/${t})…`,
+    paused: (s) => `En pausa · ${s}`,
+    partial: (d, t) => `Parcial (${d}/${t}) · Toca para reanudar`,
+    offlineErr: 'Sin conexión — conéctate para guardar esta sura',
+    fullAllOk: (n, a) => `Corán completo listo · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} incluidas + caché completa (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} guardadas · reanudable)`,
+    fullStarting: (d, t) => `Iniciando Corán completo (${d}/${t})…`,
+    fullPaused: (d, t) => `Pausado en ${d}/${t} · Toca para reanudar`,
+    fullNetOffline: (s, d, t) => `Sin red en ${s} (${d}/${t}) · Toca para reanudar`,
+    fullPartialSaved: (d, t) => `Guardadas ${d}/${t} · Toca para reanudar`
+  },
+  pt: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Salva apenas ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Salva ${s} (${r} integrados + restante)`,
+    savedOffline: (s, a) => (a ? `Salvo offline · ${s} (${a})` : `Salvo offline · ${s}`),
+    caching: (s, d, t) => `Salvando ${s} (${d}/${t})…`,
+    paused: (s) => `Pausado · ${s}`,
+    partial: (d, t) => `Parcial (${d}/${t}) · Toque para retomar`,
+    offlineErr: 'Offline — conecte-se à internet para salvar esta surata',
+    fullAllOk: (n, a) => `Alcorão completo offline · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} integrados + cache total (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} salvas · retomável)`,
+    fullStarting: (d, t) => `Iniciando Alcorão completo (${d}/${t})…`,
+    fullPaused: (d, t) => `Pausado em ${d}/${t} · Toque para retomar`,
+    fullNetOffline: (s, d, t) => `Sem rede em ${s} (${d}/${t}) · Toque para retomar`,
+    fullPartialSaved: (d, t) => `Salvas ${d}/${t} · Toque para retomar`
+  },
+  de: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Speichert nur ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Speichert ${s} (${r} eingebettet + Rest)`,
+    savedOffline: (s, a) => (a ? `Offline gespeichert · ${s} (${a})` : `Offline gespeichert · ${s}`),
+    caching: (s, d, t) => `Speichere ${s} (${d}/${t})…`,
+    paused: (s) => `Pausiert · ${s}`,
+    partial: (d, t) => `Teilweise (${d}/${t}) · Tippen zum Fortsetzen`,
+    offlineErr: 'Offline — für diese Sure mit dem Internet verbinden',
+    fullAllOk: (n, a) => `Gesamter Koran offline · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} eingebettet + Vollspeicher (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} gespeichert · fortsetzbar)`,
+    fullStarting: (d, t) => `Starte gesamten Koran (${d}/${t})…`,
+    fullPaused: (d, t) => `Pausiert bei ${d}/${t} · Tippen zum Fortsetzen`,
+    fullNetOffline: (s, d, t) => `Offline bei ${s} (${d}/${t}) · Tippen zum Fortsetzen`,
+    fullPartialSaved: (d, t) => `${d}/${t} gespeichert · Tippen zum Fortsetzen`
+  },
+  ru: {
+    surahPrefix: 'С.',
+    cachesOnly: (s, a) => `Кэширует только ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Кэширует ${s} (${r} встроено + остальное)`,
+    savedOffline: (s, a) => (a ? `Сохранено офлайн · ${s} (${a})` : `Сохранено офлайн · ${s}`),
+    caching: (s, d, t) => `Загрузка ${s} (${d}/${t})…`,
+    paused: (s) => `Пауза · ${s}`,
+    partial: (d, t) => `Частично (${d}/${t}) · Нажмите для продолжения`,
+    offlineErr: 'Нет сети — подключитесь к интернету для сохранения',
+    fullAllOk: (n, a) => `Весь Коран офлайн · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} встроено + полный кэш (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} сохранено · с докачкой)`,
+    fullStarting: (d, t) => `Запуск загрузки (${d}/${t})…`,
+    fullPaused: (d, t) => `Пауза на ${d}/${t} · Нажмите для продолжения`,
+    fullNetOffline: (s, d, t) => `Нет сети на ${s} (${d}/${t}) · Нажмите для продолжения`,
+    fullPartialSaved: (d, t) => `Сохранено ${d}/${t} · Нажмите для продолжения`
+  },
+  zh: {
+    surahPrefix: '第',
+    cachesOnly: (s, a) => `仅缓存 ${s}（${a}）`,
+    cachesHishamBaqarah: (s, r) => `缓存 ${s}（内置 ${r} + 其余部分）`,
+    savedOffline: (s, a) => (a ? `已离线保存 · ${s}（${a}）` : `已离线保存 · ${s}`),
+    caching: (s, d, t) => `正在缓存 ${s}（${d}/${t}）…`,
+    paused: (s) => `已暂停 · ${s}`,
+    partial: (d, t) => `部分完成（${d}/${t}）· 点击继续`,
+    offlineErr: '当前离线 — 请联网后缓存本章',
+    fullAllOk: (n, a) => `全古兰经离线就绪 · ${n}/${n}（${a}）`,
+    fullHishamSub: (all, r, d, t) => `${all} · 内置 ${r} + 完整缓存（${d}/${t}）`,
+    fullDefaultSub: (all, d, t) => `${all}（已缓存 ${d}/${t} · 支持断点续传）`,
+    fullStarting: (d, t) => `开始缓存全古兰经（${d}/${t}）…`,
+    fullPaused: (d, t) => `已暂停于 ${d}/${t} · 点击继续`,
+    fullNetOffline: (s, d, t) => `网络中断于 ${s}（${d}/${t}）· 点击继续`,
+    fullPartialSaved: (d, t) => `已保存 ${d}/${t} · 点击继续`
+  },
+  hi: {
+    surahPrefix: 'सू.',
+    cachesOnly: (s, a) => `केवल ${s} सहेजता है (${a})`,
+    cachesHishamBaqarah: (s, r) => `${s} सहेजता है (${r} अंतर्निहित + शेष)`,
+    savedOffline: (s, a) => (a ? `ऑफ़लाइन सहेजा गया · ${s} (${a})` : `ऑफ़लाइन सहेजा गया · ${s}`),
+    caching: (s, d, t) => `${s} सहेजा जा रहा है (${d}/${t})…`,
+    paused: (s) => `रोका गया · ${s}`,
+    partial: (d, t) => `आंशिक (${d}/${t}) · जारी रखने के लिए टैप करें`,
+    offlineErr: 'ऑफ़लाइन — इस सूरह को सहेजने के लिए इंटरनेट से जुड़ें',
+    fullAllOk: (n, a) => `पूर्ण क़ुरआन ऑफ़लाइन तैयार · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} अंतर्निहित + पूर्ण कैश (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} सहेजे गए · फिर से शुरू योग्य)`,
+    fullStarting: (d, t) => `पूर्ण क़ुरआन शुरू (${d}/${t})…`,
+    fullPaused: (d, t) => `${d}/${t} पर रुका · जारी रखने के लिए टैप करें`,
+    fullNetOffline: (s, d, t) => `${s} पर नेटवर्क बंद (${d}/${t}) · टैप करें`,
+    fullPartialSaved: (d, t) => `${d}/${t} सहेजे गए · जारी रखने के लिए टैप करें`
+  },
+  ur: {
+    surahPrefix: 'سورت ',
+    cachesOnly: (s, a) => `صرف ${s} محفوظ کرتا ہے (${a})`,
+    cachesHishamBaqarah: (s, r) => `${s} محفوظ کرتا ہے (${r} شامل + باقی)`,
+    savedOffline: (s, a) => (a ? `آف لائن محفوظ · ${s} (${a})` : `آف لائن محفوظ · ${s}`),
+    caching: (s, d, t) => `${s} محفوظ ہو رہی ہے (${d}/${t})…`,
+    paused: (s) => `رکا ہوا · ${s}`,
+    partial: (d, t) => `جزوی (${d}/${t}) · جاری رکھنے کے لیے ٹیپ کریں`,
+    offlineErr: 'آف لائن — یہ سورت محفوظ کرنے کے لیے انٹرنیٹ سے جڑیں',
+    fullAllOk: (n, a) => `مکمل قرآن آف لائن تیار · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} شامل + مکمل کیش (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} محفوظ · قابلِ تسلسل)`,
+    fullStarting: (d, t) => `مکمل قرآن شروع (${d}/${t})…`,
+    fullPaused: (d, t) => `${d}/${t} پر رکا · جاری رکھنے کے لیے ٹیپ کریں`,
+    fullNetOffline: (s, d, t) => `${s} پر نیٹ ورک بند (${d}/${t}) · ٹیپ کریں`,
+    fullPartialSaved: (d, t) => `${d}/${t} محفوظ · جاری رکھنے کے لیے ٹیپ کریں`
+  },
+  bn: {
+    surahPrefix: 'সূরা ',
+    cachesOnly: (s, a) => `শুধু ${s} সংরক্ষণ করে (${a})`,
+    cachesHishamBaqarah: (s, r) => `${s} সংরক্ষণ করে (${r} অন্তর্ভুক্ত + বাকি)`,
+    savedOffline: (s, a) => (a ? `অফলাইনে সংরক্ষিত · ${s} (${a})` : `অফলাইনে সংরক্ষিত · ${s}`),
+    caching: (s, d, t) => `${s} সংরক্ষণ হচ্ছে (${d}/${t})…`,
+    paused: (s) => `বিরতি · ${s}`,
+    partial: (d, t) => `আংশিক (${d}/${t}) · পুনরায় শুরু করতে ট্যাপ করুন`,
+    offlineErr: 'অফলাইন — এই সূরা সংরক্ষণ করতে ইন্টারনেটে যুক্ত হোন',
+    fullAllOk: (n, a) => `সম্পূর্ণ কুরআন অফলাইনে প্রস্তুত · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} অন্তর্ভুক্ত + পূর্ণ ক্যাশ (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} সংরক্ষিত · পুনরায় শুরুযোগ্য)`,
+    fullStarting: (d, t) => `সম্পূর্ণ কুরআন শুরু (${d}/${t})…`,
+    fullPaused: (d, t) => `${d}/${t} এ বিরতি · পুনরায় শুরু করতে ট্যাপ করুন`,
+    fullNetOffline: (s, d, t) => `${s} এ নেটওয়ার্ক বিচ্ছিন্ন (${d}/${t}) · ট্যাপ করুন`,
+    fullPartialSaved: (d, t) => `${d}/${t} সংরক্ষিত · পুনরায় শুরু করতে ট্যাপ করুন`
+  },
+  id: {
+    surahPrefix: 'S.',
+    cachesOnly: (s, a) => `Menyimpan hanya ${s} (${a})`,
+    cachesHishamBaqarah: (s, r) => `Menyimpan ${s} (${r} tertanam + sisa)`,
+    savedOffline: (s, a) => (a ? `Tersimpan offline · ${s} (${a})` : `Tersimpan offline · ${s}`),
+    caching: (s, d, t) => `Menyimpan ${s} (${d}/${t})…`,
+    paused: (s) => `Dijeda · ${s}`,
+    partial: (d, t) => `Sebagian (${d}/${t}) · Ketuk untuk melanjutkan`,
+    offlineErr: 'Offline — hubungkan ke internet untuk menyimpan surah ini',
+    fullAllOk: (n, a) => `Al-Qur'an lengkap offline · ${n}/${n} (${a})`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} tertanam + cache penuh (${d}/${t})`,
+    fullDefaultSub: (all, d, t) => `${all} (${d}/${t} tersimpan · dapat dilanjutkan)`,
+    fullStarting: (d, t) => `Memulai Al-Qur'an lengkap (${d}/${t})…`,
+    fullPaused: (d, t) => `Dijeda di ${d}/${t} · Ketuk untuk melanjutkan`,
+    fullNetOffline: (s, d, t) => `Jaringan terputus di ${s} (${d}/${t}) · Ketuk untuk lanjut`,
+    fullPartialSaved: (d, t) => `Tersimpan ${d}/${t} · Ketuk untuk melanjutkan`
+  },
+  ja: {
+    surahPrefix: '第',
+    cachesOnly: (s, a) => `${s} のみ保存（${a}）`,
+    cachesHishamBaqarah: (s, r) => `${s} を保存（${r} 内蔵＋残り）`,
+    savedOffline: (s, a) => (a ? `オフライン保存済 · ${s}（${a}）` : `オフライン保存済 · ${s}`),
+    caching: (s, d, t) => `${s} を保存中（${d}/${t}）…`,
+    paused: (s) => `一時停止 · ${s}`,
+    partial: (d, t) => `一部保存（${d}/${t}）· タップで再開`,
+    offlineErr: 'オフライン — この章を保存するにはネットに接続してください',
+    fullAllOk: (n, a) => `全クルアーン保存完了 · ${n}/${n}（${a}）`,
+    fullHishamSub: (all, r, d, t) => `${all} · ${r} 内蔵＋全保存（${d}/${t}）`,
+    fullDefaultSub: (all, d, t) => `${all}（${d}/${t} 保存済 · 再開可能）`,
+    fullStarting: (d, t) => `全クルアーン保存開始（${d}/${t}）…`,
+    fullPaused: (d, t) => `${d}/${t} で一時停止 · タップで再開`,
+    fullNetOffline: (s, d, t) => `${s} で通信切断（${d}/${t}）· タップで再開`,
+    fullPartialSaved: (d, t) => `${d}/${t} 保存済 · タップで再開`
+  }
+};
+
+export function getOfflineCopy(lang: LangCode): OfflineCopy {
+  return OFFLINE_COPY[lang] ?? OFFLINE_COPY.en;
+}
+
+export function formatSurahShortLabel(surahId: number, lang: LangCode): string {
+  const num = formatLocalizedDigits(surahId, lang);
+  const name = getSurahDisplayName(surahId, lang);
+  if (lang === 'zh' || lang === 'ja') {
+    return `第${num}章 ${name}`;
+  }
+  return `${getOfflineCopy(lang).surahPrefix}${num} ${name}`;
 }

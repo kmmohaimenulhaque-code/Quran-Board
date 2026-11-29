@@ -553,5 +553,23 @@ test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Saf
   assert.ok(html.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.6.3', 'package.json version must be 1.6.3');
+  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+});
+
+test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits + RTL Joining Fix)', () => {
+  const od = fs.readFileSync(path.join(root, 'src/ui/OfflineDrawer.tsx'), 'utf8');
+  for (const forbidden of ['Caches only S.', 'Caches S.2 Al-Baqarah', 'All 114 Surahs (', 'Full Quran Offline OK', "letterSpacing: '0.07em'"]) {
+    assert.ok(!od.includes(forbidden), `OfflineDrawer.tsx must not contain hardcoded English/inline letter-spacing: ${forbidden}`);
+  }
+  assert.ok(od.includes('getOfflineCopy(lang)') && od.includes('className="offline-header-title"'), 'OfflineDrawer must use getOfflineCopy and .offline-header-title');
+
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  assert.ok(i18n.includes('OFFLINE_COPY') && i18n.includes('formatSurahShortLabel'), 'i18n.ts must define OFFLINE_COPY and formatSurahShortLabel');
+  assert.ok(i18n.includes("cacheSurahPrefix: 'حفظ سورة '") && i18n.includes("cacheSurahPrefix: 'محفوظ سورت '"), 'Arabic/Urdu cacheSurahPrefix must avoid period-before-digit bidi flip');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.rtl-ui .offline-header-title') && css.includes('.rtl-ui .surah-close-btn'), 'styles.css must disable letter-spacing for Arabic/Urdu Offline header & close button');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.6.4', 'package.json version must be 1.6.4');
 });

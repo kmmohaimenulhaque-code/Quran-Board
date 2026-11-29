@@ -1698,3 +1698,67 @@
         margin-top: 2px;
       }
     }
+
+
+    /* v1.6.4 Offline Drawer Full i18n Typography & Arabic/Urdu Letter-Joining Fix */
+    .offline-header-title {
+      flex: 1;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      color: #7AD8F5;
+      text-transform: uppercase;
+    }
+
+    .rtl-ui .offline-header-title,
+    .rtl-ui .surah-close-btn,
+    .rtl-ui .offline-sub,
+    .rtl-ui .offline-sub-label,
+    .rtl-ui .offline-sub-pct {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    .rtl-ui .offline-header-title {
+      font-size: 14px;
+    }
+
+    .rtl-ui .surah-close-btn {
+      font-size: 12.5px;
+    }
+
+    .urdu-ui .offline-header-title,
+    .urdu-ui .surah-close-btn,
+    .urdu-ui .offline-sub,
+    .urdu-ui .offline-sub-label,
+    .urdu-ui .offline-sub-pct {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif !important;
+      letter-spacing: 0 !important;
+      line-height: 1.75;
+    }
+
+    .lang-bn .offline-header-title,
+    .lang-bn .offline-sub,
+    .lang-bn .surah-close-btn {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .lang-hi .offline-header-title,
+    .lang-hi .offline-sub,
+    .lang-hi .surah-close-btn {
+      font-family: 'Noto Sans Devanagari', 'Hind', sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .lang-zh .offline-header-title,
+    .lang-zh .offline-sub,
+    .lang-ja .offline-header-title,
+    .lang-ja .offline-sub {
+      font-family: 'Noto Sans SC', 'Noto Sans JP', 'PingFang SC', 'Hiragino Sans', sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }

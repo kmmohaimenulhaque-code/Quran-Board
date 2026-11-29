@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AyahBundle, PlaybackPhase } from '../core/types';
+import type { UiStrings } from '../core/i18n';
 import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 
 function toArabicDigits(num: number): string {
@@ -24,6 +25,7 @@ interface RecitationSlateProps {
   playbackRate: number;
   slateLines: number;
   textScale: number;
+  strings: UiStrings;
   onCycleSpeed: () => void;
   onCycleLines: () => void;
   onStepTextScale: (delta: 1 | -1) => void;
@@ -40,6 +42,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   playbackRate,
   slateLines,
   textScale,
+  strings,
   onCycleSpeed,
   onCycleLines,
   onStepTextScale,
@@ -187,7 +190,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
         </div>
 
         <button type="button" className="slate-pill deck-pill" onClick={onStopAndFlip}>
-          ↺ DECK
+          {strings.deck}
         </button>
       </div>
 
@@ -275,7 +278,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
               scrollToActiveWord('smooth', true);
             }}
           >
-            ↓ LIVE
+            {strings.live}
           </button>
         )}
       </div>

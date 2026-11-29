@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import surahsJson from '../assets/data/surahs-114.json';
+import { getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 
 export interface SurahMeta {
   id: number;
@@ -16,6 +17,8 @@ interface SurahDrawerProps {
   currentPage: number;
   selectedSurahId: number | null;
   playbackMode: 'page' | 'surah';
+  lang: LangCode;
+  strings: UiStrings;
   onChangeMode: (mode: 'page' | 'surah') => void;
   onSelectSurah: (surahId: number, startPage: number) => void;
   onClose: () => void;
@@ -26,11 +29,14 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
   currentPage,
   selectedSurahId,
   playbackMode,
+  lang,
+  strings,
   onChangeMode,
   onSelectSurah,
   onClose
 }) => {
   const [query, setQuery] = useState('');
+  const rtl = isRtlLanguage(lang);
 
   const activeSurahId = useMemo(() => {
     if (selectedSurahId !== null) return selectedSurahId;
@@ -45,13 +51,23 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return SURAHS;
-    return SURAHS.filter(
-      (s) => String(s.id) === q || s.english.toLowerCase().includes(q) || s.arabic.includes(q)
-    );
-  }, [query]);
+    return SURAHS.filter((s) => {
+      const loc = getSurahDisplayName(s.id, lang).toLowerCase();
+      return (
+        String(s.id) === q ||
+        loc.includes(q) ||
+        s.english.toLowerCase().includes(q) ||
+        s.arabic.includes(query.trim())
+      );
+    });
+  }, [query, lang]);
 
   return (
-    <div className={`surah-sheet ${open ? 'open' : ''}`} aria-label="All 114 Surahs">
+    <div
+      className={`surah-sheet ${open ? 'open' : ''} ${rtl ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`}
+      dir={rtl ? 'rtl' : 'ltr'}
+      aria-label={strings.surahs114}
+    >
       <div className="surah-sheet-head">
         <img src="/favicon.png" alt="Logo" className="sheet-logo" />
         <div className="surah-search-wrap">
@@ -60,7 +76,7 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
             className="surah-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search 114 Surahs (e.g. Baqarah, 36, يس)..."
+            placeholder={strings.searchPlaceholder}
           />
           {query.length > 0 && (
             <button
@@ -74,7 +90,7 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
           )}
         </div>
         <button type="button" className="surah-close-btn" onClick={onClose}>
-          ESC
+          {strings.close}
         </button>
       </div>
       <div className="mode-bar" role="group" aria-label="Playback Scope Mode">
@@ -83,35 +99,38 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
           className={`mode-pill ${playbackMode === 'page' ? 'active' : ''}`}
           onClick={() => onChangeMode('page')}
         >
-          Page Range Mode
+          {strings.pageRangeMode}
         </button>
         <button
           type="button"
           className={`mode-pill ${playbackMode === 'surah' ? 'active' : ''}`}
           onClick={() => onChangeMode('surah')}
         >
-          Full Surah Mode
+          {strings.fullSurahMode}
         </button>
       </div>
       <div className="surah-list">
-        {filtered.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`surah-item ${s.id === activeSurahId ? 'current' : ''}`}
-            onClick={() => {
-              onSelectSurah(s.id, s.startPage);
-              onClose();
-            }}
-          >
-            <span className="surah-num">{String(s.id).padStart(3, '0')}</span>
-            <span className="surah-en">{s.english}</span>
-            <span className="surah-ar">{s.arabic}</span>
-            <span className="surah-meta">
-              P.{String(s.startPage).padStart(3, '0')} · {s.ayahs}v
-            </span>
-          </button>
-        ))}
+        {filtered.map((s) => {
+          const localizedName = getSurahDisplayName(s.id, lang);
+          return (
+            <button
+              key={s.id}
+              type="button"
+              className={`surah-item ${s.id === activeSurahId ? 'current' : ''}`}
+              onClick={() => {
+                onSelectSurah(s.id, s.startPage);
+                onClose();
+              }}
+            >
+              <span className="surah-num">{String(s.id).padStart(3, '0')}</span>
+              <span className="surah-en">{localizedName}</span>
+              {lang !== 'ar' && <span className="surah-ar">{s.arabic}</span>}
+              <span className="surah-meta" dir="ltr">
+                P.{String(s.startPage).padStart(3, '0')} · {s.ayahs}v
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

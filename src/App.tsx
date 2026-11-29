@@ -4,6 +4,7 @@ import surahsJson from './assets/data/surahs-114.json';
 import type { Reciter, VerseEntry } from './core/types';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
+import { getReciterDisplayName, getReciterShortName, getSurahDisplayName, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
 import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
@@ -40,11 +41,16 @@ function loadDisplayPrefs(): { slateLines: number; textScale: number } {
 
 export const App: React.FC = () => {
   const store = useInstrumentStore();
-  const [bezelPeek, setBezelPeek] = useState<string | null>('01 · Qari Muhammad Shamim · Al-Baqarah');
+  const [bezelPeek, setBezelPeek] = useState<string | null>(() => {
+    const initialLang = loadSavedLanguage();
+    return `01 · ${getReciterDisplayName(1, initialLang)} · ${getSurahDisplayName(2, initialLang)}`;
+  });
   const [peekError, setPeekError] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [slateLines, setSlateLines] = useState<number>(() => loadDisplayPrefs().slateLines);
   const [textScale, setTextScale] = useState<number>(() => loadDisplayPrefs().textScale);
+  const [lang, setLang] = useState<LangCode>(() => loadSavedLanguage());
+  const strings = UI_TRANSLATIONS[lang];
   const [playbackMode, setPlaybackMode] = useState<'page' | 'surah'>('page');
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline'>('none');
@@ -163,7 +169,7 @@ export const App: React.FC = () => {
       const span = formatTelemetryRange(sliced);
       const firstSurah = SURAHS[sliced[0].surah - 1];
       const sameSurah = sliced[0].surah === sliced[sliced.length - 1].surah;
-      const label = sameSurah && firstSurah ? `${firstSurah.english} · ${span}` : span;
+      const label = sameSurah && firstSurah ? `${getSurahDisplayName(firstSurah.id, lang)} · ${span}` : span;
       showPeek(`P.${String(pageNum).padStart(3, '0')} · ${label}`);
     },
     [showPeek]
@@ -479,6 +485,13 @@ export const App: React.FC = () => {
       <Chassis
         flipped={flipped}
         activeTab={activeTab}
+        lang={lang}
+        strings={strings}
+        onSelectLanguage={(code) => {
+          playMechanicalClick();
+          setLang(code);
+          saveLanguage(code);
+        }}
         edgeClassName={edgeClassName}
         onSelectFaceA={handleStopAndFlip}
         onSelectFaceB={handleStart}
@@ -506,6 +519,8 @@ export const App: React.FC = () => {
               currentPage={store.page}
               selectedSurahId={selectedSurahId}
               playbackMode={playbackMode}
+              lang={lang}
+              strings={strings}
               onChangeMode={(m) => {
                 playMechanicalClick();
                 setPlaybackMode(m);
@@ -527,7 +542,7 @@ export const App: React.FC = () => {
                   const totalAyahs = cachedSurah?.length ?? sr?.ayahs ?? store.pageMaxVerse;
                   store.setPageRange(startPage, totalAyahs, 1, totalAyahs);
                   if (cachedSurah) setActiveScopeVerses(cachedSurah);
-                  if (sr) showPeek(`FULL SURAH · ${sr.english} (1–${sr.ayahs})`);
+                  if (sr) showPeek(`FULL SURAH · ${getSurahDisplayName(sr.id, lang)} (1–${sr.ayahs})`);
                 } else {
                   const cachedPage = provider.getCachedPageVerses(startPage);
                   if (cachedPage && cachedPage.length > 0) {
@@ -538,11 +553,11 @@ export const App: React.FC = () => {
                       showScopePeek(cachedPage, startPage, slice.rangeStart, slice.rangeEnd);
                     } else {
                       store.setPage(startPage, cachedPage.length);
-                      if (sr) showPeek(`P.${String(startPage).padStart(3, '0')} · ${sr.english} (${sr.ayahs}v)`);
+                      if (sr) showPeek(`P.${String(startPage).padStart(3, '0')} · ${getSurahDisplayName(sr.id, lang)} (${sr.ayahs}v)`);
                     }
                   } else {
                     store.setPage(startPage, store.pageMaxVerse);
-                    if (sr) showPeek(`P.${String(startPage).padStart(3, '0')} · ${sr.english} (${sr.ayahs}v)`);
+                    if (sr) showPeek(`P.${String(startPage).padStart(3, '0')} · ${getSurahDisplayName(sr.id, lang)} (${sr.ayahs}v)`);
                   }
                 }
               }}
@@ -554,11 +569,13 @@ export const App: React.FC = () => {
               currentPage={store.page}
               selectedSurahId={selectedSurahId}
               bridge={bridge}
+              lang={lang}
+              strings={strings}
               onSelectReciter={(id) => {
                 playMechanicalClick();
                 store.setReciter(id);
                 const r = RECITERS[id - 1];
-                if (r) showPeek(`${String(r.id).padStart(2, '0')} · ${r.name}`);
+                if (r) showPeek(`${String(r.id).padStart(2, '0')} · ${getReciterDisplayName(r.id, lang)}`);
                 handleCloseDrawer();
               }}
               onClose={handleCloseDrawer}
@@ -576,10 +593,12 @@ export const App: React.FC = () => {
           bezelPeek={bezelPeek}
           isError={peekError}
           localMp3Loaded={Boolean(localMp3Url)}
+          lang={lang}
+          strings={strings}
           onStepReciter={(d) => {
             store.stepReciter(d);
             const next = RECITERS[useInstrumentStore.getState().reciterId - 1];
-            if (next) showPeek(`${String(next.id).padStart(2, '0')} · ${next.name}`);
+            if (next) showPeek(`${String(next.id).padStart(2, '0')} · ${getReciterDisplayName(next.id, lang)}`);
           }}
           onStepPage={(d) => {
             const nextPage = Math.max(1, Math.min(604, store.page + d));
@@ -611,10 +630,11 @@ export const App: React.FC = () => {
           activeWordIndex={store.activeWordIndex}
           phase={store.phase}
           telemetryLeft={telemetryLeft}
-          telemetryRight={currentReciter.shortName}
+          telemetryRight={getReciterShortName(currentReciter.id, lang)}
           playbackRate={playbackRate}
           slateLines={slateLines}
           textScale={textScale}
+          strings={strings}
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}
           onStepTextScale={handleStepTextScale}

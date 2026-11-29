@@ -124,7 +124,7 @@ jobs:
         with:
           tagName: ${{ github.ref_name || 'v1.0.1' }}
           releaseName: 'Quran Instrument ${{ github.ref_name || ''v1.0.1'' }} (Complete Offline Edition)'
-          releaseBody: 'Cross-platform Tactile Quran Recitation Instrument (Windows, macOS, Linux, Android APK, iOS IPA, PWA) with all 114 Surahs and 6 Reciters including Qari Muhammad Shamim and Yasser Al-Dosari.'
+          releaseBody: 'Cross-platform Tactile Quran Recitation Instrument (Windows, macOS, Linux, Android APK, iOS IPA, PWA) with all 114 Surahs and 6 Reciters including Sheikh Muhammad Hisham and Yasser Al-Dosari.'
           releaseDraft: false
           prerelease: false
 

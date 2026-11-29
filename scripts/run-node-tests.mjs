@@ -33,9 +33,9 @@ test('114 Surahs catalog sums to exactly 6,236 Ayahs with monotonic Madani pages
 test('All 6 Reciters registered including 01 Shamim and 06 Yasser Al-Dosari (Yasser_Ad-Dussary_128kbps)', () => {
   assert.equal(reciters.length, 6);
   assert.equal(reciters[0].id, 1);
-  assert.equal(reciters[0].name, 'Qari Muhammad Shamim');
+  assert.equal(reciters[0].name, 'Sheikh Muhammad Hisham');
   assert.equal(reciters[5].id, 6);
-  assert.equal(reciters[5].name, 'Yasser Al-Dosari');
+  assert.equal(reciters[5].name, 'Sheikh Yasser Al-Dosari');
   assert.equal(reciters[5].everyAyahDir, 'Yasser_Ad-Dussary_128kbps');
 });
 
@@ -304,8 +304,8 @@ test('v1.1.1 Bugfix Verification: Tajweed waqf pause, multi-Surah exact slicing 
 test('v1.2.0 Bugfix Verification: Persistent Offline Cache (6 Single + 6 Full 114-Surah incl. Shamim), No Silent Offline Playback, Single-Ayah Telemetry, Search Clear', () => {
   // 1. OfflineDrawer has both Active Surah (6 reciters) + Full Quran All-114-Surahs (6 reciters incl. Shamim) + persistent manifest
   const od = fs.readFileSync(path.join(root, 'src/ui/OfflineDrawer.tsx'), 'utf8');
-  assert.ok(od.includes('FULL QURAN OFFLINE · ALL 114 SURAHS'), 'OfflineDrawer must have Full Quran 114-Surah section');
-  assert.ok(od.includes('Cache All 114') && od.includes('handleToggleFullQuran'), 'OfflineDrawer must support Full 114-Surah caching for all 6 reciters');
+  assert.ok((od.includes('strings.fullQuranAll114') || od.includes('FULL QURAN OFFLINE · ALL 114 SURAHS')), 'OfflineDrawer must have Full Quran 114-Surah section');
+  assert.ok((od.includes('strings.cacheAll114') || od.includes('Cache All 114')) && od.includes('handleToggleFullQuran'), 'OfflineDrawer must support Full 114-Surah caching for all 6 reciters');
   assert.ok(od.includes('CACHE_MANIFEST_KEY') && od.includes('localStorage'), 'OfflineDrawer must persist cached Surah state across restarts');
   assert.ok(od.includes('offline-sub-progress'), 'OfflineDrawer must show live per-Surah progress bar during Full Quran download');
 
@@ -411,7 +411,7 @@ test('v1.3.0 Resizable Board Verification: 8..15 lines, diacritic-safe text scal
 test('v1.3.1 Scrollable Slate & Arabic Clipping Fix Verification: native overflow-y scroll, local ruled grid, ↓ LIVE button, opacity: 1 revealed words, calt 0', () => {
   const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
   assert.ok(slate.includes('scrollable-slate') && slate.includes("backgroundAttachment: 'local'"), 'RecitationSlate must use scrollable slate with row-locked local background lines');
-  assert.ok(slate.includes('scrollToActiveWord') && slate.includes('↓ LIVE'), 'RecitationSlate must auto-follow active word and provide ↓ LIVE snap-back');
+  assert.ok(slate.includes('scrollToActiveWord') && (slate.includes('strings.live') || slate.includes('↓ LIVE')), 'RecitationSlate must auto-follow active word and provide ↓ LIVE snap-back');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
   assert.ok(css.includes('font-feature-settings: "calt" 0'), 'styles.css must disable calt sub-baseline drop on Amiri Quran');
@@ -428,4 +428,60 @@ test('v1.3.2 Linux AppImage & Window Icon Fix Verification: @tauri-apps/cli ^2.1
 
   const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
   assert.ok(libRs.includes('#[cfg(desktop)]') && libRs.includes('win.set_icon(icon)'), 'lib.rs must set desktop window icon cleanly without breaking mobile builds');
+});
+
+
+test('v1.4.0 Face B Shading Fix & 13-Language UI Verification: non-rotated shadow, 13 languages in order, persistent localStorage, compact round button', () => {
+  const i18nPath = path.join(root, 'src/core/i18n.ts');
+  assert.ok(fs.existsSync(i18nPath), 'src/core/i18n.ts must exist');
+  const i18n = fs.readFileSync(i18nPath, 'utf8');
+  assert.ok(i18n.includes('quran-instrument-lang-v1'), 'i18n.ts must persist language in localStorage');
+  assert.ok(i18n.includes("reciter: 'তেলাওয়াতকারী'") && i18n.includes("verseRanges: 'আয়াত পরিসর'"), 'Bengali translations must match requested terminology');
+
+  const expectedOrder = ['English', 'Français', 'العربية', 'Español', 'Português', 'Deutsch', 'Русский', '普通话', 'हिन्दी', 'اردو', 'বাংলা', 'Bahasa Indonesia', '日本語'];
+  let prevIdx = -1;
+  for (const name of expectedOrder) {
+    const idx = i18n.indexOf(`nativeName: '${name}'`);
+    assert.ok(idx > prevIdx, `Language ${name} missing or out of order`);
+    prevIdx = idx;
+  }
+
+  const chassis = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
+  assert.ok(chassis.includes('lang-round-btn') && chassis.includes('lang-popover'), 'Chassis must render compact round language button and popover');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.chassis-assembly::before') && css.includes('display: none !important') && css.includes('.slab-shell::before'), 'styles.css must move contact shadow outside 3D rotation to fix Face B center shading');
+  assert.ok(css.includes('width: 36px') && css.includes('height: 36px'), 'Language button must be compact (36px)');
+});
+
+
+test('v1.5.0 Unified Sheikh Titles Across All 13 Languages: 01 Sheikh Muhammad Hisham + all 6 reciters localized', () => {
+  const recs = JSON.parse(fs.readFileSync(path.join(root, 'src/assets/data/reciters.json'), 'utf8'));
+  assert.strictEqual(recs[0].name, 'Sheikh Muhammad Hisham');
+  assert.strictEqual(recs[0].shortName, 'HISHAM');
+  for (const r of recs) {
+    assert.ok(r.name.startsWith('Sheikh '), `Reciter ${r.id} must carry Sheikh title`);
+  }
+
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  assert.ok(i18n.includes('RECITER_TRANSLATIONS') && i18n.includes('getReciterDisplayName') && i18n.includes('getReciterShortName'));
+  assert.ok(i18n.includes('الشيخ محمد هشام') && i18n.includes('শাইখ মুহাম্মদ হিশাম') && i18n.includes('Sheikh Muhammad Hisham'));
+});
+
+test('v1.5.1 Localized 114 Surahs + Arabic/Urdu Nastaliq RTL Verification', () => {
+  const sMap = JSON.parse(fs.readFileSync(path.join(root, 'src/assets/data/surah-names-i18n.json'), 'utf8'));
+  const codes = ['en','fr','ar','es','pt','de','ru','zh','hi','ur','bn','id','ja'];
+  for (const c of codes) {
+    assert.strictEqual(sMap[c].length, 114, `Expected 114 surah names for ${c}`);
+    for (let i = 0; i < 114; i++) {
+      assert.ok(sMap[c][i] && sMap[c][i].trim().length > 0, `Missing surah ${i+1} for ${c}`);
+    }
+  }
+  assert.strictEqual(sMap.bn[0], 'আল-ফাতিহা');
+  assert.strictEqual(sMap.ur[113], 'سورۃ الناس');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('Noto Nastaliq Urdu') && css.includes('.rtl-ui') && css.includes('.urdu-ui'), 'styles.css must include Arabic RTL & Urdu Nastaliq typography');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('Noto+Nastaliq+Urdu'), 'index.html must load Noto Nastaliq Urdu');
 });

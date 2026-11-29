@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Reciter } from '../core/types';
 import surahsJson from '../assets/data/surahs-114.json';
 import type { PlatformBridge } from '../platform/bridge';
+import { getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 
 interface SurahItem {
   id: number;
@@ -62,6 +63,8 @@ interface OfflineDrawerProps {
   currentPage: number;
   selectedSurahId: number | null;
   bridge: PlatformBridge;
+  lang: LangCode;
+  strings: UiStrings;
   onSelectReciter: (id: number) => void;
   onClose: () => void;
 }
@@ -72,6 +75,8 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
   currentPage,
   selectedSurahId,
   bridge,
+  lang,
+  strings,
   onSelectReciter,
   onClose
 }) => {
@@ -172,7 +177,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     if (singleRunning[key]) {
       singleAbortRefs.current[key]?.abort();
       setSingleRunning((prev) => ({ ...prev, [key]: false }));
-      setSingleNote((prev) => ({ ...prev, [key]: `Paused · S.${curSurah.id} ${curSurah.english}` }));
+      setSingleNote((prev) => ({ ...prev, [key]: `Paused · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)}` }));
       return;
     }
 
@@ -182,7 +187,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     setSinglePct((prev) => ({ ...prev, [key]: 0 }));
     setSingleNote((prev) => ({
       ...prev,
-      [key]: `Caching S.${curSurah.id} ${curSurah.english} (0/${curSurah.ayahs})…`
+      [key]: `Caching S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (0/${curSurah.ayahs})…`
     }));
 
     try {
@@ -190,7 +195,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         setSinglePct((prev) => ({ ...prev, [key]: Math.round((done / total) * 100) }));
         setSingleNote((prev) => ({
           ...prev,
-          [key]: `Caching S.${curSurah.id} ${curSurah.english} (${done}/${total})…`
+          [key]: `Caching S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${done}/${total})…`
         }));
       });
 
@@ -201,7 +206,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         setSinglePct((prev) => ({ ...prev, [key]: 100 }));
         setSingleNote((prev) => ({
           ...prev,
-          [key]: `Saved offline · S.${curSurah.id} ${curSurah.english} (${curSurah.ayahs}v)`
+          [key]: `Saved offline · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs}v)`
         }));
       } else if (res.succeeded > 0) {
         setSingleNote((prev) => ({
@@ -267,10 +272,10 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         [rec.id]: {
           running: true,
           currentSurahId: surah.id,
-          currentSurahName: surah.english,
+          currentSurahName: getSurahDisplayName(surah.id, lang),
           currentSurahPct: 0,
           completedSurahs: completed,
-          statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${surah.english} (0/${surah.ayahs})…`
+          statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${getSurahDisplayName(surah.id, lang)} (0/${surah.ayahs})…`
         }
       }));
 
@@ -281,10 +286,10 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
           [rec.id]: {
             running: true,
             currentSurahId: surah.id,
-            currentSurahName: surah.english,
+            currentSurahName: getSurahDisplayName(surah.id, lang),
             currentSurahPct: sPct,
             completedSurahs: completed,
-            statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${surah.english} · ${sPct}%`
+            statusNote: `S.${String(surah.id).padStart(3, '0')}/${TOTAL_SURAHS} ${getSurahDisplayName(surah.id, lang)} · ${sPct}%`
           }
         }));
       });
@@ -303,7 +308,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
             [rec.id]: {
               running: false,
               currentSurahId: surah.id,
-              currentSurahName: surah.english,
+              currentSurahName: getSurahDisplayName(surah.id, lang),
               currentSurahPct: 0,
               completedSurahs: completed,
               statusNote: `Network offline at S.${surah.id} (${completed}/${TOTAL_SURAHS} saved) · Tap to resume`
@@ -334,7 +339,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
   };
 
   return (
-    <div className={`surah-sheet ${open ? 'open' : ''}`} aria-label="Offline Audio Storage">
+    <div className={`surah-sheet ${open ? 'open' : ''} ${isRtlLanguage(lang) ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`} dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'} aria-label={strings.offlineHeader}>
       <div className="surah-sheet-head">
         <img src="/favicon.png" alt="Logo" className="sheet-logo" />
         <span
@@ -347,16 +352,16 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
             textTransform: 'uppercase'
           }}
         >
-          Offline Audio · Persistent Cache
+          {strings.offlineHeader}
         </span>
         <button type="button" className="surah-close-btn" onClick={onClose}>
-          ESC
+          {strings.close}
         </button>
       </div>
 
       <div className="surah-list">
         <div className="offline-section-label">
-          ACTIVE SURAH · S.{curSurah.id} {curSurah.english.toUpperCase()} ({curSurah.ayahs} AYAHS)
+          {strings.activeSurah} · {curSurah.id}. {getSurahDisplayName(curSurah.id, lang)} ({curSurah.ayahs}v)
         </div>
 
         {reciters.map((r) => {
@@ -367,19 +372,19 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
           const defaultSub =
             r.id === 1
               ? curSurah.id === 2
-                ? `Caches S.2 Al-Baqarah (2:1–10 embedded Shamim + rest)`
-                : `Caches S.${curSurah.id} ${curSurah.english} (${curSurah.ayahs}v · Shamim profile)`
-              : `Caches only S.${curSurah.id} ${curSurah.english} (${curSurah.ayahs} ayahs)`;
+                ? `Caches S.2 Al-Baqarah (2:1–10 embedded Hisham + rest)`
+                : `Caches S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs}v · Hisham profile)`
+              : `Caches only S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)} (${curSurah.ayahs} ayahs)`;
           const note =
             singleNote[key] ??
-            (cached ? `Saved offline · S.${curSurah.id} ${curSurah.english}` : defaultSub);
+            (cached ? `Saved offline · S.${curSurah.id} ${getSurahDisplayName(curSurah.id, lang)}` : defaultSub);
 
           return (
             <div key={`single-${r.id}`} className="offline-card">
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {String(r.id).padStart(2, '0')} · {r.name}
+                    {String(r.id).padStart(2, '0')} · {getReciterDisplayName(r.id, lang)}
                   </div>
                   <div className="offline-sub">{note}</div>
                 </div>
@@ -388,7 +393,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
                   className={`offline-dl-btn ${cached && !running ? 'done' : ''} ${running ? 'running' : ''}`}
                   onClick={() => void handleToggleSingleSurah(r)}
                 >
-                  {running ? 'Pause' : cached ? 'Offline OK' : `Cache S.${curSurah.id}`}
+                  {running ? strings.pause : cached ? strings.offlineOk : `${strings.cacheSurahPrefix}${curSurah.id}`}
                 </button>
               </div>
               <div className="offline-progress-track">
@@ -399,7 +404,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         })}
 
         <div className="offline-section-label" style={{ marginTop: '14px' }}>
-          FULL QURAN OFFLINE · ALL 114 SURAHS ({TOTAL_AYAHS} AYAHS)
+          {strings.fullQuranAll114} ({TOTAL_AYAHS})
         </div>
 
         {reciters.map((r) => {
@@ -413,7 +418,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
             (isAllDone
               ? `Full Quran Offline OK · 114/114 Surahs saved`
               : r.id === 1
-              ? `All 114 Surahs · Shamim 2:1–10 embedded + full cache (${savedCount}/114)`
+              ? `All 114 Surahs · Hisham 2:1–10 embedded + full cache (${savedCount}/114)`
               : `All 114 Surahs (${savedCount}/${TOTAL_SURAHS} cached · resumable)`);
 
           return (
@@ -421,7 +426,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {String(r.id).padStart(2, '0')} · {r.name} (All 114)
+                    {String(r.id).padStart(2, '0')} · {getReciterDisplayName(r.id, lang)} (All 114)
                   </div>
                   <div className="offline-sub">{subText}</div>
                 </div>
@@ -431,12 +436,12 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
                   onClick={() => void handleToggleFullQuran(r)}
                 >
                   {running
-                    ? 'Pause'
+                    ? strings.pause
                     : isAllDone
-                    ? '114/114 OK'
+                    ? strings.all114Ok
                     : savedCount > 0
-                    ? `Resume ${savedCount}/114`
-                    : 'Cache All 114'}
+                    ? `${strings.resume} ${savedCount}/114`
+                    : strings.cacheAll114}
                 </button>
               </div>
               {/* Overall 114-Surah progress bar */}

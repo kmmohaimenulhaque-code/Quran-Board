@@ -6,9 +6,9 @@ describe('Reciter Directory (01..06) & Offline Pack Pipeline', () => {
   it('registers all 6 reciters including Qari Muhammad Shamim (01) and Yasser Al-Dosari (06)', () => {
     expect(reciters.length).toBe(6);
     expect(reciters[0].id).toBe(1);
-    expect(reciters[0].name).toBe('Qari Muhammad Shamim');
+    expect(reciters[0].name).toBe('Sheikh Muhammad Hisham');
     expect(reciters[5].id).toBe(6);
-    expect(reciters[5].name).toBe('Yasser Al-Dosari');
+    expect(reciters[5].name).toBe('Sheikh Yasser Al-Dosari');
     expect(reciters[5].everyAyahDir).toBe('Yasser_Ad-Dussary_128kbps');
   });
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { SevenSegment, SevenSegmentHyphen } from './SevenSegment';
 import { RockerPair } from './RockerPair';
 import type { RangeFocus } from '../core/types';
+import { isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 
 interface ControlFaceProps {
   reciterId: number;
@@ -13,6 +14,8 @@ interface ControlFaceProps {
   bezelPeek: string | null;
   isError: boolean;
   localMp3Loaded: boolean;
+  lang: LangCode;
+  strings: UiStrings;
   onStepReciter: (delta: 1 | -1) => void;
   onStepPage: (delta: 1 | -1) => void;
   onStepRange: (delta: 1 | -1) => void;
@@ -31,6 +34,8 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
   bezelPeek,
   isError,
   localMp3Loaded,
+  lang,
+  strings,
   onStepReciter,
   onStepPage,
   onStepRange,
@@ -39,12 +44,13 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
   onOpenMp3Slot
 }) => {
   const isThreeDigitRange = rangeStart >= 100 || rangeEnd >= 100;
+  const rtl = isRtlLanguage(lang);
 
   return (
     <section className="slab-face face-a" aria-label="Control Deck">
       <div className="control-rows">
         <div className="control-row">
-          <span className="row-label">Reciter</span>
+          <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.reciter}</span>
           <div className="led-readout">
             <SevenSegment value={reciterId} minDigits={2} />
           </div>
@@ -52,7 +58,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
         </div>
 
         <div className="control-row">
-          <span className="row-label">Page number</span>
+          <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.pageNumber}</span>
           <div className="led-readout">
             <SevenSegment value={page} minDigits={page >= 100 ? 3 : 2} />
           </div>
@@ -60,7 +66,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
         </div>
 
         <div className="control-row">
-          <span className="row-label">Verse ranges</span>
+          <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.verseRanges}</span>
           <div className={`led-readout ${isThreeDigitRange ? 'compact' : ''}`}>
             <SevenSegment
               value={rangeStart}
@@ -80,7 +86,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
         </div>
 
         <div className="control-row">
-          <span className="row-label">Repetition</span>
+          <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.repetition}</span>
           <div className="led-readout">
             <SevenSegment value={repetition} minDigits={2} />
           </div>
@@ -89,7 +95,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
       </div>
 
       <div className="face-a-bezel">
-        <span className={`reciter-peek ${bezelPeek ? 'visible' : ''} ${isError ? 'error' : ''}`}>
+        <span className={`reciter-peek ${bezelPeek ? 'visible' : ''} ${isError ? 'error' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
           {bezelPeek ?? ''}
         </span>
         <button
@@ -98,7 +104,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
           onClick={onOpenMp3Slot}
           title="Load local Surah Al-Baqarah MP3"
         >
-          {localMp3Loaded ? 'MP3 OK' : 'MP3 SLOT'}
+          {localMp3Loaded ? strings.mp3Ok : strings.mp3Slot}
         </button>
       </div>
     </section>

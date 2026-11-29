@@ -1200,3 +1200,82 @@
       border-color: rgba(255, 255, 255, 0.14);
       color: rgba(214, 228, 240, 0.76);
     }
+
+
+    /* v1.3.1 Scrollable Slate & Unclipped Arabic Glyphs (fixes عَلَىٰ clipping & invisible bottom ayahs) */
+    .slate-text-viewport.scrollable-slate {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(122, 216, 245, 0.28) transparent;
+    }
+
+    .slate-text-viewport.scrollable-slate::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .slate-text-viewport.scrollable-slate::-webkit-scrollbar-thumb {
+      background: rgba(122, 216, 245, 0.28);
+      border-radius: 999px;
+    }
+
+    .slate-words-layer {
+      min-height: 100%;
+      font-feature-settings: "calt" 0;
+      font-variant-ligatures: normal;
+      transition: none;
+    }
+
+    /* Keep opacity: 1 on all revealed words so Linux WebKitGTK never creates a clipped per-word layer */
+    .word-token {
+      opacity: 1 !important;
+      color: transparent !important;
+      line-height: inherit !important;
+      transition: color 120ms ease-out, text-shadow 140ms ease-out !important;
+    }
+
+    .word-token.revealed {
+      opacity: 1 !important;
+      color: rgba(210, 232, 245, 0.88) !important;
+      text-shadow: none;
+    }
+
+    .word-token.active {
+      opacity: 1 !important;
+      color: var(--slate-active) !important;
+      text-shadow:
+        0 0 12px rgba(96, 198, 232, 0.65),
+        0 0 24px rgba(78, 168, 199, 0.32);
+    }
+
+    .ayah-medallion {
+      opacity: 1 !important;
+      color: transparent !important;
+      line-height: 1 !important;
+      transition: color 160ms ease-out, text-shadow 160ms ease-out !important;
+    }
+
+    .ayah-medallion.lit {
+      opacity: 1 !important;
+      color: rgba(128, 206, 232, 0.9) !important;
+      text-shadow: 0 0 10px rgba(96, 198, 232, 0.45);
+    }
+
+    .slate-live-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 8;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(102, 212, 248, 0.68);
+      background: rgba(16, 26, 36, 0.94);
+      color: #7CE0FF;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }

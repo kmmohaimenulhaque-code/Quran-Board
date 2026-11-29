@@ -231,7 +231,7 @@ test('v1.1.0 Bugfix Verification: 11 per-ayah Shamim clips + Pass 2 Bismillah sk
 
   // 3. Face B multi-page auto-paging in RecitationSlate.tsx
   const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
-  assert.ok(slate.includes('slatePageIndex'), 'RecitationSlate must track slatePageIndex');
+  assert.ok(slate.includes('scrollToActiveWord') || slate.includes('slatePageIndex'), 'RecitationSlate must track active word scrolling/paging');
   assert.ok(slate.includes('translateY(-'), 'RecitationSlate must translateY to reveal overflowing verses');
   assert.ok(slate.includes('activeWordRef'), 'RecitationSlate must measure activeWordRef');
 
@@ -383,7 +383,7 @@ test('v1.2.4 WSOLA Pitch-Preserving Speed Verification: wsola.ts exists, wired i
 
 test('v1.2.5 Arabic Baseline Alignment Verification: 1-row Bismillah lock, -6px baseline lift, line-height: 1 on tokens/medallions', () => {
   const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
-  assert.ok(slate.includes('(pageOffsetPx + baselineLiftPx).toFixed(2)') || slate.includes('(pageOffsetPx + 6).toFixed(2)'), 'RecitationSlate must lift Arabic baseline by 6px above dashed lines');
+  assert.ok(slate.includes('baselineLiftPx.toFixed(2)'), 'RecitationSlate must apply proportional baselineLiftPx');
   assert.ok(slate.includes('height: `${rowHeight.toFixed(2)}px`'), 'Bismillah block must lock height to exact 1x rowHeight');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
@@ -405,4 +405,15 @@ test('v1.3.0 Resizable Board Verification: 8..15 lines, diacritic-safe text scal
 
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
   assert.ok(app.includes('quran-instrument-display-v1'), 'App.tsx must persist display preferences across restarts');
+});
+
+
+test('v1.3.1 Scrollable Slate & Arabic Clipping Fix Verification: native overflow-y scroll, local ruled grid, ↓ LIVE button, opacity: 1 revealed words, calt 0', () => {
+  const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(slate.includes('scrollable-slate') && slate.includes("backgroundAttachment: 'local'"), 'RecitationSlate must use scrollable slate with row-locked local background lines');
+  assert.ok(slate.includes('scrollToActiveWord') && slate.includes('↓ LIVE'), 'RecitationSlate must auto-follow active word and provide ↓ LIVE snap-back');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('font-feature-settings: "calt" 0'), 'styles.css must disable calt sub-baseline drop on Amiri Quran');
+  assert.ok(css.includes('.word-token.revealed') && css.includes('opacity: 1 !important'), 'styles.css must keep revealed words at opacity: 1 to prevent WebKitGTK layer clipping');
 });

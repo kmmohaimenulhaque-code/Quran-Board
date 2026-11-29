@@ -417,3 +417,15 @@ test('v1.3.1 Scrollable Slate & Arabic Clipping Fix Verification: native overflo
   assert.ok(css.includes('font-feature-settings: "calt" 0'), 'styles.css must disable calt sub-baseline drop on Amiri Quran');
   assert.ok(css.includes('.word-token.revealed') && css.includes('opacity: 1 !important'), 'styles.css must keep revealed words at opacity: 1 to prevent WebKitGTK layer clipping');
 });
+
+
+test('v1.3.2 Linux AppImage & Window Icon Fix Verification: @tauri-apps/cli ^2.12.0, image-png Cargo feature, desktop set_icon', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.devDependencies['@tauri-apps/cli'], '^2.12.0', '@tauri-apps/cli must be ^2.12.0 for relative .DirIcon AppImage fix');
+
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  assert.ok(cargo.includes('"image-png"'), 'Cargo.toml must enable tauri image-png feature');
+
+  const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
+  assert.ok(libRs.includes('#[cfg(desktop)]') && libRs.includes('win.set_icon(icon)'), 'lib.rs must set desktop window icon cleanly without breaking mobile builds');
+});

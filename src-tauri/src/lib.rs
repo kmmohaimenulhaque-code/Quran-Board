@@ -1,3 +1,6 @@
+#[cfg(desktop)]
+use tauri::Manager;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
@@ -6,7 +9,19 @@ pub fn run() {
     }
 
     let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_fs::init());
+        .plugin(tauri_plugin_fs::init())
+        .setup(|app| {
+            #[cfg(desktop)]
+            {
+                if let Some(win) = app.get_webview_window("main") {
+                    if let Ok(icon) = tauri::image::Image::from_bytes(include_bytes!("../icons/128x128.png")) {
+                        let _ = win.set_icon(icon);
+                    }
+                }
+            }
+            let _ = app;
+            Ok(())
+        });
 
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_haptics::init());

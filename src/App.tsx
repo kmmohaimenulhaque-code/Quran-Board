@@ -492,7 +492,7 @@ export const App: React.FC = () => {
           playMechanicalClick();
           setLang(code);
           saveLanguage(code);
-          const activeSurah = activeVerses[0]?.surah ?? selectedSurahId ?? 2;
+          const activeSurah = activeScopeVerses[0]?.surah ?? selectedSurahId ?? 2;
           showPeek(
             `${formatLocalizedDigits(store.reciterId, code, 2)} · ${getReciterDisplayName(store.reciterId, code)} · ${getSurahDisplayName(activeSurah, code)}`
           );

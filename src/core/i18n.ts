@@ -262,25 +262,25 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     repetition: '重复次数',
     faceA: '控制面',
     faceB: '诵读面',
-    surahs114: '114 章',
+    surahs114: '一一四 章',
     offline: '离线缓存',
     mp3Slot: 'MP3 插槽',
     mp3Ok: 'MP3 就绪',
     deck: '↺ 返回',
     live: '↓ 跟随',
-    searchPlaceholder: '搜索 114 章…',
+    searchPlaceholder: '搜索 一一四 章…',
     pageRangeMode: '按页范围',
     fullSurahMode: '完整章诵读',
     close: '关闭',
     offlineHeader: '离线音频缓存',
     activeSurah: '当前章',
-    fullQuranAll114: '完整古兰经 · 114 章',
+    fullQuranAll114: '完整古兰经 · 一一四 章',
     cacheSurahPrefix: '缓存章 ',
-    cacheAll114: '全部 114 章',
+    cacheAll114: '全部 一一四 章',
     pause: '暂停',
     resume: '继续',
     offlineOk: '已离线',
-    all114Ok: '114/114 完'
+    all114Ok: '一一四/一一四 完'
   },
   hi: {
     reciter: 'क़ारी',
@@ -289,25 +289,25 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     repetition: 'दोहराव',
     faceA: 'नियंत्रण',
     faceB: 'तिलावत',
-    surahs114: '114 सूरतें',
+    surahs114: '११४ सूरतें',
     offline: 'ऑफ़लाइन',
     mp3Slot: 'MP3 स्लॉट',
     mp3Ok: 'MP3 ठीक',
     deck: '↺ डेक',
     live: '↓ लाइव',
-    searchPlaceholder: '114 सूरतें खोजें…',
+    searchPlaceholder: '११४ सूरतें खोजें…',
     pageRangeMode: 'पृष्ठ मोड',
     fullSurahMode: 'पूर्ण सूरह मोड',
     close: 'बंद करें',
     offlineHeader: 'ऑफ़लाइन ऑडियो',
     activeSurah: 'सक्रिय सूरह',
-    fullQuranAll114: 'पूर्ण क़ुरआन · 114 सूरतें',
+    fullQuranAll114: 'पूर्ण क़ुरआन · ११४ सूरतें',
     cacheSurahPrefix: 'सेव सू.',
-    cacheAll114: 'सभी 114',
+    cacheAll114: 'सभी ११४',
     pause: 'रोकें',
     resume: 'जारी',
     offlineOk: 'ऑफ़लाइन ठीक',
-    all114Ok: '114/114 ठीक'
+    all114Ok: '११४/११४ ठीक'
   },
   ur: {
     reciter: 'قاری',
@@ -397,25 +397,25 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     repetition: '反復回数',
     faceA: '操作面',
     faceB: '朗誦面',
-    surahs114: '114 章',
+    surahs114: '一一四 章',
     offline: 'オフライン',
     mp3Slot: 'MP3',
     mp3Ok: 'MP3 済',
     deck: '↺ 戻る',
     live: '↓ 追従',
-    searchPlaceholder: '114 章を検索…',
+    searchPlaceholder: '一一四 章を検索…',
     pageRangeMode: 'ページ範囲',
     fullSurahMode: '全章モード',
     close: '閉じる',
     offlineHeader: 'オフライン音声',
     activeSurah: '現在の章',
-    fullQuranAll114: '全クルアーン · 114 章',
+    fullQuranAll114: '全クルアーン · 一一四 章',
     cacheSurahPrefix: '章を保存 ',
-    cacheAll114: '全 114 章',
+    cacheAll114: '全 一一四 章',
     pause: '一時停止',
     resume: '再開',
     offlineOk: '保存済',
-    all114Ok: '114/114 済'
+    all114Ok: '一一四/一一四 済'
   }
 };
 
@@ -602,4 +602,49 @@ export function formatLocalizedDigits(value: number | string, lang: LangCode, mi
     }
   }
   return out;
+}
+
+export function normalizeNativeDigitsToAscii(input: string): string {
+  let out = '';
+  for (const ch of input) {
+    let mapped: string | null = null;
+    for (const digitSet of Object.values(NATIVE_DIGIT_SETS)) {
+      if (!digitSet) continue;
+      const idx = digitSet.indexOf(ch);
+      if (idx !== -1) {
+        mapped = String(idx);
+        break;
+      }
+    }
+    out += mapped ?? ch;
+  }
+  return out;
+}
+
+const SURAH_META_UNITS: Record<LangCode, { page: string; verse: string }> = {
+  en: { page: 'P.', verse: 'v' },
+  fr: { page: 'P.', verse: ' v.' },
+  ar: { page: 'ص ', verse: ' آ' },
+  es: { page: 'P.', verse: ' a.' },
+  pt: { page: 'P.', verse: ' v.' },
+  de: { page: 'S.', verse: ' V.' },
+  ru: { page: 'С.', verse: ' а.' },
+  zh: { page: '页', verse: '节' },
+  hi: { page: 'पृ.', verse: ' आ.' },
+  ur: { page: 'ص ', verse: ' آ' },
+  bn: { page: 'পৃ.', verse: ' আ.' },
+  id: { page: 'H.', verse: ' a.' },
+  ja: { page: '頁', verse: '節' }
+};
+
+export function formatAyahCount(ayahs: number, lang: LangCode): string {
+  const unit = SURAH_META_UNITS[lang]?.verse ?? 'v';
+  return `${formatLocalizedDigits(ayahs, lang)}${unit}`;
+}
+
+export function formatSurahMeta(startPage: number, ayahs: number, lang: LangCode): string {
+  const units = SURAH_META_UNITS[lang] ?? SURAH_META_UNITS.en;
+  const pageNum = formatLocalizedDigits(startPage, lang, 3);
+  const ayahNum = formatLocalizedDigits(ayahs, lang);
+  return `${units.page}${pageNum} · ${ayahNum}${units.verse}`;
 }

@@ -1603,3 +1603,46 @@
       font-size: clamp(17px, 4.2vw, 24px);
       letter-spacing: 0;
     }
+
+
+    /* v1.6.1 Native-script numeral typography inside 114 Surahs & Offline drawers */
+    .rtl-ui .surah-num,
+    .rtl-ui .surah-meta,
+    .rtl-ui .offline-section-label,
+    .rtl-ui .offline-dl-btn {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    .urdu-ui .surah-num,
+    .urdu-ui .surah-meta,
+    .urdu-ui .offline-section-label,
+    .urdu-ui .offline-dl-btn {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif;
+      line-height: 1.7;
+    }
+
+    .lang-bn .surah-num,
+    .lang-bn .surah-meta,
+    .lang-bn .offline-section-label,
+    .lang-bn .offline-dl-btn {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', sans-serif;
+      font-size: 11.5px;
+    }
+
+    .lang-hi .surah-num,
+    .lang-hi .surah-meta,
+    .lang-hi .offline-section-label,
+    .lang-hi .offline-dl-btn {
+      font-family: 'Noto Sans Devanagari', 'Hind', sans-serif;
+      font-size: 11.5px;
+    }
+
+    .lang-zh .surah-num,
+    .lang-zh .surah-meta,
+    .lang-ja .surah-num,
+    .lang-ja .surah-meta {
+      font-family: 'Noto Sans SC', 'Noto Sans JP', 'PingFang SC', 'Hiragino Sans', sans-serif;
+      font-size: 11px;
+    }

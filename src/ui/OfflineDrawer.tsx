@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Reciter } from '../core/types';
 import surahsJson from '../assets/data/surahs-114.json';
 import type { PlatformBridge } from '../platform/bridge';
-import { getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
+import { formatAyahCount, formatLocalizedDigits, getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
 
 interface SurahItem {
   id: number;
@@ -361,7 +361,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
 
       <div className="surah-list">
         <div className="offline-section-label">
-          {strings.activeSurah} · {curSurah.id}. {getSurahDisplayName(curSurah.id, lang)} ({curSurah.ayahs}v)
+          {strings.activeSurah} · {formatLocalizedDigits(curSurah.id, lang)}. {getSurahDisplayName(curSurah.id, lang)} ({formatAyahCount(curSurah.ayahs, lang)})
         </div>
 
         {reciters.map((r) => {
@@ -384,7 +384,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {String(r.id).padStart(2, '0')} · {getReciterDisplayName(r.id, lang)}
+                    {formatLocalizedDigits(r.id, lang, 2)} · {getReciterDisplayName(r.id, lang)}
                   </div>
                   <div className="offline-sub">{note}</div>
                 </div>
@@ -393,7 +393,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
                   className={`offline-dl-btn ${cached && !running ? 'done' : ''} ${running ? 'running' : ''}`}
                   onClick={() => void handleToggleSingleSurah(r)}
                 >
-                  {running ? strings.pause : cached ? strings.offlineOk : `${strings.cacheSurahPrefix}${curSurah.id}`}
+                  {running ? strings.pause : cached ? strings.offlineOk : `${strings.cacheSurahPrefix}${formatLocalizedDigits(curSurah.id, lang)}`}
                 </button>
               </div>
               <div className="offline-progress-track">
@@ -404,7 +404,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         })}
 
         <div className="offline-section-label" style={{ marginTop: '14px' }}>
-          {strings.fullQuranAll114} ({TOTAL_AYAHS})
+          {strings.fullQuranAll114} ({formatLocalizedDigits(TOTAL_AYAHS, lang)})
         </div>
 
         {reciters.map((r) => {
@@ -426,7 +426,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
               <div className="offline-card-top">
                 <div style={{ cursor: 'pointer', minWidth: 0, flex: 1 }} onClick={() => onSelectReciter(r.id)}>
                   <div className="offline-name">
-                    {String(r.id).padStart(2, '0')} · {getReciterDisplayName(r.id, lang)} (All 114)
+                    {formatLocalizedDigits(r.id, lang, 2)} · {getReciterDisplayName(r.id, lang)} ({strings.surahs114})
                   </div>
                   <div className="offline-sub">{subText}</div>
                 </div>
@@ -440,7 +440,7 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
                     : isAllDone
                     ? strings.all114Ok
                     : savedCount > 0
-                    ? `${strings.resume} ${savedCount}/114`
+                    ? `${strings.resume} ${formatLocalizedDigits(savedCount, lang)}/${formatLocalizedDigits(TOTAL_SURAHS, lang)}`
                     : strings.cacheAll114}
                 </button>
               </div>
@@ -452,12 +452,12 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
               {running && fs && (
                 <div className="offline-sub-progress">
                   <span className="offline-sub-label">
-                    S.{String(fs.currentSurahId).padStart(3, '0')} {fs.currentSurahName}
+                    {formatLocalizedDigits(fs.currentSurahId, lang, 3)} · {fs.currentSurahName}
                   </span>
                   <div className="offline-progress-track mini">
-                    <div className="offline-progress-fill cyan" style={{ width: `${fs.currentSurahPct}%` }} />
+                    <div className="offline-progress-fill cyan" style={{ width: `${formatLocalizedDigits(fs.currentSurahPct, lang)}%` }} />
                   </div>
-                  <span className="offline-sub-pct">{fs.currentSurahPct}%</span>
+                  <span className="offline-sub-pct">{formatLocalizedDigits(fs.currentSurahPct, lang)}%</span>
                 </div>
               )}
             </div>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import surahsJson from '../assets/data/surahs-114.json';
-import { getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
+import { formatLocalizedDigits, formatSurahMeta, getSurahDisplayName, isRtlLanguage, normalizeNativeDigitsToAscii, type LangCode, type UiStrings } from '../core/i18n';
 
 export interface SurahMeta {
   id: number;
@@ -53,8 +53,10 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
     if (!q) return SURAHS;
     return SURAHS.filter((s) => {
       const loc = getSurahDisplayName(s.id, lang).toLowerCase();
+      const asciiQ = normalizeNativeDigitsToAscii(q).replace(/^0+(?=\d)/, '');
       return (
         String(s.id) === q ||
+        (asciiQ.length > 0 && String(s.id) === asciiQ) ||
         loc.includes(q) ||
         s.english.toLowerCase().includes(q) ||
         s.arabic.includes(query.trim())
@@ -122,11 +124,11 @@ export const SurahDrawer: React.FC<SurahDrawerProps> = ({
                 onClose();
               }}
             >
-              <span className="surah-num">{String(s.id).padStart(3, '0')}</span>
+              <span className="surah-num">{formatLocalizedDigits(s.id, lang, 3)}</span>
               <span className="surah-en">{localizedName}</span>
               {lang !== 'ar' && <span className="surah-ar">{s.arabic}</span>}
-              <span className="surah-meta" dir="ltr">
-                P.{String(s.startPage).padStart(3, '0')} · {s.ayahs}v
+              <span className="surah-meta" dir={rtl ? 'rtl' : 'ltr'}>
+                {formatSurahMeta(s.startPage, s.ayahs, lang)}
               </span>
             </button>
           );

@@ -517,5 +517,28 @@ test('v1.6.0 Portal Popover, Mirrored RTL Face A, Restored Font Sizes & Native N
   assert.ok(css.includes('.lang-bn .row-label') && css.includes('.led-native-digits'), 'Optical font sizes & native LED digit styles must be present');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.6.0', 'package.json version must be 1.6.0');
+  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+});
+
+test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 13 Languages', () => {
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  assert.ok(i18n.includes("surahs114: '一一四 章'"), 'Chinese/Japanese 3rd dock button must use native CJK 114');
+  assert.ok(i18n.includes("surahs114: '११४ सूरतें'"), 'Hindi 3rd dock button must use native Devanagari 114');
+  assert.ok(i18n.includes('formatSurahMeta') && i18n.includes('normalizeNativeDigitsToAscii'), 'i18n.ts must export formatSurahMeta and normalizeNativeDigitsToAscii');
+  for (const unit of ["page: 'পৃ.'", "page: 'पृ.'", "page: 'ص '", "page: '页'", "page: '頁'", "page: 'S.'", "page: 'С.'", "page: 'H.'"]) {
+    assert.ok(i18n.includes(unit), `Missing localized page unit ${unit}`);
+  }
+
+  const sd = fs.readFileSync(path.join(root, 'src/ui/SurahDrawer.tsx'), 'utf8');
+  assert.ok(sd.includes('formatLocalizedDigits(s.id, lang, 3)'), 'SurahDrawer must localize Surah numbers');
+  assert.ok(sd.includes('formatSurahMeta(s.startPage, s.ayahs, lang)'), 'SurahDrawer must localize page & ayah metadata');
+  assert.ok(sd.includes('normalizeNativeDigitsToAscii'), 'SurahDrawer search must accept native digits');
+
+  const od = fs.readFileSync(path.join(root, 'src/ui/OfflineDrawer.tsx'), 'utf8');
+  assert.ok(od.includes('formatLocalizedDigits(r.id, lang, 2)'), 'OfflineDrawer must localize reciter numbers');
+  assert.ok(od.includes('formatLocalizedDigits(TOTAL_AYAHS, lang)'), 'OfflineDrawer must localize 6236 ayah total');
+  assert.ok(!od.includes('(All 114)'), 'OfflineDrawer must not hardcode English (All 114)');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.6.1', 'package.json version must be 1.6.1');
 });

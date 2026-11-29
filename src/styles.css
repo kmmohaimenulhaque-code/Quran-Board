@@ -1810,3 +1810,64 @@
       text-transform: none;
       font-size: clamp(10px, 2.5vw, 11.5px);
     }
+
+
+    /* v1.7.0 WCAG Screen-Reader Live Region & Strict :focus-visible Hardware Glow Rings */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .control-row:focus:not(:focus-visible),
+    .rocker-btn:focus:not(:focus-visible),
+    .mp3-slot-btn:focus:not(:focus-visible),
+    .slate-pill:focus:not(:focus-visible),
+    .slate-live-btn:focus:not(:focus-visible),
+    .face-dock-btn:focus:not(:focus-visible),
+    .lang-round-btn:focus:not(:focus-visible),
+    .lang-option:focus:not(:focus-visible),
+    .rim-button-mount:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .control-row {
+      border-radius: 12px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    /* Face A subtle coral-amber :focus-visible glow ring */
+    .control-row:focus-visible,
+    .rocker-btn:focus-visible,
+    .mp3-slot-btn:focus-visible,
+    .lang-round-btn:focus-visible,
+    .lang-option:focus-visible,
+    .rim-button-mount:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(255, 92, 53, 0.72),
+        0 0 14px rgba(255, 84, 46, 0.28);
+    }
+
+    /* Face B subtle cyan :focus-visible glow ring */
+    .slate-pill:focus-visible,
+    .slate-live-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(96, 198, 232, 0.78),
+        0 0 14px rgba(96, 198, 232, 0.30);
+    }
+
+    .face-dock-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(255, 110, 68, 0.72),
+        0 0 10px rgba(255, 92, 53, 0.25);
+    }

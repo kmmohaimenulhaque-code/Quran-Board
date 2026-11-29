@@ -81,6 +81,15 @@ export interface InstrumentStore extends PlaybackState {
   togglePause: () => void;
   setActiveWord: (wordIndex: number) => void;
   advanceAyah: () => BlockTransitionResult;
+  jumpToAyah: (index: number) => number;
+  jumpToAyah: (index) => {
+    const s = get();
+    if (s.bundles.length === 0) return 0;
+    const clamped = Math.max(0, Math.min(s.bundles.length - 1, index));
+    set({ currentAyahIdx: clamped, activeWordIndex: 0 });
+    return clamped;
+  },
+
   finishPassReset: () => void;
   stopAndFlip: () => void;
   finishFlipToControl: () => void;
@@ -200,6 +209,14 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       set({ phase: 'COMPLETED' });
     }
     return res;
+  },
+
+  jumpToAyah: (index) => {
+    const s = get();
+    if (s.bundles.length === 0) return 0;
+    const clamped = Math.max(0, Math.min(s.bundles.length - 1, index));
+    set({ currentAyahIdx: clamped, activeWordIndex: 0 });
+    return clamped;
   },
 
   finishPassReset: () =>

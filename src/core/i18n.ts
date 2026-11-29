@@ -961,3 +961,19 @@ export function formatFaceBTelemetry({
   const localizedSpan = formatLocalizedDigits(verseSpan, lang);
   return `${passChunk} · ${scopeTag} · ${localizedSpan}`;
 }
+
+export function formatScopePeek(
+  pageNum: number,
+  surahId: number | null,
+  verseSpan: string,
+  lang: LangCode
+): string {
+  const pUnit = SURAH_META_UNITS[lang]?.page ?? 'P.';
+  const pNum = formatLocalizedDigits(pageNum, lang, 3);
+  const localizedSpan = formatLocalizedDigits(verseSpan, lang);
+  if (surahId !== null) {
+    const sName = getSurahDisplayName(surahId, lang);
+    return `${pUnit}${pNum} · ${sName} · ${localizedSpan}`;
+  }
+  return `${pUnit}${pNum} · ${localizedSpan}`;
+}

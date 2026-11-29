@@ -31,11 +31,13 @@ export class DualBufferAudioDeck {
   private lastWordIndex = -1;
   private playing = false;
   private playbackRate = 1;
+  private muted = false;
   private unlocked = false;
 
   // Linux Tauri Web Audio API state
   private readonly useWebAudioOnLinux = isLinuxTauriRuntime();
   private audioCtx: AudioContext | null = null;
+  private gainNode: GainNode | null = null;
   private activeSource: AudioBufferSourceNode | null = null;
   private activeBuffer: AudioBuffer | null = null;
   private bufferCache = new Map<string, AudioBuffer>();
@@ -59,6 +61,9 @@ export class DualBufferAudioDeck {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (Ctx) {
         this.audioCtx = new Ctx();
+        this.gainNode = this.audioCtx.createGain();
+        this.gainNode.gain.value = this.muted ? 0 : 1;
+        this.gainNode.connect(this.audioCtx.destination);
       }
     }
     return this.audioCtx;
@@ -115,6 +120,15 @@ export class DualBufferAudioDeck {
     }
     this.stretchedCache.set(cacheKey, stretched);
     return stretched;
+  }
+
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    this.activeAudio.muted = muted;
+    this.standbyAudio.muted = muted;
+    if (this.gainNode) {
+      this.gainNode.gain.value = muted ? 0 : 1;
+    }
   }
 
   setPlaybackRate(rate: number): void {
@@ -230,7 +244,7 @@ export class DualBufferAudioDeck {
     src.buffer = playable;
     // Pitch-preserving WSOLA already time-stretched the buffer, so playbackRate stays 1.0!
     src.playbackRate.value = 1.0;
-    src.connect(ctx.destination);
+    src.connect(this.gainNode ?? ctx.destination);
 
     this.activeSource = src;
     this.activeBuffer = rawBuffer;
@@ -336,7 +350,7 @@ export class DualBufferAudioDeck {
     }
 
     const audio = this.activeAudio;
-    audio.muted = false;
+    audio.muted = this.muted;
     audio.playbackRate = this.playbackRate;
 
     const applySeekAndDuration = () => {

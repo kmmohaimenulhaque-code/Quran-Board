@@ -6,7 +6,9 @@ import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './co
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
 import { getReciterDisplayName, getReciterShortName, getSurahDisplayName,
   formatLocalizedDigits,
-  formatFaceBTelemetry, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
+  formatFaceBTelemetry,
+  formatScopePeek,
+  isRtlLanguage, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
 import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
@@ -18,7 +20,7 @@ import { ControlFace } from './ui/ControlFace';
 import { RecitationSlate } from './ui/RecitationSlate';
 import { SurahDrawer } from './ui/SurahDrawer';
 import { OfflineDrawer } from './ui/OfflineDrawer';
-import { useEdgeKeyboardShortcuts } from './ui/EdgeControls';
+import { useEdgeKeyboardShortcuts, type FaceARowIndex } from './ui/EdgeControls';
 
 const RECITERS = recitersJson as Reciter[];
 const SURAHS = surahsJson as Array<{ id: number; english: string; ayahs: number; startPage: number }>;
@@ -49,6 +51,10 @@ export const App: React.FC = () => {
   });
   const [peekError, setPeekError] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [isMuted, setIsMuted] = useState(false);
+  const [activeRow, setActiveRow] = useState<FaceARowIndex>(0);
+  const [focusRequestSeq, setFocusRequestSeq] = useState(0);
+  const [srAnnouncement, setSrAnnouncement] = useState('');
   const [slateLines, setSlateLines] = useState<number>(() => loadDisplayPrefs().slateLines);
   const [textScale, setTextScale] = useState<number>(() => loadDisplayPrefs().textScale);
   const [lang, setLang] = useState<LangCode>(() => loadSavedLanguage());
@@ -171,10 +177,11 @@ export const App: React.FC = () => {
       const span = formatTelemetryRange(sliced);
       const firstSurah = SURAHS[sliced[0].surah - 1];
       const sameSurah = sliced[0].surah === sliced[sliced.length - 1].surah;
-      const label = sameSurah && firstSurah ? `${getSurahDisplayName(firstSurah.id, lang)} · ${span}` : span;
-      showPeek(`P.${String(pageNum).padStart(3, '0')} · ${label}`);
+      const msg = formatScopePeek(pageNum, sameSurah && firstSurah ? firstSurah.id : null, span, lang);
+      showPeek(msg);
+      setSrAnnouncement(msg);
     },
-    [showPeek]
+    [showPeek, lang]
   );
 
   const getDeck = useCallback(() => {
@@ -432,12 +439,119 @@ export const App: React.FC = () => {
     });
   }, [getDeck]);
 
-  useEdgeKeyboardShortcuts({
-    phase: store.phase,
-    onStart: handleStart,
-    onTogglePause: handleTogglePause,
-    onStopAndFlip: handleStopAndFlip
-  });
+  const handleStepSpeed = useCallback(
+    (delta: 1 | -1) => {
+      playMechanicalClick();
+      setPlaybackRate((prev) => {
+        const idx = SPEED_STEPS.indexOf(prev);
+        const cur = idx === -1 ? 1 : idx;
+        const nextIdx = Math.max(0, Math.min(SPEED_STEPS.length - 1, cur + delta));
+        const next = SPEED_STEPS[nextIdx];
+        getDeck().setPlaybackRate(next);
+        setSrAnnouncement(`${next}x`);
+        return next;
+      });
+    },
+    [getDeck]
+  );
+
+  const handleToggleMute = useCallback(() => {
+    playMechanicalClick();
+    setIsMuted((prev) => {
+      const next = !prev;
+      getDeck().setMuted(next);
+      setSrAnnouncement(next ? 'Muted' : 'Unmuted');
+      return next;
+    });
+  }, [getDeck]);
+
+  const handleStepAyah = useCallback(
+    (delta: 1 | -1) => {
+      const s = useInstrumentStore.getState();
+      if (s.bundles.length === 0) return;
+      const targetIdx = Math.max(0, Math.min(s.bundles.length - 1, s.currentAyahIdx + delta));
+      if (targetIdx === s.currentAyahIdx) return;
+      playMechanicalClick();
+      clearWaqfTimer();
+      s.jumpToAyah(targetIdx);
+      const target = s.bundles[targetIdx];
+      const next = s.bundles[targetIdx + 1];
+      if (!target) return;
+      setSrAnnouncement(target.verseKey);
+      if (s.phase === 'PAUSED') {
+        s.togglePause();
+        void bridge.acquireWakeLock();
+      }
+      void (async () => {
+        await provider.resolveBundleAudio(target);
+        if (next) void provider.resolveBundleAudio(next);
+        await getDeck().play(target, next);
+      })();
+    },
+    [bridge, clearWaqfTimer, getDeck, provider]
+  );
+
+  const handleStepReciter = useCallback(
+    (d: 1 | -1) => {
+      store.stepReciter(d);
+      const next = RECITERS[useInstrumentStore.getState().reciterId - 1];
+      if (next) {
+        const msg = `${formatLocalizedDigits(next.id, lang, 2)} · ${getReciterDisplayName(next.id, lang)}`;
+        showPeek(msg);
+        setSrAnnouncement(msg);
+      }
+    },
+    [lang, showPeek, store]
+  );
+
+  const handleStepPage = useCallback(
+    (d: 1 | -1) => {
+      const nextPage = Math.max(1, Math.min(604, store.page + d));
+      setSelectedSurahId(null);
+      if (playbackMode === 'surah') setPlaybackMode('page');
+      const cached = provider.getCachedPageVerses(nextPage);
+      store.setPage(nextPage, cached?.length ?? store.pageMaxVerse);
+      if (cached && cached.length > 0) {
+        setActiveScopeVerses(cached);
+        showScopePeek(cached, nextPage, 1, cached.length);
+      }
+    },
+    [playbackMode, provider, showScopePeek, store]
+  );
+
+  const handleStepRange = useCallback(
+    (d: 1 | -1) => {
+      store.stepRange(d);
+      const next = useInstrumentStore.getState();
+      showScopePeek(activeScopeVerses, next.page, next.rangeStart, next.rangeEnd);
+    },
+    [activeScopeVerses, showScopePeek, store]
+  );
+
+  const handleStepRepetition = useCallback(
+    (d: 1 | -1) => {
+      const nextRep = Math.max(1, Math.min(99, store.repetition + d));
+      store.setRepetition(nextRep);
+      setSrAnnouncement(`${strings.repetition} ${formatLocalizedDigits(nextRep, lang, 2)}`);
+    },
+    [lang, store, strings.repetition]
+  );
+
+  const handleStepRow = useCallback(
+    (row: FaceARowIndex, delta: 1 | -1) => {
+      playMechanicalClick();
+      if (row === 0) handleStepReciter(delta);
+      else if (row === 1) handleStepPage(delta);
+      else if (row === 2) handleStepRange(delta);
+      else handleStepRepetition(delta);
+    },
+    [handleStepPage, handleStepRange, handleStepReciter, handleStepRepetition]
+  );
+
+  const handleFocusRowFromKeyboard = useCallback((row: FaceARowIndex) => {
+    setActiveRow(row);
+    setFocusRequestSeq((n) => n + 1);
+  }, []);
 
   const flipped =
     store.phase === 'FLIPPING_TO_SLATE' ||
@@ -445,6 +559,25 @@ export const App: React.FC = () => {
     store.phase === 'PAUSED' ||
     store.phase === 'PASS_RESET' ||
     store.phase === 'COMPLETED';
+
+  useEdgeKeyboardShortcuts({
+    phase: store.phase,
+    flipped,
+    rtl: isRtlLanguage(lang),
+    drawerOpen: openDrawer !== 'none',
+    activeRow,
+    rangeFocus: store.rangeFocus,
+    onCloseDrawer: handleCloseDrawer,
+    onFocusRow: handleFocusRowFromKeyboard,
+    onFocusRange: (f) => store.setRangeFocus(f),
+    onStepRow: handleStepRow,
+    onStart: handleStart,
+    onTogglePause: handleTogglePause,
+    onStopAndFlip: handleStopAndFlip,
+    onStepAyah: handleStepAyah,
+    onStepSpeed: handleStepSpeed,
+    onToggleMute: handleToggleMute
+  });
 
   const activeTab: ActiveTab =
     openDrawer === 'surahs'
@@ -583,7 +716,7 @@ export const App: React.FC = () => {
                 playMechanicalClick();
                 store.setReciter(id);
                 const r = RECITERS[id - 1];
-                if (r) showPeek(`${String(r.id).padStart(2, '0')} · ${getReciterDisplayName(r.id, lang)}`);
+                if (r) showPeek(`${formatLocalizedDigits(r.id, lang, 2)} · ${getReciterDisplayName(r.id, lang)}`);
                 handleCloseDrawer();
               }}
               onClose={handleCloseDrawer}
@@ -594,38 +727,25 @@ export const App: React.FC = () => {
         <ControlFace
           reciterId={store.reciterId}
           page={store.page}
+          pageMaxVerse={store.pageMaxVerse}
+          activeSurahId={activeScopeVerses[0]?.surah ?? selectedSurahId ?? 2}
           rangeStart={displayRangeStart}
           rangeEnd={displayRangeEnd}
           rangeFocus={store.rangeFocus}
           repetition={store.repetition}
+          activeRow={activeRow}
+          focusRequestSeq={focusRequestSeq}
           bezelPeek={bezelPeek}
           isError={peekError}
           localMp3Loaded={Boolean(localMp3Url)}
           lang={lang}
           strings={strings}
-          onStepReciter={(d) => {
-            store.stepReciter(d);
-            const next = RECITERS[useInstrumentStore.getState().reciterId - 1];
-            if (next) showPeek(`${String(next.id).padStart(2, '0')} · ${getReciterDisplayName(next.id, lang)}`);
-          }}
-          onStepPage={(d) => {
-            const nextPage = Math.max(1, Math.min(604, store.page + d));
-            setSelectedSurahId(null);
-            if (playbackMode === 'surah') setPlaybackMode('page');
-            const cached = provider.getCachedPageVerses(nextPage);
-            store.setPage(nextPage, cached?.length ?? store.pageMaxVerse);
-            if (cached && cached.length > 0) {
-              setActiveScopeVerses(cached);
-              showScopePeek(cached, nextPage, 1, cached.length);
-            }
-          }}
-          onStepRange={(d) => {
-            store.stepRange(d);
-            const next = useInstrumentStore.getState();
-            showScopePeek(activeScopeVerses, next.page, next.rangeStart, next.rangeEnd);
-          }}
+          onSelectRow={setActiveRow}
+          onStepReciter={handleStepReciter}
+          onStepPage={handleStepPage}
+          onStepRange={handleStepRange}
           onFocusRange={(f) => store.setRangeFocus(f)}
-          onStepRepetition={(d) => store.setRepetition(store.repetition + d)}
+          onStepRepetition={handleStepRepetition}
           onOpenMp3Slot={() => {
             playMechanicalClick();
             fileInputRef.current?.click();
@@ -638,7 +758,7 @@ export const App: React.FC = () => {
           activeWordIndex={store.activeWordIndex}
           phase={store.phase}
           telemetryLeft={telemetryLeft}
-          telemetryRight={getReciterShortName(currentReciter.id, lang)}
+          telemetryRight={isMuted ? `${getReciterShortName(currentReciter.id, lang)} · ✕` : getReciterShortName(currentReciter.id, lang)}
           playbackRate={playbackRate}
           slateLines={slateLines}
           textScale={textScale}
@@ -650,6 +770,9 @@ export const App: React.FC = () => {
           onStopAndFlip={handleStopAndFlip}
         />
       </Chassis>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {srAnnouncement}
+      </div>
 
       <input
         ref={fileInputRef}

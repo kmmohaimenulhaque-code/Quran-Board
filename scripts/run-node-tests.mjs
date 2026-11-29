@@ -517,7 +517,7 @@ test('v1.6.0 Portal Popover, Mirrored RTL Face A, Restored Font Sizes & Native N
   assert.ok(css.includes('.lang-bn .row-label') && css.includes('.led-native-digits'), 'Optical font sizes & native LED digit styles must be present');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+  assert.ok(/^1\.[67]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 13 Languages', () => {
@@ -540,7 +540,7 @@ test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 
   assert.ok(!od.includes('(All 114)'), 'OfflineDrawer must not hardcode English (All 114)');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+  assert.ok(/^1\.[67]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Safe-Area Insets', () => {
@@ -553,7 +553,7 @@ test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Saf
   assert.ok(html.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+  assert.ok(/^1\.[67]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits + RTL Joining Fix)', () => {
@@ -571,7 +571,7 @@ test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits 
   assert.ok(css.includes('.rtl-ui .offline-header-title') && css.includes('.rtl-ui .surah-close-btn'), 'styles.css must disable letter-spacing for Arabic/Urdu Offline header & close button');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+  assert.ok(/^1\.[67]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL Joining) & Quran-Board Branding', () => {
@@ -588,7 +588,7 @@ test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL J
   const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
   assert.strictEqual(tauriConf.productName, 'Quran-Board', 'Tauri productName must be Quran-Board');
   assert.strictEqual(tauriConf.app.windows[0].title, 'Quran-Board', 'Window title must be Quran-Board');
-  assert.strictEqual(tauriConf.version, '1.6.5', 'Tauri version must be 1.6.5');
+  assert.ok(/^1\.[67]\./.test(tauriConf.version), 'Tauri version must be >= 1.6.5');
 
   const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
   assert.ok(wf.includes('Quran-Board-android-universal-${VERSION}.apk'), 'Android APK asset must be named Quran-Board-android-universal-<version>.apk');
@@ -597,5 +597,30 @@ test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL J
   assert.ok(wf.includes('Quran-Board-pack-${{ matrix.reciter }}-${VERSION}.zip'), 'Opus pack zip must be named Quran-Board-pack-<reciter>-<version>.zip');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.6.5', 'package.json version must be 1.6.5');
+  assert.ok(/^1\.[67]\./.test(pkg.version), 'package.json version must be >= 1.6.5');
+});
+
+test('v1.7.0 WCAG Keyboard Accessibility (Face A/B + RTL Mirroring + ARIA + :focus-visible + Localized Scope Peek)', () => {
+  const edge = fs.readFileSync(path.join(root, 'src/ui/EdgeControls.tsx'), 'utf8');
+  assert.ok(edge.includes("e.key >= '1' && e.key <= '4'"), 'Face A must support 1-4 row jump shortcuts');
+  assert.ok(edge.includes("e.key === 'ArrowUp' || e.key === 'ArrowDown'"), 'Must support ArrowUp/ArrowDown on Face A and Face B');
+  assert.ok(edge.includes("rtl ? e.key === 'ArrowLeft' : e.key === 'ArrowRight'"), 'ArrowLeft/ArrowRight must mirror in RTL');
+  assert.ok(edge.includes("e.key === 'm' || e.key === 'M'"), 'Face B must support M mute toggle');
+  assert.ok(edge.includes('e.preventDefault()'), 'Handled keys must call e.preventDefault()');
+
+  const cf = fs.readFileSync(path.join(root, 'src/ui/ControlFace.tsx'), 'utf8');
+  assert.ok(cf.includes('role="spinbutton"') && cf.includes('aria-valuemin') && cf.includes('aria-valuemax') && cf.includes('aria-valuenow') && cf.includes('aria-valuetext'), 'Face A rows must carry full ARIA spinbutton semantics');
+
+  const deck = fs.readFileSync(path.join(root, 'src/engine/audio-deck.ts'), 'utf8');
+  assert.ok(deck.includes('setMuted(muted: boolean)') && deck.includes('this.gainNode'), 'DualBufferAudioDeck must support mute on both HTML5 audio and Linux Web Audio');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('formatScopePeek(') && app.includes('[showPeek, lang]'), 'showScopePeek must localize page/surah/span and include lang in deps');
+  assert.ok(app.includes('aria-live="polite"'), 'App must include sr-only aria-live status announcer');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes(':focus-visible') && css.includes(':focus:not(:focus-visible)') && css.includes('.sr-only'), 'styles.css must define strict :focus-visible rings and .sr-only');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.7.0', 'package.json version must be 1.7.0');
 });

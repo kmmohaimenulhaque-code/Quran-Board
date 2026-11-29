@@ -540,5 +540,18 @@ test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 
   assert.ok(!od.includes('(All 114)'), 'OfflineDrawer must not hardcode English (All 114)');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.6.1', 'package.json version must be 1.6.1');
+  assert.ok(pkg.version.startsWith('1.6.'), 'package.json version must be 1.6.x');
+});
+
+test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Safe-Area Insets', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(!css.includes('height: min(650px, calc(100vh - 132px));'), 'Broken .chassis-assembly fixed-height override must be removed');
+  assert.ok(css.includes('width: 100% !important;') && css.includes('height: 100% !important;'), '.chassis-assembly must stay locked 100% inside .slab-shell');
+  assert.ok(css.includes('100dvh') && css.includes('env(safe-area-inset-bottom)'), 'styles.css must use 100dvh and safe-area insets for Android/iPhone');
+
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.6.3', 'package.json version must be 1.6.3');
 });

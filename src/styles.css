@@ -1315,11 +1315,13 @@
         linear-gradient(155deg, #1D2632 0%, #1C2430 48%, #242E3B 100%) !important;
     }
 
-    /* Keep whole slab + dock + compact language button balanced within viewport height */
+    /* v1.6.3 Lock .chassis-assembly strictly to .slab-shell so it can NEVER overflow into the dock on Android/iPhone */
     .chassis-assembly {
-      height: min(650px, calc(100vh - 132px));
-      max-height: calc(100vh - 132px);
-      max-width: calc((100vh - 132px) * (3 / 4.1));
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
     }
 
     /* Responsive i18n labels so longer translations never overflow 360px phones */
@@ -1645,4 +1647,54 @@
     .lang-ja .surah-meta {
       font-family: 'Noto Sans SC', 'Noto Sans JP', 'PingFang SC', 'Hiragino Sans', sans-serif;
       font-size: 11px;
+    }
+
+
+    /* v1.6.3 Android & iPhone Mobile Layout Fix: dynamic viewport height (100dvh), safe-area insets & zero slab/dock overlap */
+    html, body, #root {
+      height: 100%;
+      height: 100dvh;
+    }
+
+    .stage {
+      height: 100%;
+      height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom)) 18px;
+      gap: 12px;
+    }
+
+    .slab-shell {
+      flex-shrink: 0;
+      width: min(490px, calc(100vw - 44px), calc((100dvh - 152px) * 0.7317));
+      height: min(650px, calc(100dvh - 152px), calc((100vw - 44px) * 1.3667));
+      max-width: calc(100vw - 44px);
+      max-height: calc(100dvh - 152px);
+      aspect-ratio: 3 / 4.1;
+    }
+
+    .face-dock {
+      flex-shrink: 0;
+      max-width: calc(100vw - 20px);
+    }
+
+    .lang-control-wrap {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .stage {
+        padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) 14px;
+        gap: 10px;
+      }
+
+      .slab-shell {
+        width: min(calc(100vw - 32px), calc((100dvh - 160px) * 0.7317));
+        height: min(calc(100dvh - 160px), calc((100vw - 32px) * 1.3667));
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 160px);
+      }
+
+      .lang-control-wrap {
+        margin-top: 2px;
+      }
     }

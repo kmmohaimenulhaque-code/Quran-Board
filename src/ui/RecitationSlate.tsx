@@ -87,7 +87,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
     };
   }, []);
 
-  const fontSize = Math.max(18, Math.min(28, Math.round(rowHeight * 0.35)));
+  const fontSize = Math.max(17, Math.min(26, Math.round(rowHeight * 0.33)));
   const pageOffsetPx = slatePageIndex * (rowHeight * 8);
 
   return (
@@ -123,7 +123,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
             style={{
               lineHeight: `${rowHeight.toFixed(2)}px`,
               fontSize: `${fontSize}px`,
-              transform: `translateY(-${pageOffsetPx.toFixed(2)}px)`
+              transform: `translateY(-${(pageOffsetPx + 6).toFixed(2)}px)`
             }}
           >
             {bundles.map((bundle, aIdx) => {
@@ -153,7 +153,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
 
               if (bundle.isBismillah) {
                 return (
-                  <div key={bundle.verseKey} className="bismillah-block">
+                  <div key={bundle.verseKey} className="bismillah-block" style={{ height: `${rowHeight.toFixed(2)}px`, lineHeight: `${rowHeight.toFixed(2)}px` }}>
                     {wordNodes}
                   </div>
                 );

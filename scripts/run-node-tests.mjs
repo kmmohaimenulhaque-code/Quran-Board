@@ -379,3 +379,13 @@ test('v1.2.4 WSOLA Pitch-Preserving Speed Verification: wsola.ts exists, wired i
   const deck = fs.readFileSync(path.join(root, 'src/engine/audio-deck.ts'), 'utf8');
   assert.ok(deck.includes('timeStretchAudioBuffer') && deck.includes('src.playbackRate.value = 1.0'), 'audio-deck must use WSOLA stretched buffer at playbackRate=1.0 on Linux');
 });
+
+
+test('v1.2.5 Arabic Baseline Alignment Verification: 1-row Bismillah lock, -6px baseline lift, line-height: 1 on tokens/medallions', () => {
+  const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(slate.includes('(pageOffsetPx + 6).toFixed(2)'), 'RecitationSlate must lift Arabic baseline by 6px above dashed lines');
+  assert.ok(slate.includes('height: `${rowHeight.toFixed(2)}px`'), 'Bismillah block must lock height to exact 1x rowHeight');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('v1.2.5 Exact Arabic Baseline Alignment'), 'styles.css must include v1.2.5 baseline alignment rules');
+});

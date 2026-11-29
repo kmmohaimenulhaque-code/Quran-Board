@@ -3,6 +3,7 @@ import recitersJson from './assets/data/reciters.json';
 import surahsJson from './assets/data/surahs-114.json';
 import type { Reciter, VerseEntry } from './core/types';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
+import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
 import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
@@ -19,12 +20,31 @@ import { useEdgeKeyboardShortcuts } from './ui/EdgeControls';
 const RECITERS = recitersJson as Reciter[];
 const SURAHS = surahsJson as Array<{ id: number; english: string; ayahs: number; startPage: number }>;
 const SPEED_STEPS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const DISPLAY_PREFS_KEY = 'quran-instrument-display-v1';
+
+function loadDisplayPrefs(): { slateLines: number; textScale: number } {
+  try {
+    const raw = localStorage.getItem(DISPLAY_PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { slateLines?: number; textScale?: number };
+      return {
+        slateLines: clampSlateLines(parsed.slateLines ?? 8),
+        textScale: clampTextScale(parsed.textScale ?? 1)
+      };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return { slateLines: 8, textScale: 1 };
+}
 
 export const App: React.FC = () => {
   const store = useInstrumentStore();
   const [bezelPeek, setBezelPeek] = useState<string | null>('01 · Qari Muhammad Shamim · Al-Baqarah');
   const [peekError, setPeekError] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [slateLines, setSlateLines] = useState<number>(() => loadDisplayPrefs().slateLines);
+  const [textScale, setTextScale] = useState<number>(() => loadDisplayPrefs().textScale);
   const [playbackMode, setPlaybackMode] = useState<'page' | 'surah'>('page');
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
   const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline'>('none');
@@ -366,6 +386,35 @@ export const App: React.FC = () => {
     [bridge, cancelPrefetchIfActive, clearWaqfTimer, getDeck, handleCloseDrawer, openDrawer]
   );
 
+  const saveDisplayPrefs = useCallback((lines: number, scale: number) => {
+    try {
+      localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify({ slateLines: lines, textScale: scale }));
+    } catch {
+      // Ignore quota errors
+    }
+  }, []);
+
+  const handleCycleLines = useCallback(() => {
+    playMechanicalClick();
+    setSlateLines((prev) => {
+      const next = nextSlateLinePreset(prev);
+      saveDisplayPrefs(next, textScale);
+      return next;
+    });
+  }, [saveDisplayPrefs, textScale]);
+
+  const handleStepTextScale = useCallback(
+    (delta: 1 | -1) => {
+      playMechanicalClick();
+      setTextScale((prev) => {
+        const next = clampTextScale(prev + delta * TEXT_SCALE_STEP);
+        saveDisplayPrefs(slateLines, next);
+        return next;
+      });
+    },
+    [saveDisplayPrefs, slateLines]
+  );
+
   const handleCycleSpeed = useCallback(() => {
     playMechanicalClick();
     setPlaybackRate((prev) => {
@@ -564,7 +613,11 @@ export const App: React.FC = () => {
           telemetryLeft={telemetryLeft}
           telemetryRight={currentReciter.shortName}
           playbackRate={playbackRate}
+          slateLines={slateLines}
+          textScale={textScale}
           onCycleSpeed={handleCycleSpeed}
+          onCycleLines={handleCycleLines}
+          onStepTextScale={handleStepTextScale}
           onStopAndFlip={handleStopAndFlip}
         />
       </Chassis>

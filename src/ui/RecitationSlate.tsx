@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import type { AyahBundle, PlaybackPhase } from '../core/types';
+import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 
 function toArabicDigits(num: number): string {
   const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -14,7 +15,11 @@ interface RecitationSlateProps {
   telemetryLeft: string;
   telemetryRight: string;
   playbackRate: number;
+  slateLines: number;
+  textScale: number;
   onCycleSpeed: () => void;
+  onCycleLines: () => void;
+  onStepTextScale: (delta: 1 | -1) => void;
   onStopAndFlip: () => void;
 }
 
@@ -26,7 +31,11 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   telemetryLeft,
   telemetryRight,
   playbackRate,
+  slateLines,
+  textScale,
   onCycleSpeed,
+  onCycleLines,
+  onStepTextScale,
   onStopAndFlip
 }) => {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -34,18 +43,23 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   const activeWordRef = useRef<HTMLSpanElement | null>(null);
   const pagingTimerRef = useRef<number | null>(null);
 
-  const [rowHeight, setRowHeight] = useState(74);
+  const [frameHeight, setFrameHeight] = useState(592);
   const [slatePageIndex, setSlatePageIndex] = useState(0);
   const [isPaging, setIsPaging] = useState(false);
 
   useEffect(() => {
     const updateMetrics = () => {
-      if (frameRef.current) setRowHeight(frameRef.current.clientHeight / 8);
+      if (frameRef.current && frameRef.current.clientHeight > 0) {
+        setFrameHeight(frameRef.current.clientHeight);
+      }
     };
     updateMetrics();
     window.addEventListener('resize', updateMetrics);
     return () => window.removeEventListener('resize', updateMetrics);
   }, []);
+
+  const metrics = computeSlateMetrics(frameHeight, slateLines, textScale);
+  const { safeLines, safeScale, rowHeight, fontSize, baselineLiftPx, viewportHeight } = metrics;
 
   useEffect(() => {
     setSlatePageIndex(0);
@@ -67,11 +81,11 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
     const el = activeWordRef.current;
     if (!vp || !el) return;
 
-    const viewportH = vp.clientHeight || rowHeight * 8;
-    if (viewportH <= 0) return;
+    const vpH = vp.clientHeight || viewportHeight;
+    if (vpH <= 0) return;
 
     const wordTop = el.offsetTop;
-    const targetPage = Math.max(0, Math.floor(wordTop / viewportH));
+    const targetPage = Math.max(0, Math.floor(wordTop / vpH));
 
     if (targetPage !== slatePageIndex) {
       setIsPaging(true);
@@ -79,7 +93,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
       if (pagingTimerRef.current) window.clearTimeout(pagingTimerRef.current);
       pagingTimerRef.current = window.setTimeout(() => setIsPaging(false), 180);
     }
-  }, [currentAyahIdx, activeWordIndex, bundles, rowHeight, phase, slatePageIndex]);
+  }, [currentAyahIdx, activeWordIndex, bundles, rowHeight, safeLines, safeScale, viewportHeight, phase, slatePageIndex]);
 
   useEffect(() => {
     return () => {
@@ -87,25 +101,57 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
     };
   }, []);
 
-  const fontSize = Math.max(17, Math.min(26, Math.round(rowHeight * 0.33)));
-  const pageOffsetPx = slatePageIndex * (rowHeight * 8);
+  const pageOffsetPx = slatePageIndex * viewportHeight;
 
   return (
     <section className="slab-face face-b" aria-label="Recitation Slate">
-      <button
-        type="button"
-        className={`speed-btn ${playbackRate !== 1 ? 'boosted' : ''}`}
-        onClick={onCycleSpeed}
-      >
-        {playbackRate}×
-      </button>
-      <button type="button" className="flip-notch" onClick={onStopAndFlip}>
-        ↺ DECK
-      </button>
+      <div className="face-b-top-bar">
+        <button
+          type="button"
+          className={`slate-pill speed-pill ${playbackRate !== 1 ? 'boosted' : ''}`}
+          onClick={onCycleSpeed}
+          title="Cycle playback speed"
+        >
+          {playbackRate}×
+        </button>
+
+        <div className="slate-display-controls" role="group" aria-label="Board Display Controls">
+          <button
+            type="button"
+            className={`slate-pill lines-pill ${safeLines !== 8 ? 'boosted' : ''}`}
+            onClick={onCycleLines}
+            title="Cycle ruled lines (8, 10, 12, 15)"
+          >
+            {safeLines}L
+          </button>
+          <button
+            type="button"
+            className="slate-pill text-pill"
+            onClick={() => onStepTextScale(-1)}
+            disabled={safeScale <= MIN_TEXT_SCALE}
+            title="Decrease Arabic text size"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            className="slate-pill text-pill"
+            onClick={() => onStepTextScale(1)}
+            disabled={safeScale >= MAX_TEXT_SCALE}
+            title="Increase Arabic text size"
+          >
+            A+
+          </button>
+        </div>
+
+        <button type="button" className="slate-pill deck-pill" onClick={onStopAndFlip}>
+          ↺ DECK
+        </button>
+      </div>
 
       <div className="slate-frame" ref={frameRef}>
         <div className="slate-grid-lines" aria-hidden="true">
-          {Array.from({ length: 8 }).map((_, idx) => (
+          {Array.from({ length: safeLines }).map((_, idx) => (
             <div key={idx} className="slate-grid-row" />
           ))}
         </div>
@@ -122,8 +168,8 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
             lang="ar"
             style={{
               lineHeight: `${rowHeight.toFixed(2)}px`,
-              fontSize: `${fontSize}px`,
-              transform: `translateY(-${(pageOffsetPx + 6).toFixed(2)}px)`
+              fontSize: `${fontSize.toFixed(1)}px`,
+              transform: `translateY(-${(pageOffsetPx + baselineLiftPx).toFixed(2)}px)`
             }}
           >
             {bundles.map((bundle, aIdx) => {
@@ -153,7 +199,14 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
 
               if (bundle.isBismillah) {
                 return (
-                  <div key={bundle.verseKey} className="bismillah-block" style={{ height: `${rowHeight.toFixed(2)}px`, lineHeight: `${rowHeight.toFixed(2)}px` }}>
+                  <div
+                    key={bundle.verseKey}
+                    className="bismillah-block"
+                    style={{
+                      height: `${rowHeight.toFixed(2)}px`,
+                      lineHeight: `${rowHeight.toFixed(2)}px`
+                    }}
+                  >
                     {wordNodes}
                   </div>
                 );

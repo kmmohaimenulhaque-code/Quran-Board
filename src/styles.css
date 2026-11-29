@@ -1143,3 +1143,60 @@
     .bismillah-block {
       overflow: visible;
     }
+
+
+    /* v1.3.0 Compact Face B Top Bezel (Speed + 8..15 Lines + A-/A+ + Deck) */
+    .face-b-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px 6px;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    .slate-display-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .slate-pill {
+      height: 22px;
+      padding: 0 clamp(6px, 2vw, 9px);
+      border-radius: 999px;
+      border: 1px solid rgba(132, 206, 232, 0.22);
+      background: rgba(16, 22, 30, 0.92);
+      color: rgba(206, 232, 244, 0.85);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(9px, 2.4vw, 10.5px);
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .slate-pill:hover:not(:disabled) {
+      border-color: rgba(122, 216, 245, 0.55);
+      color: #EAF7FF;
+    }
+
+    .slate-pill.boosted {
+      border-color: rgba(102, 212, 248, 0.72);
+      color: #7CE0FF;
+      background: rgba(24, 42, 56, 0.95);
+    }
+
+    .slate-pill:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .deck-pill {
+      border-color: rgba(255, 255, 255, 0.14);
+      color: rgba(214, 228, 240, 0.76);
+    }

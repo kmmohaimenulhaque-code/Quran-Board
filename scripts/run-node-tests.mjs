@@ -383,9 +383,26 @@ test('v1.2.4 WSOLA Pitch-Preserving Speed Verification: wsola.ts exists, wired i
 
 test('v1.2.5 Arabic Baseline Alignment Verification: 1-row Bismillah lock, -6px baseline lift, line-height: 1 on tokens/medallions', () => {
   const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
-  assert.ok(slate.includes('(pageOffsetPx + 6).toFixed(2)'), 'RecitationSlate must lift Arabic baseline by 6px above dashed lines');
+  assert.ok(slate.includes('(pageOffsetPx + baselineLiftPx).toFixed(2)') || slate.includes('(pageOffsetPx + 6).toFixed(2)'), 'RecitationSlate must lift Arabic baseline by 6px above dashed lines');
   assert.ok(slate.includes('height: `${rowHeight.toFixed(2)}px`'), 'Bismillah block must lock height to exact 1x rowHeight');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
   assert.ok(css.includes('v1.2.5 Exact Arabic Baseline Alignment'), 'styles.css must include v1.2.5 baseline alignment rules');
+});
+
+
+test('v1.3.0 Resizable Board Verification: 8..15 lines, diacritic-safe text scale, no hardcoded /8 in RecitationSlate, persistent display prefs', () => {
+  const smPath = path.join(root, 'src/core/slate-metrics.ts');
+  assert.ok(fs.existsSync(smPath), 'src/core/slate-metrics.ts must exist');
+  const sm = fs.readFileSync(smPath, 'utf8');
+  assert.ok(sm.includes('SLATE_LINE_PRESETS = [8, 10, 12, 15]'), 'Must support 8, 10, 12, 15 line presets');
+  assert.ok(sm.includes('rowHeight * 0.44'), 'Must cap fontSize to diacritic-safe ceiling');
+
+  const slate = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(!slate.includes('clientHeight / 8'), 'RecitationSlate must NOT hardcode / 8');
+  assert.ok(!slate.includes('length: 8'), 'RecitationSlate must NOT hardcode 8 grid lines');
+  assert.ok(slate.includes('face-b-top-bar') && slate.includes('onCycleLines') && slate.includes('onStepTextScale'), 'RecitationSlate must render inline 8..15L and A-/A+ controls');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('quran-instrument-display-v1'), 'App.tsx must persist display preferences across restarts');
 });

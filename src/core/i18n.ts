@@ -573,3 +573,33 @@ export function getSurahDisplayName(surahId: number, lang: LangCode): string {
   const idx = surahId - 1;
   return SURAH_NAMES_MAP[lang]?.[idx] ?? SURAH_NAMES_MAP.en?.[idx] ?? `Surah ${surahId}`;
 }
+
+const NATIVE_DIGIT_SETS: Partial<Record<LangCode, string>> = {
+  ar: '٠١٢٣٤٥٦٧٨٩',
+  ur: '۰۱۲۳۴۵۶۷۸۹',
+  bn: '০১২৩৪৫৬৭৮৯',
+  hi: '०१२३४५६७८९',
+  zh: '〇一二三四五六七八九',
+  ja: '〇一二三四五六七八九'
+};
+
+export function usesNativeNumerals(lang: LangCode): boolean {
+  return Boolean(NATIVE_DIGIT_SETS[lang]);
+}
+
+export function formatLocalizedDigits(value: number | string, lang: LangCode, minDigits = 0): string {
+  const raw = String(value);
+  const padded = minDigits > 0 ? raw.padStart(minDigits, '0') : raw;
+  const digitSet = NATIVE_DIGIT_SETS[lang];
+  if (!digitSet) return padded;
+  let out = '';
+  for (let i = 0; i < padded.length; i++) {
+    const code = padded.charCodeAt(i);
+    if (code >= 48 && code <= 57) {
+      out += digitSet[code - 48];
+    } else {
+      out += padded[i];
+    }
+  }
+  return out;
+}

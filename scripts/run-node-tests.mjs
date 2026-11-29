@@ -493,3 +493,29 @@ test('v1.5.2 Language Popover Z-Index & Android Gradle 429 Resilience Verificati
   const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
   assert.ok(wf.includes('~/.gradle/caches') && wf.includes('for attempt in 1 2 3;'), 'Android CI must cache Gradle and retry on Maven Central HTTP 429');
 });
+
+test('v1.6.0 Portal Popover, Mirrored RTL Face A, Restored Font Sizes & Native Numerals (ar/ur/bn/hi/zh/ja)', () => {
+  const chassis = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
+  assert.ok(chassis.includes("createPortal") && chassis.includes("document.body"), 'Language popover must mount via React Portal on document.body');
+  assert.ok(chassis.includes('lang-${lang}'), 'Stage must carry lang-${lang} class for per-script optical typography');
+
+  const cf = fs.readFileSync(path.join(root, 'src/ui/ControlFace.tsx'), 'utf8');
+  assert.ok(cf.includes(`className="slab-face face-a" aria-label="Control Deck" dir={rtl ? 'rtl' : 'ltr'}`), 'Face A must mirror in RTL for Arabic & Urdu');
+  assert.ok(cf.includes('lang={lang}'), 'ControlFace must pass lang to SevenSegment');
+
+  const seg = fs.readFileSync(path.join(root, 'src/ui/SevenSegment.tsx'), 'utf8');
+  assert.ok(seg.includes('usesNativeNumerals') && seg.includes('formatLocalizedDigits'), 'SevenSegment must support native numeral systems');
+
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  for (const expected of ['٠١٢٣٤٥٦٧٨٩', '۰۱۲۳۴۵۶۷۸۹', '০১২৩৪৫৬৭৮৯', '०१२३४५६७८९', '〇一二三四五六七八九']) {
+    assert.ok(i18n.includes(expected), `Missing native digit set ${expected}`);
+  }
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(!css.includes('.rtl-ui .control-row {\n      direction: ltr;'), 'Old LTR override on RTL control-row must be removed');
+  assert.ok(css.includes('.lang-popover-portal') && css.includes('z-index: 2147483647 !important'), 'Portal popover must sit at max fixed z-index');
+  assert.ok(css.includes('.lang-bn .row-label') && css.includes('.led-native-digits'), 'Optical font sizes & native LED digit styles must be present');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.6.0', 'package.json version must be 1.6.0');
+});

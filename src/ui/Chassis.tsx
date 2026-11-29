@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { isRtlLanguage, LANGUAGE_OPTIONS, type LangCode, type UiStrings } from '../core/i18n';
 
 export type ActiveTab = 'face-a' | 'face-b' | 'surahs' | 'offline';
@@ -37,12 +38,30 @@ export const Chassis: React.FC<ChassisProps> = ({
   children
 }) => {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [popoverPos, setPopoverPos] = useState<{ left: number; bottom: number } | null>(null);
   const langWrapRef = useRef<HTMLDivElement>(null);
+  const langBtnRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  const updatePopoverPos = useCallback(() => {
+    const btn = langBtnRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    setPopoverPos({
+      left: rect.left + rect.width / 2,
+      bottom: Math.max(12, window.innerHeight - rect.top + 12)
+    });
+  }, []);
 
   useEffect(() => {
     if (!langMenuOpen) return;
+    updatePopoverPos();
+
     const handleOutside = (e: PointerEvent) => {
-      if (langWrapRef.current && !langWrapRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      const inWrap = langWrapRef.current?.contains(target) ?? false;
+      const inPopover = popoverRef.current?.contains(target) ?? false;
+      if (!inWrap && !inPopover) {
         setLangMenuOpen(false);
       }
     };
@@ -51,15 +70,54 @@ export const Chassis: React.FC<ChassisProps> = ({
     };
     window.addEventListener('pointerdown', handleOutside);
     window.addEventListener('keydown', handleEsc);
+    window.addEventListener('resize', updatePopoverPos);
+    window.addEventListener('scroll', updatePopoverPos, true);
     return () => {
       window.removeEventListener('pointerdown', handleOutside);
       window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('resize', updatePopoverPos);
+      window.removeEventListener('scroll', updatePopoverPos, true);
     };
-  }, [langMenuOpen]);
+  }, [langMenuOpen, updatePopoverPos]);
 
   const rtl = isRtlLanguage(lang);
+
+  const popoverEl =
+    langMenuOpen && popoverPos && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={popoverRef}
+            className="lang-popover lang-popover-portal"
+            role="listbox"
+            aria-label="Interface Language"
+            style={{
+              left: `${popoverPos.left}px`,
+              bottom: `${popoverPos.bottom}px`
+            }}
+          >
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                role="option"
+                aria-selected={lang === opt.code}
+                className={`lang-option ${lang === opt.code ? 'selected' : ''} ${opt.code === 'ur' ? 'urdu-font' : ''}`}
+                dir={opt.rtl ? 'rtl' : 'ltr'}
+                onClick={() => {
+                  onSelectLanguage(opt.code);
+                  setLangMenuOpen(false);
+                }}
+              >
+                {opt.nativeName}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
-    <div className={`stage ${rtl ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`}>
+    <div className={`stage lang-${lang} ${rtl ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`}>
       <div className="slab-shell">
         <div className="slab-3d-stage">
           <div className={`chassis-assembly ${flipped ? 'flipped' : ''}`}>{children}</div>
@@ -120,33 +178,16 @@ export const Chassis: React.FC<ChassisProps> = ({
       </div>
 
       <div className="lang-control-wrap" ref={langWrapRef}>
-        {langMenuOpen && (
-          <div className="lang-popover" role="listbox" aria-label="Interface Language">
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <button
-                key={opt.code}
-                type="button"
-                role="option"
-                aria-selected={lang === opt.code}
-                className={`lang-option ${lang === opt.code ? 'selected' : ''} ${opt.code === 'ur' ? 'urdu-font' : ''}`}
-                dir={opt.rtl ? 'rtl' : 'ltr'}
-                onClick={() => {
-                  onSelectLanguage(opt.code);
-                  setLangMenuOpen(false);
-                }}
-              >
-                {opt.nativeName}
-              </button>
-            ))}
-          </div>
-        )}
-
         <button
+          ref={langBtnRef}
           type="button"
           className={`lang-round-btn ${langMenuOpen ? 'open' : ''}`}
           aria-label="Select interface language"
           aria-expanded={langMenuOpen}
-          onClick={() => setLangMenuOpen((o) => !o)}
+          onClick={() => {
+            if (!langMenuOpen) updatePopoverPos();
+            setLangMenuOpen((o) => !o);
+          }}
           title="Language"
         >
           <svg viewBox="0 0 24 24" className="lang-icon-svg" aria-hidden="true">
@@ -169,6 +210,7 @@ export const Chassis: React.FC<ChassisProps> = ({
           </svg>
         </button>
       </div>
+      {popoverEl}
     </div>
   );
 };

@@ -4,7 +4,8 @@ import surahsJson from './assets/data/surahs-114.json';
 import type { Reciter, VerseEntry } from './core/types';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
-import { getReciterDisplayName, getReciterShortName, getSurahDisplayName, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
+import { getReciterDisplayName, getReciterShortName, getSurahDisplayName,
+  formatLocalizedDigits, loadSavedLanguage, saveLanguage, UI_TRANSLATIONS, type LangCode } from './core/i18n';
 import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
@@ -43,7 +44,7 @@ export const App: React.FC = () => {
   const store = useInstrumentStore();
   const [bezelPeek, setBezelPeek] = useState<string | null>(() => {
     const initialLang = loadSavedLanguage();
-    return `01 · ${getReciterDisplayName(1, initialLang)} · ${getSurahDisplayName(2, initialLang)}`;
+    return `${formatLocalizedDigits(1, initialLang, 2)} · ${getReciterDisplayName(1, initialLang)} · ${getSurahDisplayName(2, initialLang)}`;
   });
   const [peekError, setPeekError] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
@@ -491,6 +492,10 @@ export const App: React.FC = () => {
           playMechanicalClick();
           setLang(code);
           saveLanguage(code);
+          const activeSurah = activeVerses[0]?.surah ?? selectedSurahId ?? 2;
+          showPeek(
+            `${formatLocalizedDigits(store.reciterId, code, 2)} · ${getReciterDisplayName(store.reciterId, code)} · ${getSurahDisplayName(activeSurah, code)}`
+          );
         }}
         edgeClassName={edgeClassName}
         onSelectFaceA={handleStopAndFlip}

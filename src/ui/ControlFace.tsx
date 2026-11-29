@@ -47,31 +47,32 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
   const rtl = isRtlLanguage(lang);
 
   return (
-    <section className="slab-face face-a" aria-label="Control Deck">
+    <section className="slab-face face-a" aria-label="Control Deck" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="control-rows">
         <div className="control-row">
           <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.reciter}</span>
-          <div className="led-readout">
-            <SevenSegment value={reciterId} minDigits={2} />
+          <div className="led-readout" dir="ltr">
+            <SevenSegment value={reciterId} minDigits={2} lang={lang} />
           </div>
           <RockerPair label="Reciter" onStep={onStepReciter} />
         </div>
 
         <div className="control-row">
           <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.pageNumber}</span>
-          <div className="led-readout">
-            <SevenSegment value={page} minDigits={page >= 100 ? 3 : 2} />
+          <div className="led-readout" dir="ltr">
+            <SevenSegment value={page} minDigits={page >= 100 ? 3 : 2} lang={lang} />
           </div>
           <RockerPair label="Page number" onStep={onStepPage} />
         </div>
 
         <div className="control-row">
           <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.verseRanges}</span>
-          <div className={`led-readout ${isThreeDigitRange ? 'compact' : ''}`}>
+          <div className={`led-readout ${isThreeDigitRange ? 'compact' : ''}`} dir="ltr">
             <SevenSegment
               value={rangeStart}
               minDigits={rangeStart >= 100 ? 3 : 2}
               focused={rangeFocus === 'start'}
+              lang={lang}
               onClick={() => onFocusRange('start')}
             />
             <SevenSegmentHyphen />
@@ -79,6 +80,7 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
               value={rangeEnd}
               minDigits={rangeEnd >= 100 ? 3 : 2}
               focused={rangeFocus === 'end'}
+              lang={lang}
               onClick={() => onFocusRange('end')}
             />
           </div>
@@ -87,14 +89,14 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
 
         <div className="control-row">
           <span className="row-label" dir={rtl ? 'rtl' : 'ltr'}>{strings.repetition}</span>
-          <div className="led-readout">
-            <SevenSegment value={repetition} minDigits={2} />
+          <div className="led-readout" dir="ltr">
+            <SevenSegment value={repetition} minDigits={2} lang={lang} />
           </div>
           <RockerPair label="Repetition" onStep={onStepRepetition} />
         </div>
       </div>
 
-      <div className="face-a-bezel">
+      <div className="face-a-bezel" dir={rtl ? 'rtl' : 'ltr'}>
         <span className={`reciter-peek ${bezelPeek ? 'visible' : ''} ${isError ? 'error' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
           {bezelPeek ?? ''}
         </span>

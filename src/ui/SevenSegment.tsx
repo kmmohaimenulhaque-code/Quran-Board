@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatLocalizedDigits, usesNativeNumerals, type LangCode } from '../core/i18n';
 
 const DIGIT_MAP: Record<string, number[]> = {
   '0': [1, 1, 1, 1, 1, 1, 0],
@@ -27,6 +28,7 @@ interface SevenSegmentProps {
   value: number;
   minDigits?: number;
   focused?: boolean;
+  lang?: LangCode;
   onClick?: () => void;
 }
 
@@ -34,12 +36,16 @@ export const SevenSegment: React.FC<SevenSegmentProps> = React.memo(({
   value,
   minDigits = 2,
   focused = false,
+  lang = 'en',
   onClick
 }) => {
+  const nativeMode = usesNativeNumerals(lang);
   const chars = String(value).padStart(minDigits, '0').split('');
+
   return (
     <div
-      className={`led-group ${onClick ? 'selectable' : ''} ${focused ? 'active-focus' : ''}`}
+      className={`led-group ${onClick ? 'selectable' : ''} ${focused ? 'active-focus' : ''} ${nativeMode ? 'native-numerals' : ''}`}
+      dir="ltr"
       onPointerDown={(e) => {
         if (onClick) {
           e.stopPropagation();
@@ -47,20 +53,26 @@ export const SevenSegment: React.FC<SevenSegmentProps> = React.memo(({
         }
       }}
     >
-      {chars.map((ch, idx) => {
-        const mask = DIGIT_MAP[ch] ?? [0, 0, 0, 0, 0, 0, 0];
-        return (
-          <svg key={idx} className="seg-svg" viewBox="0 0 28 48" aria-hidden="true">
-            {SEG_PATHS.map((d, sIdx) => (
-              <path
-                key={sIdx}
-                d={d}
-                fill={mask[sIdx] ? '#FF542E' : 'rgba(255, 84, 46, 0.065)'}
-              />
-            ))}
-          </svg>
-        );
-      })}
+      {nativeMode ? (
+        <span className={`led-native-digits lang-digits-${lang}`} aria-label={String(value)}>
+          {formatLocalizedDigits(value, lang, minDigits)}
+        </span>
+      ) : (
+        chars.map((ch, idx) => {
+          const mask = DIGIT_MAP[ch] ?? [0, 0, 0, 0, 0, 0, 0];
+          return (
+            <svg key={idx} className="seg-svg" viewBox="0 0 28 48" aria-hidden="true">
+              {SEG_PATHS.map((d, sIdx) => (
+                <path
+                  key={sIdx}
+                  d={d}
+                  fill={mask[sIdx] ? '#FF542E' : 'rgba(255, 84, 46, 0.065)'}
+                />
+              ))}
+            </svg>
+          );
+        })
+      )}
     </div>
   );
 });

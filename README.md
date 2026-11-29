@@ -1,18 +1,92 @@
-# Tactile Quran Recitation Instrument (Phase 1)
+# Quran-Board
 
-Cross-platform Quran recitation and memorization instrument modeled as a dual-face physical hardware slab:
-- **Face A (Control Deck):** Matte-black anodized slab with coral-amber backlit labels, custom SVG 7-segment LEDs with ghost `88` segments, and press-and-hold concave circular rocker pairs.
-- **Face B (Recitation Slate):** Cool dark matte charcoal-blue slab with dashed cyan perimeter and 8 ruled horizontal lines where Arabic Uthmani verses reveal **one word at a time** with zero text reflow.
+A minimalist, tactile, offline-first Quran recitation and memorization instrument designed around a dual-face hardware slab aesthetic. Built with React, TypeScript, Vite, and Tauri v2 for Web (PWA), Windows, macOS, Linux, Android, and iOS.
 
-## Integrated Surah Al-Baqarah (Reciter 01 — Qari Muhammad Shamim)
-- `public/audio/baqarah-preview.mp3` and `src/assets/data/shamim-baqarah-timings.json` ship pre-wired for Surah Al-Baqarah `2:1–2:10` (Pages 2 & 3).
-- To use the full 2h 29m Surah Al-Baqarah MP3 locally, place it at `public/audio/shamim-baqarah.mp3` and update `localAudioPath` in `src/assets/data/reciters.json`.
+Live Web App: https://quran-board.vercel.app/
 
-## Quick Start
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD.png" alt="Quran-Board Face A — Control Deck" width="320" /><br />
+  <em>Face A (Control Deck) — Matte-black hardware control deck for selecting Reciter, Madani Mushaf Page, Verse Ranges, and Repetition count, with localized labels, native numeral displays, and an MP3 slot.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD2.png" alt="Quran-Board Face B — Recitation Slate" width="320" /><br />
+  <em>Face B (Recitation Slate) — Scrollable, resizable Arabic recitation slate (8L / 10L / 12L / 15L) with word-by-word highlight sync, adjustable text scale (A- / A+), playback speed control (0.75x–2x), auto-follow with LIVE snap-back, and localized telemetry.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD3.png" alt="Quran-Board 114 Surahs Index" width="320" /><br />
+  <em>114 Surahs Index — Full 114-Surah directory across all 604 Madani Mushaf pages with localized Surah names, native-digit search, and instant switching between Page Range Mode and Full Surah Mode.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD4.png" alt="Quran-Board Offline Audio Manager" width="320" /><br />
+  <em>Offline Audio Manager — Persistent offline caching for individual Surahs or the complete 114-Surah Quran (6,236 Ayahs) per reciter, with resumable downloads and dual progress indicators.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD5.png" alt="Quran-Board Language & Script Selector" width="320" /><br />
+  <em>Language & Script Selector — Persistent 13-language interface with native numeral systems (Arabic, Urdu, Bengali, Hindi, Chinese, Japanese) and full mirrored RTL layout with Nastaliq typography for Urdu and Arabic.</em>
+</p>
+
+## Core Features
+
+- **Dual-Face Hardware Slab:** Flip smoothly between Face A (Control Deck) and Face B (Recitation Slate) via the bottom dock, right-edge hardware button, or keyboard.
+- **6 Integrated Reciters:**
+  1. Sheikh Muhammad Hisham
+  2. Sheikh Mishary Rashid Alafasy
+  3. Sheikh Mahmoud Khalil Al-Husary
+  4. Sheikh Mohamed Siddiq Al-Minshawy
+  5. Sheikh Abdul Basit Abdus Samad
+  6. Sheikh Yasser Al-Dosari
+- **Complete Mushaf Coverage:** All 114 Surahs and 6,236 Ayahs mapped across 604 Madani Mushaf pages, with Page Range Mode and Full Surah Mode.
+- **Memorization & Repetition Engine:** Full-range block repetition (1–99 passes), Tajweed waqf pauses, automatic Bismillah handling on Pass 1, and pitch-preserving playback speed (`0.75x` to `2x`).
+- **13-Language Localization & RTL:** English, French, Arabic, Spanish, Portuguese, German, Russian, Chinese, Hindi, Urdu (Nastaliq), Bengali, Indonesian, and Japanese — persisted automatically across sessions.
+- **Offline-First Storage:** Persistent local caching for audio, Mushaf pages, language, and display settings.
+- **WCAG Keyboard & Screen-Reader Accessibility:** Full keyboard control, ARIA `spinbutton` semantics, polite live-region announcements, and subtle `:focus-visible` hardware glow rings.
+
+## Keyboard Navigation
+
+### Face A (Control Deck)
+- `1` / `2` / `3` / `4` — Jump focus directly to Reciter, Page, Verse Ranges, or Repetition
+- `ArrowUp` / `ArrowDown` — Increment or decrement the focused parameter
+- `ArrowLeft` / `ArrowRight` — Switch active row (on Verse Ranges, toggles `start`/`end` digits first; automatically mirrored in Arabic and Urdu RTL)
+- `Tab` / `Shift+Tab` — Move focus across rows, rockers, MP3 Slot, bottom dock, and language button
+- `Space` / `Enter` — Play and flip to Face B (when not focused on a button)
+
+### Face B (Recitation Slate)
+- `Space` / `Enter` — Pause or resume recitation
+- `Escape` — Stop playback and flip back to Face A
+- `ArrowLeft` / `ArrowRight` — Step backward or forward by 1 Ayah in the active range (mirrored in Arabic and Urdu RTL)
+- `ArrowUp` / `ArrowDown` — Increase or decrease playback speed (`0.75x` to `2x`)
+- `M` — Mute or unmute audio
+
+### Drawers & Popovers
+- `Escape` — Close the active drawer (`114 Surahs` / `Offline`) or language menu
+
+## Platforms
+
+- Web & Installable PWA (Desktop and Mobile)
+- Windows (`.exe`, `.msi`)
+- macOS (`.dmg`)
+- Linux (`.AppImage`, `.deb`)
+- Android (Signed Universal `.apk`)
+- iOS (Unsigned `.ipa`)
+
+## Local Development
+
 ```bash
+# Install dependencies
 npm install
-npm run generate:mushaf   # Optional: downloads all 604 Madani Mushaf pages offline
-npm run test              # Runs pure TypeScript core unit tests
-npm run build             # Type-checks (strict) and builds production bundle
-npm run dev               # Launches local dev server
+
+# Run web dev server
+npm run dev
+
+# Run verification tests
+node scripts/run-node-tests.mjs
+
+# Type-check and build production bundle
+npm run build
 ```

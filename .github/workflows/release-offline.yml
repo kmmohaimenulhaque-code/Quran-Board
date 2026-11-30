@@ -172,6 +172,11 @@ jobs:
           restore-keys: |
             gradle-android-${{ runner.os }}-
       - name: Initialize Android, Apply Custom Logo, Build & Sign Universal APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           npx tauri android init --ci
           npx tauri icon public/icons/icon-512.png
@@ -192,10 +197,27 @@ jobs:
           echo "Signing APK: $RAW_APK"
           BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           "$BUILD_TOOLS/zipalign" -v -p 4 "$RAW_APK" android-out/aligned.apk
-          keytool -genkeypair -v -keystore android-out/release.keystore -alias quran_instrument             -keyalg RSA -keysize 2048 -validity 10000             -storepass quran123456 -keypass quran123456             -dname "CN=Quran Instrument, OU=Mobile, O=QuranInstrument, L=Dhaka, S=BD, C=BD"
-          VERSION="${GITHUB_REF_NAME:-v1.6.5}"
+          VERSION="${GITHUB_REF_NAME:-v1.7.1}"
           APK_OUT="android-out/Quran-Board-android-universal-${VERSION}.apk"
-          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore             --ks-key-alias quran_instrument --ks-pass pass:quran123456 --key-pass pass:quran123456             --out "$APK_OUT" android-out/aligned.apk
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Using persistent GitHub Secret Android release keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > android-out/release.keystore
+            KS_ALIAS="${ANDROID_KEY_ALIAS:-quran_board}"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          else
+            echo "WARNING: ANDROID_KEYSTORE_BASE64 secret not set; generating ephemeral keystore"
+            keytool -genkeypair -v -keystore android-out/release.keystore -alias quran_instrument \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass quran123456 -keypass quran123456 \
+              -dname "CN=Quran-Board, OU=Mobile, O=Quran-Board, L=Dhaka, S=BD, C=BD"
+            KS_ALIAS="quran_instrument"
+            KS_PASS="quran123456"
+            KEY_PASS="quran123456"
+          fi
+          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore \
+            --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
+            --out "$APK_OUT" android-out/aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK_OUT"
           ls -lh "$APK_OUT"
       - uses: actions/upload-artifact@v4

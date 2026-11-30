@@ -7,28 +7,33 @@ Live Web App: https://quran-board.vercel.app/
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/QURAN%20BOARD.png" alt="Quran-Board Face A — Control Deck" width="500" /><br />
+  <img src="screenshots/QURAN%20BOARD.png" alt="Quran-Board Face A Control Deck" width="500" /><br />
   <em>Face A (Control Deck) Matte-black hardware control deck for selecting Reciter, Madani Mushaf Page, Verse Ranges, and Repetition count, with localized labels, native numeral displays, and an MP3 slot.</em>
 </p>
 
 <p align="center">
-  <img src="screenshots/QURAN%20BOARD2.png" alt="Quran-Board Face B : Recitation Slate" width="500" /><br />
-  <em>Face B (Recitation Slate) Scrollable, resizable Arabic recitation slate (8L / 10L / 12L / 15L) with word-by-word highlight sync, adjustable text scale (A- / A+), playback speed control (0.75x–2x), auto-follow with LIVE snap-back, and localized telemetry.</em>
+  <img src="screenshots/QURAN%20BOARD2.png" alt="Quran-Board Face B Recitation Slate" width="500" /><br />
+  <em>Face B (Recitation Slate) Scrollable, resizable Arabic recitation slate (8L / 10L / 12L / 15L) with word-by-word highlight sync, adjustable text scale (A- / A+), playback speed control (0.75x-2x), auto-follow with LIVE snap-back, and localized telemetry.</em>
 </p>
 
 <p align="center">
   <img src="screenshots/QURAN%20BOARD3.png" alt="Quran-Board 114 Surahs Index" width="500" /><br />
-  <em>114 Surahs Index : Full 114-Surah directory across all 604 Madani Mushaf pages with localized Surah names, native-digit search, and instant switching between Page Range Mode and Full Surah Mode.</em>
+  <em>114 Surahs Index Full 114-Surah directory across all 604 Madani Mushaf pages with localized Surah names, native-digit search, and instant switching between Page Range Mode and Full Surah Mode.</em>
 </p>
 
 <p align="center">
   <img src="screenshots/QURAN%20BOARD4.png" alt="Quran-Board Offline Audio Manager" width="500" /><br />
-  <em>Offline Audio Manager : Persistent offline caching for individual Surahs or the complete 114-Surah Quran (6,236 Ayahs) per reciter, with resumable downloads and dual progress indicators.</em>
+  <em>Offline Audio Manager Persistent offline caching for individual Surahs or the complete 114-Surah Quran (6,236 Ayahs) per reciter, with resumable downloads and dual progress indicators.</em>
 </p>
 
 <p align="center">
-  <img src="screenshots/QURAN%20BOARD5.png" alt="Quran-Board Language & Script Selector" width="500" /><br />
-  <em>Language & Script Selector : Persistent 13-language interface with native numeral systems (Arabic, Urdu, Bengali, Hindi, Chinese, Japanese) and full mirrored RTL layout with Nastaliq typography for Urdu and Arabic.</em>
+  <img src="screenshots/QURAN%20BOARD5.png" alt="Quran-Board Language and Script Selector" width="500" /><br />
+  <em>Language and Script Selector Persistent 13-language interface with native numeral systems (Arabic, Urdu, Bengali, Hindi, Chinese, Japanese) and full mirrored RTL layout with Nastaliq typography for Urdu and Arabic.</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/QURAN%20BOARD6.jpg" alt="Quran-Board macOS Japanese Localization" width="500" /><br />
+  <em>Desktop (macOS) Japanese localization of the 114 Surahs Index, showing Page Range Mode, native Japanese labels, and full localized Surah names with Arabic script.</em>
 </p>
 
 ## Core Features
@@ -42,8 +47,8 @@ Live Web App: https://quran-board.vercel.app/
   5. Sheikh Abdul Basit Abdus Samad
   6. Sheikh Yasser Al-Dosari
 - **Complete Mushaf Coverage:** All 114 Surahs and 6,236 Ayahs mapped across 604 Madani Mushaf pages, with Page Range Mode and Full Surah Mode.
-- **Memorization & Repetition Engine:** Full-range block repetition (1–99 passes), Tajweed waqf pauses, automatic Bismillah handling on Pass 1, and pitch-preserving playback speed (`0.75x` to `2x`).
-- **13-Language Localization & RTL:** English, French, Arabic, Spanish, Portuguese, German, Russian, Chinese, Hindi, Urdu (Nastaliq), Bengali, Indonesian, and Japanese — persisted automatically across sessions.
+- **Memorization & Repetition Engine:** Full-range block repetition (1-99 passes), Tajweed waqf pauses, automatic Bismillah handling on Pass 1, and pitch-preserving playback speed (`0.75x` to `2x`).
+- **13-Language Localization & RTL:** English, French, Arabic, Spanish, Portuguese, German, Russian, Chinese, Hindi, Urdu (Nastaliq), Bengali, Indonesian, and Japanese, persisted automatically across sessions.
 - **Offline-First Storage:** Persistent local caching for audio, Mushaf pages, language, and display settings.
 - **WCAG Keyboard & Screen-Reader Accessibility:** Full keyboard control, ARIA `spinbutton` semantics, polite live-region announcements, and subtle `:focus-visible` hardware glow rings.
 
@@ -56,15 +61,15 @@ Live Web App: https://quran-board.vercel.app/
 - `Tab` / `Shift+Tab` : Move focus across rows, rockers, MP3 Slot, bottom dock, and language button
 - `Space` / `Enter` : Play and flip to Face B (when not focused on a button)
 
-### Face B (Recitation Slate)
+### Face B (Recitation Platform)
 - `Space` / `Enter` : Pause or resume recitation
-- `Escape` — Stop playback and flip back to Face A
+- `Escape` : Stop playback and flip back to Face A
 - `ArrowLeft` / `ArrowRight` : Step backward or forward by 1 Ayah in the active range (mirrored in Arabic and Urdu RTL)
 - `ArrowUp` / `ArrowDown` : Increase or decrease playback speed (`0.75x` to `2x`)
-- `M` Mute or unmute audio
+- `M` : Mute or unmute audio
 
 ### Drawers & Popovers
-- `Escape`  Close the active drawer (`114 Surahs` / `Offline`) or language menu
+- `Escape` : Close the active drawer (`114 Surahs` / `Offline`) or language menu
 
 ## Platforms
 

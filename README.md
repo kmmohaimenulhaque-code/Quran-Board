@@ -95,3 +95,16 @@ node scripts/run-node-tests.mjs
 # Type-check and build production bundle
 npm run build
 ```
+### macOS Installation (Apple Silicon & Intel)
+
+1. Download **`Quran-Board_<version>_universal.dmg`** from the [Latest Release](https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest) page (native Universal binary for M1/M2/M3/M4 and Intel Macs).
+2. Open the `.dmg` file and drag **Quran-Board** into your **Applications** folder.
+3. **Clear the Gatekeeper Quarantine Flag (First Launch):** Because this build is not signed with a paid Apple Developer certificate, macOS may show *"Quran-Board is damaged and can't be opened"*. The file is safe; macOS shows this message whenever an unsigned app carries a browser download quarantine attribute:
+   - Click **Cancel** on the popup (do **not** click *Move to Trash*).
+   - Open **Terminal** (`Cmd + Space`, type `Terminal`, press `Return`) and run:
+     ```bash
+     xattr -cr /Applications/Quran-Board.app
+     ```
+   - Open **Applications** and double-click **Quran-Board** to launch.
+
+> **Alternative (Zero-Terminal Install via Safari):** Open [quran-board.vercel.app](https://quran-board.vercel.app) in **Safari**, click **File > Add to Dock** (or **Share > Add to Dock**), and click **Add** to install Quran-Board as a standalone offline Mac app with no Gatekeeper warnings.

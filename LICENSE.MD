@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2026 K M Mohaimenul Haque
+Copyright (c) 2026 K M Mohaimenul Haque
 
 # PolyForm Noncommercial License 1.0.0
 

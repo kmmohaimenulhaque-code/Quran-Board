@@ -347,6 +347,33 @@ export const App: React.FC = () => {
     }
   }, [bridge, clearWaqfTimer, getDeck]);
 
+  const handlePlayExplicit = useCallback(() => {
+    const s = useInstrumentStore.getState();
+    if (s.phase === 'PAUSED') {
+      handleTogglePause();
+    } else if (s.phase === 'COMPLETED' && s.bundles.length > 0) {
+      playMechanicalClick(true);
+      clearWaqfTimer();
+      s.readyToFlip(s.bundles);
+      s.enterPlaying();
+      void bridge.acquireWakeLock();
+      const first = s.bundles[0];
+      const second = s.bundles[1];
+      void (async () => {
+        if (first) await provider.resolveBundleAudio(first);
+        if (second) void provider.resolveBundleAudio(second);
+        if (first) await getDeck().play(first, second);
+      })();
+    }
+  }, [bridge, clearWaqfTimer, getDeck, handleTogglePause, provider]);
+
+  const handlePauseExplicit = useCallback(() => {
+    const s = useInstrumentStore.getState();
+    if (s.phase === 'PLAYING') {
+      handleTogglePause();
+    }
+  }, [handleTogglePause]);
+
   const handleStopAndFlip = useCallback(() => {
     setOpenDrawer('none');
     pausedByDrawerRef.current = false;
@@ -758,8 +785,9 @@ export const App: React.FC = () => {
           activeWordIndex={store.activeWordIndex}
           phase={store.phase}
           telemetryLeft={telemetryLeft}
-          telemetryRight={isMuted ? `${getReciterShortName(currentReciter.id, lang)} · ✕` : getReciterShortName(currentReciter.id, lang)}
+          telemetryRight={getReciterShortName(currentReciter.id, lang)}
           playbackRate={playbackRate}
+          isMuted={isMuted}
           slateLines={slateLines}
           textScale={textScale}
           lang={lang}
@@ -767,6 +795,9 @@ export const App: React.FC = () => {
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}
           onStepTextScale={handleStepTextScale}
+          onPlay={handlePlayExplicit}
+          onPause={handlePauseExplicit}
+          onToggleMute={handleToggleMute}
           onStopAndFlip={handleStopAndFlip}
         />
       </Chassis>

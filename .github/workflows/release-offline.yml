@@ -206,18 +206,13 @@ jobs:
             KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
             KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
           else
-            echo "WARNING: ANDROID_KEYSTORE_BASE64 secret not set; generating ephemeral keystore"
-            keytool -genkeypair -v -keystore android-out/release.keystore -alias quran_instrument \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass quran123456 -keypass quran123456 \
-              -dname "CN=Quran-Board, OU=Mobile, O=Quran-Board, L=Dhaka, S=BD, C=BD"
+            echo "WARNING: ANDROID_KEYSTORE_BASE64 secret not set; generating ephemeral keystore (in-place updates will fail)"
+            keytool -genkeypair -v -keystore android-out/release.keystore -alias quran_instrument               -keyalg RSA -keysize 2048 -validity 10000               -storepass quran123456 -keypass quran123456               -dname "CN=Quran-Board, OU=Mobile, O=Quran-Board, L=Dhaka, S=BD, C=BD"
             KS_ALIAS="quran_instrument"
             KS_PASS="quran123456"
             KEY_PASS="quran123456"
           fi
-          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore \
-            --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" \
-            --out "$APK_OUT" android-out/aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks android-out/release.keystore             --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS"             --out "$APK_OUT" android-out/aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose "$APK_OUT"
           ls -lh "$APK_OUT"
       - uses: actions/upload-artifact@v4

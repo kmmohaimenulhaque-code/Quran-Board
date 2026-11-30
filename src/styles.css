@@ -1871,3 +1871,87 @@
         0 0 0 2px rgba(255, 110, 68, 0.72),
         0 0 10px rgba(255, 92, 53, 0.25);
     }
+
+
+    /* v1.8.0 Face B Tactile Transport Micro-Buttons (Mute / Play / Pause beside Qari name) */
+    .face-b-bezel {
+      min-height: 26px;
+      height: auto;
+      padding-top: 5px;
+    }
+
+    .face-b-right-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .slate-transport-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .slate-transport-btn {
+      width: clamp(20px, 5.2vw, 24px);
+      height: clamp(20px, 5.2vw, 24px);
+      border-radius: 50%;
+      border: 1px solid rgba(120, 175, 208, 0.16);
+      background:
+        radial-gradient(circle at 35% 28%, #283340 0%, #18202A 58%, #10161E 100%);
+      box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.68),
+        inset 0 1px 1px rgba(255, 255, 255, 0.10),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.50);
+      color: rgba(198, 224, 240, 0.64);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 110ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .slate-transport-btn:hover {
+      color: rgba(228, 244, 255, 0.92);
+      border-color: rgba(120, 198, 232, 0.36);
+    }
+
+    .slate-transport-btn:active {
+      transform: scale(0.92);
+    }
+
+    .slate-transport-btn.active {
+      color: #7AD8F5;
+      border-color: rgba(96, 198, 232, 0.52);
+      box-shadow:
+        0 0 8px rgba(96, 198, 232, 0.24),
+        inset 0 1px 1px rgba(150, 225, 255, 0.18);
+    }
+
+    .slate-transport-btn.muted {
+      color: #FF784E;
+      border-color: rgba(255, 92, 53, 0.55);
+      box-shadow:
+        0 0 8px rgba(255, 92, 53, 0.25),
+        inset 0 1px 1px rgba(255, 160, 130, 0.16);
+    }
+
+    .slate-transport-btn:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .slate-transport-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(96, 198, 232, 0.78),
+        0 0 12px rgba(96, 198, 232, 0.30);
+    }
+
+    .slate-transport-icon {
+      width: clamp(9.5px, 2.5vw, 11.5px);
+      height: clamp(9.5px, 2.5vw, 11.5px);
+      display: block;
+    }

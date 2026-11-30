@@ -32,7 +32,7 @@ Live Web App: https://quran-board.vercel.app/
 </p>
 
 <p align="center">
-  <img src="screenshots/QURAN%20BOARD6.jpg" alt="Quran-Board macOS Japanese Localization" width="500" /><br />
+  <img src="screenshots/e929d0cf-3a3b-4860-a78e-cef65c9cbd99.jpeg" alt="Quran-Board macOS Japanese Localization" width="500" /><br />
   <em>Desktop (macOS) Japanese localization of the 114 Surahs Index, showing Page Range Mode, native Japanese labels, and full localized Surah names with Arabic script.</em>
 </p>
 

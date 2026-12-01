@@ -7,6 +7,8 @@ interface RockerPairProps {
 }
 
 export const RockerPair: React.FC<RockerPairProps> = ({ label, onStep }) => {
+  const onStepRef = useRef(onStep);
+  onStepRef.current = onStep;
   const holdRef = useRef<number | null>(null);
   const fastRef = useRef<number | null>(null);
   const intervalRef = useRef<number | null>(null);
@@ -26,7 +28,7 @@ export const RockerPair: React.FC<RockerPairProps> = ({ label, onStep }) => {
     e.preventDefault();
     clearTimers();
     playMechanicalClick();
-    onStep(delta);
+    onStepRef.current(delta);
 
     const stop = () => {
       clearTimers();
@@ -41,13 +43,13 @@ export const RockerPair: React.FC<RockerPairProps> = ({ label, onStep }) => {
     holdRef.current = window.setTimeout(() => {
       intervalRef.current = window.setInterval(() => {
         playMechanicalClick();
-        onStep(delta);
+        onStepRef.current(delta);
       }, 110);
       fastRef.current = window.setTimeout(() => {
         if (intervalRef.current) window.clearInterval(intervalRef.current);
         intervalRef.current = window.setInterval(() => {
           playMechanicalClick();
-          onStep(delta);
+          onStepRef.current(delta);
         }, 45);
       }, 1000);
     }, 380);

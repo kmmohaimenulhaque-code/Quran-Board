@@ -639,5 +639,17 @@ test('v1.8.0 Face B Tactile Mute, Play & Pause Micro-Buttons Beside Qari Name', 
   assert.ok(css.includes('.slate-transport-btn') && css.includes('.slate-transport-btn.muted') && css.includes('.slate-transport-btn:focus-visible'), 'styles.css must style tactile transport buttons with active/muted/focus-visible states');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.8.0', 'package.json version must be 1.8.0');
+  assert.ok(/^1\.[8-9]\./.test(pkg.version), 'package.json version must be >= 1.8.0');
+});
+
+test('v1.8.1 Press-and-Hold Rocker Scrubbing Fix (Live Zustand State + RockerPair onStepRef)', () => {
+  const rp = fs.readFileSync(path.join(root, 'src/ui/RockerPair.tsx'), 'utf8');
+  assert.ok(rp.includes('onStepRef.current(delta)'), 'RockerPair must call onStepRef.current(delta) inside hold-repeat intervals');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(!app.includes('store.page + d') && !app.includes('store.repetition + d'), 'handleStepPage and handleStepRepetition must not read stale closure store.page/store.repetition');
+  assert.ok(app.includes('live.page + d') && app.includes('live.repetition + d'), 'handleStepPage and handleStepRepetition must read live Zustand state');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.8.1', 'package.json version must be 1.8.1');
 });

@@ -533,17 +533,18 @@ export const App: React.FC = () => {
 
   const handleStepPage = useCallback(
     (d: 1 | -1) => {
-      const nextPage = Math.max(1, Math.min(604, store.page + d));
+      const live = useInstrumentStore.getState();
+      const nextPage = Math.max(1, Math.min(604, live.page + d));
       setSelectedSurahId(null);
       if (playbackMode === 'surah') setPlaybackMode('page');
       const cached = provider.getCachedPageVerses(nextPage);
-      store.setPage(nextPage, cached?.length ?? store.pageMaxVerse);
+      live.setPage(nextPage, cached?.length ?? live.pageMaxVerse);
       if (cached && cached.length > 0) {
         setActiveScopeVerses(cached);
         showScopePeek(cached, nextPage, 1, cached.length);
       }
     },
-    [playbackMode, provider, showScopePeek, store]
+    [playbackMode, provider, showScopePeek]
   );
 
   const handleStepRange = useCallback(
@@ -557,11 +558,12 @@ export const App: React.FC = () => {
 
   const handleStepRepetition = useCallback(
     (d: 1 | -1) => {
-      const nextRep = Math.max(1, Math.min(99, store.repetition + d));
-      store.setRepetition(nextRep);
+      const live = useInstrumentStore.getState();
+      const nextRep = Math.max(1, Math.min(99, live.repetition + d));
+      live.setRepetition(nextRep);
       setSrAnnouncement(`${strings.repetition} ${formatLocalizedDigits(nextRep, lang, 2)}`);
     },
-    [lang, store, strings.repetition]
+    [lang, strings.repetition]
   );
 
   const handleStepRow = useCallback(

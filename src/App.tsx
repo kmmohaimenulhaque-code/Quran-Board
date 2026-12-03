@@ -237,8 +237,7 @@ export const App: React.FC = () => {
           const isLastInPass = s.currentAyahIdx >= s.bundles.length - 1;
           if (!isLastInPass) {
             const nextBundle = s.bundles[s.currentAyahIdx + 1];
-            const rawWaqfMs = computeWaqfPauseMs(endedBundle, nextBundle);
-            const waqfMs = settings.waqfMode === 'off' ? 0 : settings.waqfMode === 'short' ? Math.round(rawWaqfMs * 0.5) : rawWaqfMs;
+            const waqfMs = computeWaqfPauseMs(endedBundle, nextBundle);
             waqfTimerRef.current = window.setTimeout(() => {
               waqfTimerRef.current = null;
               const latest = useInstrumentStore.getState();

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AppSettings, WaqfMode } from '../core/settings';
+import type { AppSettings } from '../core/settings';
 import type { UpdateInfo, UpdateProgress } from '../core/updater';
 import { SLATE_LINE_PRESETS } from '../core/slate-metrics';
 import {
@@ -121,22 +121,6 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             >
               {settings.clickSfx ? copy.on : copy.off}
             </button>
-          </div>
-
-          <div className="settings-row">
-            <span className="settings-label">{copy.waqfPause}</span>
-            <div className="settings-seg-group">
-              {(['normal', 'short', 'off'] as WaqfMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`settings-seg-btn ${settings.waqfMode === m ? 'active' : ''}`}
-                  onClick={() => onUpdateSettings({ waqfMode: m })}
-                >
-                  {m === 'normal' ? copy.waqfNormal : m === 'short' ? copy.waqfShort : copy.waqfOff}
-                </button>
-              ))}
-            </div>
           </div>
 
           <div className="settings-row">

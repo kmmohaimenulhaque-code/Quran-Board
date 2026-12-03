@@ -689,7 +689,7 @@ test('v2.0.0 Top Utility Strip (Notifications + Settings), In-App Auto-Updater &
   assert.ok(nd.includes('updateAvailableTitle') && nd.includes('onStartUpdate') && nd.includes('onOpenBookmarkId'), 'NotificationDrawer must show live update progress and bookmark reminders');
 
   const sd = fs.readFileSync(path.join(root, 'src/ui/SettingsDrawer.tsx'), 'utf8');
-  assert.ok(sd.includes('autoCheckUpdates') && sd.includes('clickSfx') && sd.includes('waqfMode') && sd.includes('bookmarkReminders'), 'SettingsDrawer must expose persistent preferences');
+  assert.ok(sd.includes('autoCheckUpdates') && sd.includes('clickSfx') && sd.includes('bookmarkReminders'), 'SettingsDrawer must expose persistent preferences');
 
   const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
   assert.ok(libRs.includes('#[cfg(desktop)]') && libRs.includes('tauri_plugin_updater') && libRs.includes('tauri_plugin_process'), 'lib.rs must register updater and process plugins strictly on desktop');

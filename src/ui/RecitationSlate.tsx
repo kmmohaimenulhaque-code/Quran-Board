@@ -31,9 +31,8 @@ interface RecitationSlateProps {
   onCycleSpeed: () => void;
   onCycleLines: () => void;
   onStepTextScale: (delta: 1 | -1) => void;
-  onPlay: () => void;
-  onPause: () => void;
   onToggleMute: () => void;
+  onTapAyah: (bundle: AyahBundle) => void;
   onStopAndFlip: () => void;
 }
 
@@ -53,14 +52,14 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   onCycleSpeed,
   onCycleLines,
   onStepTextScale,
-  onPlay,
-  onPause,
   onToggleMute,
+  onTapAyah,
   onStopAndFlip
 }) => {
   const frameRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const activeWordRef = useRef<HTMLSpanElement | null>(null);
+  const tapOriginRef = useRef<{ x: number; y: number } | null>(null);
   const programmaticScrollUntilRef = useRef(0);
 
   const [frameHeight, setFrameHeight] = useState(592);
@@ -209,6 +208,31 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
           ref={viewportRef}
           className={`slate-text-viewport scrollable-slate ${phase === 'PASS_RESET' ? 'fading' : ''}`}
           onScroll={handleViewportScroll}
+          onPointerDown={(e) => {
+            tapOriginRef.current = { x: e.clientX, y: e.clientY };
+          }}
+          onClick={(e) => {
+            if (tapOriginRef.current) {
+              const dx = Math.abs(e.clientX - tapOriginRef.current.x);
+              const dy = Math.abs(e.clientY - tapOriginRef.current.y);
+              tapOriginRef.current = null;
+              if (dx > 8 || dy > 8) return;
+            }
+            const targetEl = e.target as HTMLElement | null;
+            const ayahAttr = targetEl?.closest('[data-ayah-idx]')?.getAttribute('data-ayah-idx');
+            let chosen: AyahBundle | undefined;
+            if (ayahAttr !== null && ayahAttr !== undefined) {
+              const idx = Number(ayahAttr);
+              if (Number.isFinite(idx) && bundles[idx] && !bundles[idx].isBismillah) {
+                chosen = bundles[idx];
+              }
+            }
+            if (!chosen) {
+              const cur = bundles[currentAyahIdx];
+              chosen = cur && !cur.isBismillah ? cur : bundles.find((b) => !b.isBismillah);
+            }
+            if (chosen) onTapAyah(chosen);
+          }}
           style={{
             backgroundImage: ruledBgImage,
             backgroundSize: `12px ${rowHeight.toFixed(2)}px`,
@@ -245,7 +269,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                 }
                 return (
                   <React.Fragment key={`${bundle.verseKey}-${w.wordIndex}`}>
-                    <span ref={isActive ? activeWordRef : undefined} className={cls}>
+                    <span ref={isActive ? activeWordRef : undefined} className={cls} data-ayah-idx={bundle.isBismillah ? undefined : aIdx}>
                       {w.textUthmani}
                     </span>{' '}
                   </React.Fragment>
@@ -270,7 +294,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
               return (
                 <React.Fragment key={bundle.verseKey}>
                   {wordNodes}
-                  <span className={`ayah-medallion ${medallionLit ? 'lit' : ''}`}>
+                  <span className={`ayah-medallion ${medallionLit ? 'lit' : ''}`} data-ayah-idx={aIdx}>
                     ﴿{toArabicDigits(bundle.ayah)}﴾
                   </span>{' '}
                 </React.Fragment>
@@ -304,7 +328,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
         </span>
 
         <div className="face-b-right-cluster">
-          <div className="slate-transport-group" role="group" aria-label="Playback controls" dir="ltr">
+          <div className="slate-transport-group" role="group" aria-label="Audio mute control" dir="ltr">
             <button
               type="button"
               className={`slate-transport-btn ${isMuted ? 'muted' : ''}`}
@@ -324,31 +348,6 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                   <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                 </svg>
               )}
-            </button>
-            <button
-              type="button"
-              className={`slate-transport-btn ${phase === 'PLAYING' ? 'active' : ''}`}
-              aria-label="Play recitation"
-              aria-pressed={phase === 'PLAYING'}
-              title="Play"
-              onClick={onPlay}
-            >
-              <svg viewBox="0 0 24 24" className="slate-transport-icon" aria-hidden="true">
-                <path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className={`slate-transport-btn ${phase === 'PAUSED' ? 'active' : ''}`}
-              aria-label="Pause recitation"
-              aria-pressed={phase === 'PAUSED'}
-              title="Pause"
-              onClick={onPause}
-            >
-              <svg viewBox="0 0 24 24" className="slate-transport-icon" aria-hidden="true">
-                <rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor" />
-                <rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor" />
-              </svg>
             </button>
           </div>
           <span className="telemetry-text telemetry-right">{telemetryRight}</span>

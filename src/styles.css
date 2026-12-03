@@ -1955,3 +1955,340 @@
       height: clamp(9.5px, 2.5vw, 11.5px);
       display: block;
     }
+
+
+    /* v1.9.0 Dock-Side Bookmark Button, Tap-to-Bookmark Popup & Bookmark Library Drawer */
+    .dock-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: calc(100vw - 16px);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .bookmark-dock-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.08), transparent 60%),
+        linear-gradient(150deg, #1D2026 0%, #121418 100%);
+      color: rgba(203, 213, 225, 0.62);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.10);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+    }
+
+    .bookmark-dock-btn:hover {
+      color: #F1F5F9;
+      border-color: rgba(255, 110, 68, 0.45);
+    }
+
+    .bookmark-dock-btn:active {
+      transform: scale(0.94);
+    }
+
+    .bookmark-dock-btn.has-items::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FF6E44;
+      box-shadow: 0 0 6px rgba(255, 110, 68, 0.85);
+    }
+
+    .bookmark-dock-btn.active {
+      color: #FF784E;
+      border-color: rgba(255, 110, 68, 0.65);
+      box-shadow:
+        0 0 12px rgba(255, 92, 53, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .bookmark-dock-btn:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .bookmark-dock-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(255, 92, 53, 0.72),
+        0 0 14px rgba(255, 84, 46, 0.28);
+    }
+
+    .bookmark-dock-svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    @media (max-width: 420px) {
+      .dock-row {
+        gap: 6px;
+      }
+      .face-dock {
+        gap: 2px;
+        padding: 3px;
+      }
+      .face-dock-btn {
+        font-size: clamp(8px, 2.05vw, 10px);
+        padding-left: clamp(6px, 1.7vw, 10px);
+        padding-right: clamp(6px, 1.7vw, 10px);
+      }
+      .bookmark-dock-btn {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+      }
+      .bookmark-dock-svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .slate-words-layer .word-token,
+    .slate-words-layer .ayah-medallion {
+      cursor: pointer;
+    }
+
+    /* Bookmark Choice Portal Popup */
+    .bookmark-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: rgba(5, 7, 10, 0.56);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .bookmark-popup-card {
+      width: min(320px, calc(100vw - 32px));
+      border-radius: 18px;
+      border: 1px solid rgba(96, 198, 232, 0.30);
+      background: linear-gradient(160deg, #1A222D 0%, #11161D 100%);
+      box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.10);
+      padding: 14px 14px 16px 14px;
+      color: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bookmark-popup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bookmark-popup-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7AD8F5;
+    }
+
+    .bookmark-popup-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(226, 232, 240, 0.78);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .bookmark-popup-scope {
+      font-size: 14px;
+      font-weight: 600;
+      color: #F8FAFC;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+    }
+
+    .bookmark-popup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bookmark-choice-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.04);
+      color: #E2E8F0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .bookmark-choice-btn:hover {
+      border-color: rgba(96, 198, 232, 0.50);
+      background: rgba(96, 198, 232, 0.10);
+    }
+
+    .bookmark-choice-btn.saved {
+      border-color: rgba(255, 110, 68, 0.55);
+      background: rgba(255, 92, 53, 0.14);
+      color: #FF8E6E;
+    }
+
+    .bookmark-choice-badge {
+      font-size: 11px;
+      color: rgba(148, 163, 184, 0.9);
+      white-space: nowrap;
+    }
+
+    .bookmark-choice-btn.saved .bookmark-choice-badge {
+      color: #FF8E6E;
+    }
+
+    /* Bookmark Library Drawer Rows */
+    .bookmark-empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: rgba(148, 163, 184, 0.78);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .bookmark-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 4px 6px;
+    }
+
+    .bookmark-row-main {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+      text-align: start;
+    }
+
+    .bookmark-row-icon {
+      color: #FF784E;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .bookmark-row-title {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .bookmark-row-page {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      color: rgba(148, 163, 184, 0.78);
+      flex-shrink: 0;
+    }
+
+    .bookmark-row-del {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: transparent;
+      color: rgba(148, 163, 184, 0.72);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bookmark-row-del:hover {
+      color: #FF784E;
+      border-color: rgba(255, 92, 53, 0.45);
+    }
+
+    /* RTL & Multi-Script Typography for Bookmark Popup & Drawer */
+    .rtl-ui .bookmark-popup-title,
+    .rtl-ui .bookmark-popup-scope,
+    .rtl-ui .bookmark-choice-btn,
+    .rtl-ui .bookmark-choice-badge,
+    .rtl-ui .bookmark-row-title,
+    .rtl-ui .bookmark-row-page,
+    .rtl-ui .bookmark-empty-state {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    .urdu-ui .bookmark-popup-title,
+    .urdu-ui .bookmark-popup-scope,
+    .urdu-ui .bookmark-choice-btn,
+    .urdu-ui .bookmark-choice-badge,
+    .urdu-ui .bookmark-row-title,
+    .urdu-ui .bookmark-row-page,
+    .urdu-ui .bookmark-empty-state {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif !important;
+      letter-spacing: 0 !important;
+      line-height: 1.75;
+    }
+
+    .lang-bn .bookmark-popup-title,
+    .lang-bn .bookmark-choice-btn,
+    .lang-bn .bookmark-row-title,
+    .lang-bn .bookmark-row-page,
+    .lang-bn .bookmark-empty-state {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .lang-hi .bookmark-popup-title,
+    .lang-hi .bookmark-choice-btn,
+    .lang-hi .bookmark-row-title,
+    .lang-hi .bookmark-row-page,
+    .lang-hi .bookmark-empty-state {
+      font-family: 'Noto Sans Devanagari', 'Hind', sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }

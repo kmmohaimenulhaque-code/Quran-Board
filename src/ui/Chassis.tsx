@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isRtlLanguage, LANGUAGE_OPTIONS, type LangCode, type UiStrings } from '../core/i18n';
 
-export type ActiveTab = 'face-a' | 'face-b' | 'surahs' | 'offline';
+export type ActiveTab = 'face-a' | 'face-b' | 'surahs' | 'offline' | 'bookmarks';
 
 interface ChassisProps {
   flipped: boolean;
@@ -14,6 +14,8 @@ interface ChassisProps {
   onSelectFaceB: () => void;
   onToggleSurahs: () => void;
   onToggleOffline: () => void;
+  onToggleBookmarks: () => void;
+  bookmarkCount: number;
   onEdgePressStart: () => void;
   onEdgePressEnd: () => void;
   edgeClassName: string;
@@ -31,6 +33,8 @@ export const Chassis: React.FC<ChassisProps> = ({
   onSelectFaceB,
   onToggleSurahs,
   onToggleOffline,
+  onToggleBookmarks,
+  bookmarkCount,
   onEdgePressStart,
   onEdgePressEnd,
   edgeClassName,
@@ -138,42 +142,63 @@ export const Chassis: React.FC<ChassisProps> = ({
         </button>
       </div>
 
-      <div className="face-dock" role="tablist" aria-label="Instrument Face Selector" dir={rtl ? 'rtl' : 'ltr'}>
+      <div className="dock-row" dir={rtl ? 'rtl' : 'ltr'}>
+        <div className="face-dock" role="tablist" aria-label="Instrument Face Selector">
+          <button
+            type="button"
+            className={`face-dock-btn ${activeTab === 'face-a' ? 'active-a' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'face-a'}
+            onClick={onSelectFaceA}
+          >
+            {strings.faceA}
+          </button>
+          <button
+            type="button"
+            className={`face-dock-btn ${activeTab === 'face-b' ? 'active-b' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'face-b'}
+            onClick={onSelectFaceB}
+          >
+            {strings.faceB}
+          </button>
+          <button
+            type="button"
+            className={`face-dock-btn ${activeTab === 'surahs' ? 'active-s' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'surahs'}
+            onClick={onToggleSurahs}
+          >
+            {strings.surahs114}
+          </button>
+          <button
+            type="button"
+            className={`face-dock-btn ${activeTab === 'offline' ? 'active-o' : ''}`}
+            role="tab"
+            aria-selected={activeTab === 'offline'}
+            onClick={onToggleOffline}
+          >
+            {strings.offline}
+          </button>
+        </div>
+
         <button
           type="button"
-          className={`face-dock-btn ${activeTab === 'face-a' ? 'active-a' : ''}`}
-          role="tab"
-          aria-selected={activeTab === 'face-a'}
-          onClick={onSelectFaceA}
+          className={`bookmark-dock-btn ${activeTab === 'bookmarks' ? 'active' : ''} ${bookmarkCount > 0 ? 'has-items' : ''}`}
+          aria-label="Bookmarks"
+          aria-pressed={activeTab === 'bookmarks'}
+          onClick={onToggleBookmarks}
+          title="Bookmarks"
         >
-          {strings.faceA}
-        </button>
-        <button
-          type="button"
-          className={`face-dock-btn ${activeTab === 'face-b' ? 'active-b' : ''}`}
-          role="tab"
-          aria-selected={activeTab === 'face-b'}
-          onClick={onSelectFaceB}
-        >
-          {strings.faceB}
-        </button>
-        <button
-          type="button"
-          className={`face-dock-btn ${activeTab === 'surahs' ? 'active-s' : ''}`}
-          role="tab"
-          aria-selected={activeTab === 'surahs'}
-          onClick={onToggleSurahs}
-        >
-          {strings.surahs114}
-        </button>
-        <button
-          type="button"
-          className={`face-dock-btn ${activeTab === 'offline' ? 'active-o' : ''}`}
-          role="tab"
-          aria-selected={activeTab === 'offline'}
-          onClick={onToggleOffline}
-        >
-          {strings.offline}
+          <svg viewBox="0 0 24 24" className="bookmark-dock-svg" aria-hidden="true">
+            <path
+              d="M6.5 4.5A2 2 0 0 1 8.5 2.5h7a2 2 0 0 1 2 2v16.4a.6.6 0 0 1-.96.48L12 17.8l-4.54 3.58a.6.6 0 0 1-.96-.48V4.5Z"
+              fill={activeTab === 'bookmarks' ? 'currentColor' : 'none'}
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </div>
 

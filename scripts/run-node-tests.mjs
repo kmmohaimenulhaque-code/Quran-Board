@@ -628,11 +628,11 @@ test('v1.7.0 WCAG Keyboard Accessibility (Face A/B + RTL Mirroring + ARIA + :foc
 test('v1.8.0 Face B Tactile Mute, Play & Pause Micro-Buttons Beside Qari Name', () => {
   const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
   assert.ok(rs.includes('face-b-right-cluster') && rs.includes('slate-transport-group'), 'RecitationSlate must group Mute/Play/Pause buttons beside Qari name');
-  assert.ok(rs.includes('onToggleMute') && rs.includes('onPlay') && rs.includes('onPause'), 'RecitationSlate must wire Mute, Play, and Pause callbacks');
-  assert.ok(rs.includes('aria-label="Play recitation"') && rs.includes('aria-label="Pause recitation"'), 'Transport buttons must include ARIA labels');
+  assert.ok(rs.includes('onToggleMute'), 'RecitationSlate must wire Mute callback');
+  assert.ok(rs.includes('aria-label={isMuted ? \'Unmute audio\' : \'Mute audio\'}'), 'Mute transport button must include ARIA label');
 
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-  assert.ok(app.includes('handlePlayExplicit') && app.includes('handlePauseExplicit'), 'App must provide explicit Play and Pause handlers without breaking Space/Enter toggle');
+  assert.ok(app.includes('handleToggleMute') && app.includes('handleTogglePause'), 'App must wire mute and pause handlers');
   assert.ok(app.includes('isMuted={isMuted}'), 'App must pass isMuted to RecitationSlate');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
@@ -651,5 +651,29 @@ test('v1.8.1 Press-and-Hold Rocker Scrubbing Fix (Live Zustand State + RockerPai
   assert.ok(app.includes('live.page + d') && app.includes('live.repetition + d'), 'handleStepPage and handleStepRepetition must read live Zustand state');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.8.1', 'package.json version must be 1.8.1');
+  assert.ok(/^1\.[89]\./.test(pkg.version), 'package.json version must be >= 1.8.1');
+});
+
+test('v1.9.0 Tap-to-Bookmark Experiment (Mute-Only Face B Bezel + Dock Bookmark Icon + 13-Language Popup & Library)', () => {
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(!rs.includes('aria-label="Play recitation"') && !rs.includes('aria-label="Pause recitation"'), 'Redundant Play/Pause buttons must be removed from Face B bezel');
+  assert.ok(rs.includes('onTapAyah') && rs.includes('data-ayah-idx'), 'RecitationSlate must detect Ayah taps for bookmarking');
+
+  const ch = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
+  assert.ok(ch.includes('bookmark-dock-btn') && ch.includes('onToggleBookmarks'), 'Chassis must render dock-side Bookmark button');
+
+  const bmCore = fs.readFileSync(path.join(root, 'src/core/bookmarks.ts'), 'utf8');
+  assert.ok(bmCore.includes('BOOKMARKS_STORAGE_KEY') && bmCore.includes('toggleAyahBookmark') && bmCore.includes('toggleSurahBookmark'), 'bookmarks.ts must persist Ayah & Surah bookmarks');
+
+  const bmPopup = fs.readFileSync(path.join(root, 'src/ui/BookmarkPopup.tsx'), 'utf8');
+  assert.ok(bmPopup.includes('createPortal') && bmPopup.includes('onToggleAyah') && bmPopup.includes('onToggleSurah'), 'BookmarkPopup must mount via portal with Ayah & Full Surah options');
+
+  const bmDrawer = fs.readFileSync(path.join(root, 'src/ui/BookmarkDrawer.tsx'), 'utf8');
+  assert.ok(bmDrawer.includes('onSelectBookmark') && bmDrawer.includes('onRemoveBookmark'), 'BookmarkDrawer must allow jumping to and deleting bookmarks');
+
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  assert.ok(i18n.includes('BOOKMARK_COPY') && i18n.includes('getBookmarkCopy'), 'i18n.ts must define 13-language BOOKMARK_COPY');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '1.9.0', 'package.json version must be 1.9.0');
 });

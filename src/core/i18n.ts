@@ -977,3 +977,179 @@ export function formatScopePeek(
   }
   return `${pUnit}${pNum} · ${localizedSpan}`;
 }
+
+export interface BookmarkCopy {
+  title: string;
+  popupTitle: string;
+  bookmarkAyah: string;
+  bookmarkSurah: string;
+  saved: string;
+  remove: string;
+  empty: string;
+  ayahLabel: (surahName: string, surahNum: string, ayahNum: string) => string;
+  surahLabel: (surahName: string, surahNum: string) => string;
+  pageTag: (pageNum: string) => string;
+}
+
+const BOOKMARK_COPY: Record<LangCode, BookmarkCopy> = {
+  en: {
+    title: 'Bookmarks',
+    popupTitle: 'Save Bookmark',
+    bookmarkAyah: 'Bookmark Ayah',
+    bookmarkSurah: 'Bookmark Full Surah',
+    saved: 'Saved ✓',
+    remove: 'Remove',
+    empty: 'Tap any verse during recitation on Face B to bookmark an Ayah or Full Surah.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Full Surah)`,
+    pageTag: (p) => `P.${p}`
+  },
+  fr: {
+    title: 'Favoris',
+    popupTitle: 'Enregistrer un favori',
+    bookmarkAyah: 'Enregistrer ce verset',
+    bookmarkSurah: 'Enregistrer la sourate entière',
+    saved: 'Enregistré ✓',
+    remove: 'Supprimer',
+    empty: 'Touchez un verset sur la Face B pendant la récitation pour enregistrer un verset ou une sourate.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Sourate entière)`,
+    pageTag: (p) => `P.${p}`
+  },
+  ar: {
+    title: 'العلامات المرجعية',
+    popupTitle: 'حفظ علامة مرجعية',
+    bookmarkAyah: 'حفظ هذه الآية',
+    bookmarkSurah: 'حفظ السورة كاملة',
+    saved: 'تم الحفظ ✓',
+    remove: 'حذف',
+    empty: 'اضغط على أي آية أثناء التلاوة في صفحة التلاوة لحفظ آية أو سورة كاملة.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (السورة كاملة)`,
+    pageTag: (p) => `ص ${p}`
+  },
+  es: {
+    title: 'Marcadores',
+    popupTitle: 'Guardar marcador',
+    bookmarkAyah: 'Guardar aleya',
+    bookmarkSurah: 'Guardar sura completa',
+    saved: 'Guardado ✓',
+    remove: 'Eliminar',
+    empty: 'Toca cualquier aleya durante la recitación en la Cara B para guardar una aleya o sura completa.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Sura completa)`,
+    pageTag: (p) => `P.${p}`
+  },
+  pt: {
+    title: 'Marcadores',
+    popupTitle: 'Salvar marcador',
+    bookmarkAyah: 'Salvar versículo',
+    bookmarkSurah: 'Salvar surata completa',
+    saved: 'Salvo ✓',
+    remove: 'Remover',
+    empty: 'Toque em qualquer versículo na Face B durante a recitação para salvar um versículo ou surata.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Surata completa)`,
+    pageTag: (p) => `P.${p}`
+  },
+  de: {
+    title: 'Lesezeichen',
+    popupTitle: 'Lesezeichen speichern',
+    bookmarkAyah: 'Vers speichern',
+    bookmarkSurah: 'Ganze Sure speichern',
+    saved: 'Gespeichert ✓',
+    remove: 'Entfernen',
+    empty: 'Tippen Sie auf der Rezitationsseite auf einen Vers, um ihn oder die ganze Sure zu speichern.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Ganze Sure)`,
+    pageTag: (p) => `S.${p}`
+  },
+  ru: {
+    title: 'Закладки',
+    popupTitle: 'Сохранить закладку',
+    bookmarkAyah: 'Сохранить аят',
+    bookmarkSurah: 'Сохранить суру целиком',
+    saved: 'Сохранено ✓',
+    remove: 'Удалить',
+    empty: 'Нажмите на любой аят во время чтения на стороне B, чтобы сохранить аят или всю суру.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Вся сура)`,
+    pageTag: (p) => `С.${p}`
+  },
+  zh: {
+    title: '书签库',
+    popupTitle: '添加书签',
+    bookmarkAyah: '收藏此节经文',
+    bookmarkSurah: '收藏整章',
+    saved: '已收藏 ✓',
+    remove: '删除',
+    empty: '在诵读面点击任意经文，即可收藏单节经文或整章。',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name}（整章）`,
+    pageTag: (p) => `页${p}`
+  },
+  hi: {
+    title: 'बुकमार्क',
+    popupTitle: 'बुकमार्क सहेजें',
+    bookmarkAyah: 'इस आयत को बुकमार्क करें',
+    bookmarkSurah: 'पूरी सूरह बुकमार्क करें',
+    saved: 'सहेजा गया ✓',
+    remove: 'हटाएँ',
+    empty: 'तिलावत के दौरान किसी भी आयत पर टैप करके आयत या पूरी सूरह बुकमार्क करें।',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (पूरी सूरह)`,
+    pageTag: (p) => `पृ.${p}`
+  },
+  ur: {
+    title: 'بک مارکس',
+    popupTitle: 'بک مارک محفوظ کریں',
+    bookmarkAyah: 'یہ آیت محفوظ کریں',
+    bookmarkSurah: 'مکمل سورت محفوظ کریں',
+    saved: 'محفوظ ہو گیا ✓',
+    remove: 'حذف کریں',
+    empty: 'تلاوت کے دوران کسی بھی آیت پر ٹیپ کر کے آیت یا مکمل سورت محفوظ کریں۔',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (مکمل سورت)`,
+    pageTag: (p) => `ص ${p}`
+  },
+  bn: {
+    title: 'বুকমার্ক',
+    popupTitle: 'বুকমার্ক সংরক্ষণ করুন',
+    bookmarkAyah: 'এই আয়াতটি সংরক্ষণ করুন',
+    bookmarkSurah: 'সম্পূর্ণ সূরা সংরক্ষণ করুন',
+    saved: 'সংরক্ষিত ✓',
+    remove: 'মুছুন',
+    empty: 'তেলাওয়াতের সময় যেকোনো আয়াতে ট্যাপ করে আয়াত বা সম্পূর্ণ সূরা বুকমার্ক করুন।',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (সম্পূর্ণ সূরা)`,
+    pageTag: (p) => `পৃ.${p}`
+  },
+  id: {
+    title: 'Penanda',
+    popupTitle: 'Simpan Penanda',
+    bookmarkAyah: 'Tandai Ayat Ini',
+    bookmarkSurah: 'Tandai Surah Penuh',
+    saved: 'Tersimpan ✓',
+    remove: 'Hapus',
+    empty: 'Ketuk ayat mana saja saat tilawah di Sisi B untuk menandai ayat atau surah penuh.',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name} (Surah Penuh)`,
+    pageTag: (p) => `H.${p}`
+  },
+  ja: {
+    title: 'ブックマーク',
+    popupTitle: 'ブックマーク保存',
+    bookmarkAyah: 'この節を保存',
+    bookmarkSurah: '章全体を保存',
+    saved: '保存済 ✓',
+    remove: '削除',
+    empty: '朗誦面で任意の節をタップすると、節または章全体をブックマークできます。',
+    ayahLabel: (name, s, a) => `${name} · ${s}:${a}`,
+    surahLabel: (name, s) => `${s} · ${name}（全章）`,
+    pageTag: (p) => `頁${p}`
+  }
+};
+
+export function getBookmarkCopy(lang: LangCode): BookmarkCopy {
+  return BOOKMARK_COPY[lang] ?? BOOKMARK_COPY.en;
+}

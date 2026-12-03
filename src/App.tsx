@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import recitersJson from './assets/data/reciters.json';
 import surahsJson from './assets/data/surahs-114.json';
-import type { Reciter, VerseEntry } from './core/types';
+import type { AyahBundle, Reciter, VerseEntry } from './core/types';
+import { loadBookmarks, makeBookmarkId, removeBookmarkById, toggleAyahBookmark, toggleSurahBookmark, type QuranBookmark } from './core/bookmarks';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
 import { getReciterDisplayName, getReciterShortName, getSurahDisplayName,
@@ -20,6 +21,8 @@ import { ControlFace } from './ui/ControlFace';
 import { RecitationSlate } from './ui/RecitationSlate';
 import { SurahDrawer } from './ui/SurahDrawer';
 import { OfflineDrawer } from './ui/OfflineDrawer';
+import { BookmarkDrawer } from './ui/BookmarkDrawer';
+import { BookmarkPopup, type BookmarkTapTarget } from './ui/BookmarkPopup';
 import { useEdgeKeyboardShortcuts, type FaceARowIndex } from './ui/EdgeControls';
 
 const RECITERS = recitersJson as Reciter[];
@@ -61,7 +64,9 @@ export const App: React.FC = () => {
   const strings = UI_TRANSLATIONS[lang];
   const [playbackMode, setPlaybackMode] = useState<'page' | 'surah'>('page');
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
-  const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline'>('none');
+  const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline' | 'bookmarks'>('none');
+  const [bookmarks, setBookmarks] = useState<QuranBookmark[]>(() => loadBookmarks());
+  const [bookmarkTarget, setBookmarkTarget] = useState<BookmarkTapTarget | null>(null);
   const [localMp3Url, setLocalMp3Url] = useState<string | null>(null);
 
   const peekTimer = useRef<number | null>(null);
@@ -347,35 +352,9 @@ export const App: React.FC = () => {
     }
   }, [bridge, clearWaqfTimer, getDeck]);
 
-  const handlePlayExplicit = useCallback(() => {
-    const s = useInstrumentStore.getState();
-    if (s.phase === 'PAUSED') {
-      handleTogglePause();
-    } else if (s.phase === 'COMPLETED' && s.bundles.length > 0) {
-      playMechanicalClick(true);
-      clearWaqfTimer();
-      s.readyToFlip(s.bundles);
-      s.enterPlaying();
-      void bridge.acquireWakeLock();
-      const first = s.bundles[0];
-      const second = s.bundles[1];
-      void (async () => {
-        if (first) await provider.resolveBundleAudio(first);
-        if (second) void provider.resolveBundleAudio(second);
-        if (first) await getDeck().play(first, second);
-      })();
-    }
-  }, [bridge, clearWaqfTimer, getDeck, handleTogglePause, provider]);
-
-  const handlePauseExplicit = useCallback(() => {
-    const s = useInstrumentStore.getState();
-    if (s.phase === 'PLAYING') {
-      handleTogglePause();
-    }
-  }, [handleTogglePause]);
-
   const handleStopAndFlip = useCallback(() => {
     setOpenDrawer('none');
+    setBookmarkTarget(null);
     pausedByDrawerRef.current = false;
     clearWaqfTimer();
     startTokenRef.current += 1;
@@ -408,7 +387,7 @@ export const App: React.FC = () => {
   }, [bridge, getDeck]);
 
   const handleToggleDrawer = useCallback(
-    (target: 'surahs' | 'offline') => {
+    (target: 'surahs' | 'offline' | 'bookmarks') => {
       playMechanicalClick();
       cancelPrefetchIfActive();
       if (openDrawer === target) {
@@ -608,11 +587,70 @@ export const App: React.FC = () => {
     onToggleMute: handleToggleMute
   });
 
+  const handleTapAyahForBookmark = useCallback(
+    (bundle: AyahBundle) => {
+      if (bundle.isBismillah) return;
+      playMechanicalClick();
+      setBookmarkTarget({
+        surahId: bundle.surah,
+        ayah: bundle.ayah,
+        page: store.page
+      });
+    },
+    [store.page]
+  );
+
+  const handleSelectBookmark = useCallback(
+    async (bm: QuranBookmark) => {
+      playMechanicalClick(true);
+      pausedByDrawerRef.current = false;
+      clearWaqfTimer();
+      getDeck().stop();
+      void bridge.releaseWakeLock();
+      useInstrumentStore.getState().finishFlipToControl();
+
+      if (bm.type === 'surah') {
+        setPlaybackMode('surah');
+        setSelectedSurahId(bm.surahId);
+        try {
+          const allVerses = await provider.getSurahVerses(bm.surahId);
+          useInstrumentStore.getState().setPage(bm.page, allVerses.length || 7);
+          setActiveScopeVerses(allVerses);
+          const surahName = getSurahDisplayName(bm.surahId, lang);
+          showPeek(surahName);
+        } catch {
+          useInstrumentStore.getState().setPage(bm.page, 7);
+        }
+        return;
+      }
+
+      setPlaybackMode('page');
+      setSelectedSurahId(null);
+      try {
+        const verses = await provider.getPageVerses(bm.page);
+        const total = Math.max(1, verses.length);
+        const matchIdx = verses.findIndex((v) => v.surah === bm.surahId && v.ayah === bm.ayah);
+        const idx = matchIdx >= 0 ? matchIdx + 1 : 1;
+        const st = useInstrumentStore.getState();
+        st.setPage(bm.page, total);
+        st.setRangeFocus('start');
+        useInstrumentStore.setState({ rangeStart: idx, rangeEnd: idx });
+        setActiveScopeVerses(verses);
+        showScopePeek(verses, bm.page, idx, idx);
+      } catch {
+        useInstrumentStore.getState().setPage(bm.page, 7);
+      }
+    },
+    [bridge, clearWaqfTimer, getDeck, lang, provider, showPeek, showScopePeek]
+  );
+
   const activeTab: ActiveTab =
     openDrawer === 'surahs'
       ? 'surahs'
       : openDrawer === 'offline'
       ? 'offline'
+      : openDrawer === 'bookmarks'
+      ? 'bookmarks'
       : flipped
       ? 'face-b'
       : 'face-a';
@@ -667,6 +705,8 @@ export const App: React.FC = () => {
         onSelectFaceB={handleStart}
         onToggleSurahs={() => handleToggleDrawer('surahs')}
         onToggleOffline={() => handleToggleDrawer('offline')}
+        onToggleBookmarks={() => handleToggleDrawer('bookmarks')}
+        bookmarkCount={bookmarks.length}
         onEdgePressStart={() => {
           didLongPress.current = false;
           if (store.phase !== 'IDLE') {
@@ -750,6 +790,20 @@ export const App: React.FC = () => {
               }}
               onClose={handleCloseDrawer}
             />
+            <BookmarkDrawer
+              open={openDrawer === 'bookmarks'}
+              bookmarks={bookmarks}
+              lang={lang}
+              strings={strings}
+              onSelectBookmark={(bm) => {
+                void handleSelectBookmark(bm);
+              }}
+              onRemoveBookmark={(id) => {
+                playMechanicalClick();
+                setBookmarks((prev) => removeBookmarkById(prev, id));
+              }}
+              onClose={handleCloseDrawer}
+            />
           </>
         }
       >
@@ -797,12 +851,36 @@ export const App: React.FC = () => {
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}
           onStepTextScale={handleStepTextScale}
-          onPlay={handlePlayExplicit}
-          onPause={handlePauseExplicit}
           onToggleMute={handleToggleMute}
+          onTapAyah={handleTapAyahForBookmark}
           onStopAndFlip={handleStopAndFlip}
         />
       </Chassis>
+      <BookmarkPopup
+        target={bookmarkTarget}
+        lang={lang}
+        ayahSaved={
+          bookmarkTarget
+            ? bookmarks.some((b) => b.id === makeBookmarkId('ayah', bookmarkTarget.surahId, bookmarkTarget.ayah))
+            : false
+        }
+        surahSaved={
+          bookmarkTarget
+            ? bookmarks.some((b) => b.id === makeBookmarkId('surah', bookmarkTarget.surahId))
+            : false
+        }
+        onToggleAyah={(t) => {
+          playMechanicalClick();
+          setBookmarks((prev) => toggleAyahBookmark(prev, t.surahId, t.ayah, t.page).next);
+        }}
+        onToggleSurah={(surahId) => {
+          playMechanicalClick();
+          const meta = SURAHS[surahId - 1];
+          const sp = meta?.startPage ?? store.page;
+          setBookmarks((prev) => toggleSurahBookmark(prev, surahId, sp).next);
+        }}
+        onClose={() => setBookmarkTarget(null)}
+      />
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {srAnnouncement}
       </div>

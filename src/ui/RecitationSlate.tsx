@@ -30,6 +30,124 @@ function buildRuledGridSvgUrl(rowHeight: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+
+interface ReadingPageSectionProps {
+  block: ReadingPageBlock;
+  showDivider: boolean;
+  dividerLabel: string;
+  rtl: boolean;
+  bundles: AyahBundle[];
+  activeBundleIndexByKey: Map<string, number>;
+  currentAyahIdx: number;
+  activeWordIndex: number;
+  activeWordRef: React.MutableRefObject<HTMLSpanElement | null>;
+}
+
+const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
+  ({
+    block,
+    showDivider,
+    dividerLabel,
+    rtl,
+    bundles,
+    activeBundleIndexByKey,
+    currentAyahIdx,
+    activeWordIndex,
+    activeWordRef
+  }) => (
+    <div className="reading-page-section" data-reading-page={block.page}>
+      {showDivider && (
+        <div className="reading-page-divider" dir={rtl ? 'rtl' : 'ltr'}>
+          <span><bdi>{dividerLabel}</bdi></span>
+        </div>
+      )}
+      {block.verses.map((v) => {
+        const bIdx = activeBundleIndexByKey.get(`${v.surah}:${v.ayah}`);
+        const bundle = bIdx !== undefined ? bundles[bIdx] : undefined;
+        const medallionLit =
+          bundle !== undefined &&
+          bIdx !== undefined &&
+          (bIdx < currentAyahIdx ||
+            (bIdx === currentAyahIdx && activeWordIndex >= bundle.words.length));
+
+        if (bundle) {
+          return (
+            <React.Fragment key={v.verseKey}>
+              {bundle.words.map((w) => {
+                const isActive = bIdx === currentAyahIdx && w.wordIndex === activeWordIndex;
+                let cls = 'word-token';
+                if (
+                  bIdx !== undefined &&
+                  (bIdx < currentAyahIdx || (bIdx === currentAyahIdx && w.wordIndex < activeWordIndex))
+                ) {
+                  cls += ' revealed';
+                } else if (isActive) {
+                  cls += ' active';
+                }
+                return (
+                  <React.Fragment key={`${v.verseKey}-${w.wordIndex}`}>
+                    <span
+                      ref={isActive ? activeWordRef : undefined}
+                      className={cls}
+                      data-surah-id={v.surah}
+                      data-ayah-num={v.ayah}
+                      data-page-num={block.page}
+                    >
+                      {w.textUthmani}
+                    </span>{' '}
+                  </React.Fragment>
+                );
+              })}
+              <span
+                className={`ayah-medallion ${medallionLit ? 'lit' : ''}`}
+                data-surah-id={v.surah}
+                data-ayah-num={v.ayah}
+                data-page-num={block.page}
+              >
+                ﴿{toArabicDigits(v.ayah)}﴾
+              </span>{' '}
+            </React.Fragment>
+          );
+        }
+
+        return (
+          <React.Fragment key={v.verseKey}>
+            <span
+              className="word-token reading-static-verse"
+              data-surah-id={v.surah}
+              data-ayah-num={v.ayah}
+              data-page-num={block.page}
+            >
+              {v.textUthmani}
+            </span>{' '}
+            <span
+              className="ayah-medallion"
+              data-surah-id={v.surah}
+              data-ayah-num={v.ayah}
+              data-page-num={block.page}
+            >
+              ﴿{toArabicDigits(v.ayah)}﴾
+            </span>{' '}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  ),
+  (prev, next) => {
+    if (prev.block !== next.block || prev.dividerLabel !== next.dividerLabel || prev.showDivider !== next.showDivider) {
+      return false;
+    }
+    const prevHasActive = prev.block.verses.some((v) => prev.activeBundleIndexByKey.has(`${v.surah}:${v.ayah}`));
+    const nextHasActive = next.block.verses.some((v) => next.activeBundleIndexByKey.has(`${v.surah}:${v.ayah}`));
+    if (!prevHasActive && !nextHasActive) return true;
+    return (
+      prev.currentAyahIdx === next.currentAyahIdx &&
+      prev.activeWordIndex === next.activeWordIndex &&
+      prev.bundles === next.bundles
+    );
+  }
+);
+
 interface RecitationSlateProps {
   bundles: AyahBundle[];
   currentAyahIdx: number;
@@ -92,6 +210,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   const prevFirstPageRef = useRef<number | null>(null);
   const prevScrollHeightRef = useRef<number>(0);
   const hasAnchoredReadingRef = useRef<boolean>(false);
+  const scrollRafRef = useRef<number | null>(null);
 
   const [frameSize, setFrameSize] = useState({ width: 380, height: 480 });
   const [userScrolledAway, setUserScrolledAway] = useState(false);
@@ -224,23 +343,25 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   useEffect(() => clearHoldTimer, [clearHoldTimer]);
 
   const handleViewportScroll = useCallback(() => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    prevScrollHeightRef.current = vp.scrollHeight;
-
     if (!isProgrammaticScrollRef.current && phase === 'PLAYING') {
       setUserScrolledAway(true);
     }
+    if (!readingMode || readingPages.length === 0) return;
+    if (scrollRafRef.current !== null) return;
 
-    if (readingMode && readingPages.length > 0) {
-      if (vp.scrollTop < 160) {
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const vp = viewportRef.current;
+      if (!vp) return;
+      prevScrollHeightRef.current = vp.scrollHeight;
+
+      if (vp.scrollTop < 180) {
         onLoadMoreReadingPages('prev');
       }
-      if (vp.scrollHeight - vp.scrollTop - vp.clientHeight < 220) {
+      if (vp.scrollHeight - vp.scrollTop - vp.clientHeight < 240) {
         onLoadMoreReadingPages('next');
       }
 
-      // Sync visible Mushaf page & verse span everywhere
       const sections = vp.querySelectorAll<HTMLElement>('[data-reading-page]');
       const vpTop = vp.getBoundingClientRect().top + rowHeight * 0.8;
       let activeSectionPage = readingPages[0].page;
@@ -255,7 +376,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
       if (matchedBlock) {
         onVisibleReadingPageChange(matchedBlock.page, matchedBlock.verses);
       }
-    }
+    });
   }, [onLoadMoreReadingPages, onVisibleReadingPageChange, phase, readingMode, readingPages, rowHeight]);
 
   // Build quick lookup of active playback bundles by "surah:ayah" so Reading Mode can highlight active recitation too
@@ -399,85 +520,19 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                   formatLocalizedDigits(block.page, lang, 3),
                   getSurahDisplayName(firstSurahId, lang)
                 );
-
                 return (
-                  <div key={`rp-${block.page}`} className="reading-page-section" data-reading-page={block.page}>
-                    {pIdx > 0 && (
-                      <div className="reading-page-divider" dir={isRtlLanguage(lang) ? 'rtl' : 'ltr'}>
-                        <span><bdi>{dividerLabel}</bdi></span>
-                      </div>
-                    )}
-                    {block.verses.map((v) => {
-                      const bIdx = activeBundleIndexByKey.get(`${v.surah}:${v.ayah}`);
-                      const bundle = bIdx !== undefined ? bundles[bIdx] : undefined;
-                      const medallionLit =
-                        bundle !== undefined &&
-                        bIdx !== undefined &&
-                        (bIdx < currentAyahIdx ||
-                          (bIdx === currentAyahIdx && activeWordIndex >= bundle.words.length));
-
-                      if (bundle) {
-                        return (
-                          <React.Fragment key={v.verseKey}>
-                            {bundle.words.map((w) => {
-                              const isActive = bIdx === currentAyahIdx && w.wordIndex === activeWordIndex;
-                              let cls = 'word-token';
-                              if (
-                                bIdx !== undefined &&
-                                (bIdx < currentAyahIdx || (bIdx === currentAyahIdx && w.wordIndex < activeWordIndex))
-                              ) {
-                                cls += ' revealed';
-                              } else if (isActive) {
-                                cls += ' active';
-                              }
-                              return (
-                                <React.Fragment key={`${v.verseKey}-${w.wordIndex}`}>
-                                  <span
-                                    ref={isActive ? activeWordRef : undefined}
-                                    className={cls}
-                                    data-surah-id={v.surah}
-                                    data-ayah-num={v.ayah}
-                                    data-page-num={block.page}
-                                  >
-                                    {w.textUthmani}
-                                  </span>{' '}
-                                </React.Fragment>
-                              );
-                            })}
-                            <span
-                              className={`ayah-medallion ${medallionLit ? 'lit' : ''}`}
-                              data-surah-id={v.surah}
-                              data-ayah-num={v.ayah}
-                              data-page-num={block.page}
-                            >
-                              ﴿{toArabicDigits(v.ayah)}﴾
-                            </span>{' '}
-                          </React.Fragment>
-                        );
-                      }
-
-                      return (
-                        <React.Fragment key={v.verseKey}>
-                          <span
-                            className="word-token reading-static-verse"
-                            data-surah-id={v.surah}
-                            data-ayah-num={v.ayah}
-                            data-page-num={block.page}
-                          >
-                            {v.textUthmani}
-                          </span>{' '}
-                          <span
-                            className="ayah-medallion"
-                            data-surah-id={v.surah}
-                            data-ayah-num={v.ayah}
-                            data-page-num={block.page}
-                          >
-                            ﴿{toArabicDigits(v.ayah)}﴾
-                          </span>{' '}
-                        </React.Fragment>
-                      );
-                    })}
-                  </div>
+                  <ReadingPageSection
+                    key={`rp-${block.page}`}
+                    block={block}
+                    showDivider={pIdx > 0}
+                    dividerLabel={dividerLabel}
+                    rtl={isRtlLanguage(lang)}
+                    bundles={bundles}
+                    activeBundleIndexByKey={activeBundleIndexByKey}
+                    currentAyahIdx={currentAyahIdx}
+                    activeWordIndex={activeWordIndex}
+                    activeWordRef={activeWordRef}
+                  />
                 );
               })
             ) : (

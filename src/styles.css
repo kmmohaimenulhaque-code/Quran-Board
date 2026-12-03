@@ -2826,3 +2826,14 @@
       flex-wrap: wrap;
       gap: 5px;
     }
+
+
+    /* v2.3.0 60fps Reading Mode Containment & Zero-Transition Static Verses */
+    .reading-page-section {
+      contain: layout style;
+    }
+
+    .face-b.reading-mode .reading-static-verse,
+    .face-b.reading-mode .reading-static-verse + .ayah-medallion {
+      transition: none !important;
+    }

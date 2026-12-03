@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         reciter:
-          - 02-alafasy
+          - 02-sudais
           - 03-husary
           - 04-minshawy
           - 05-abdulbasit

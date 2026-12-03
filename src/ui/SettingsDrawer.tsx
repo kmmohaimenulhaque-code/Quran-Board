@@ -7,6 +7,7 @@ import {
   getNotificationCopy,
   getReadingModeCopy,
   getSettingsCopy,
+  getOsNotifCopy,
   getUpdateSoundFeedCopy,
   isRtlLanguage,
   LANGUAGE_OPTIONS,
@@ -31,6 +32,7 @@ interface SettingsDrawerProps {
   onStepTextScale: (delta: 1 | -1) => void;
   onSelectLanguage: (code: LangCode) => void;
   onPreviewNotifSound: (id: NotifSoundId) => void;
+  onToggleOsNotifications: () => void;
   onClose: () => void;
 }
 
@@ -51,12 +53,14 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   onStepTextScale,
   onSelectLanguage,
   onPreviewNotifSound,
+  onToggleOsNotifications,
   onClose
 }) => {
   const rtl = isRtlLanguage(lang);
   const copy = getSettingsCopy(lang);
   const rmCopy = getReadingModeCopy(lang);
   const uCopy = getUpdateSoundFeedCopy(lang);
+  const osCopy = getOsNotifCopy(lang);
   const soundInputRef = useRef<HTMLInputElement>(null);
   const nCopy = getNotificationCopy(lang);
   const scalePct = Math.round(textScale * 100);
@@ -208,6 +212,17 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 e.target.value = '';
               }}
             />
+          </div>
+
+          <div className="settings-row">
+            <span className="settings-label">{osCopy.osNotificationsLabel}</span>
+            <button
+              type="button"
+              className={`settings-toggle ${settings.osNotifications ? 'on' : ''}`}
+              onClick={onToggleOsNotifications}
+            >
+              {settings.osNotifications ? copy.on : copy.off}
+            </button>
           </div>
 
           <div className="settings-row">

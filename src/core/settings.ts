@@ -5,6 +5,7 @@ export interface AppSettings {
   autoUpdate: boolean;
   clickSfx: boolean;
   bookmarkReminders: boolean;
+  osNotifications: boolean;
   readingMode: boolean;
   notifSound: NotifSoundId;
   customNotifSoundDataUrl: string | null;
@@ -17,6 +18,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoUpdate: false,
   clickSfx: true,
   bookmarkReminders: true,
+  osNotifications: true,
   readingMode: false,
   notifSound: 'soft-chime',
   customNotifSoundDataUrl: null
@@ -34,6 +36,7 @@ export function loadSettings(): AppSettings {
       autoUpdate: typeof parsed.autoUpdate === 'boolean' ? parsed.autoUpdate : false,
       clickSfx: typeof parsed.clickSfx === 'boolean' ? parsed.clickSfx : true,
       bookmarkReminders: typeof parsed.bookmarkReminders === 'boolean' ? parsed.bookmarkReminders : true,
+      osNotifications: typeof parsed.osNotifications === 'boolean' ? parsed.osNotifications : true,
       readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false,
       notifSound: parsed.notifSound && VALID_SOUNDS.has(parsed.notifSound) ? parsed.notifSound : 'soft-chime',
       customNotifSoundDataUrl: typeof parsed.customNotifSoundDataUrl === 'string' ? parsed.customNotifSoundDataUrl : null

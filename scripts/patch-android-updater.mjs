@@ -9,12 +9,18 @@ if (!fs.existsSync(manifestPath)) {
   process.exit(0);
 }
 
-// 1. Add REQUEST_INSTALL_PACKAGES + FileProvider to AndroidManifest.xml
+// 1. Add REQUEST_INSTALL_PACKAGES, POST_NOTIFICATIONS & FileProvider to AndroidManifest.xml
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (!manifest.includes('REQUEST_INSTALL_PACKAGES')) {
   manifest = manifest.replace(
     '<application',
     '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application'
+  );
+}
+if (!manifest.includes('POST_NOTIFICATIONS')) {
+  manifest = manifest.replace(
+    '<application',
+    '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application'
   );
 }
 if (!manifest.includes('androidx.core.content.FileProvider')) {
@@ -47,7 +53,7 @@ fs.writeFileSync(
   'utf8'
 );
 
-// 3. Inject QuranBoardAndroid.installApk(path) JS interface into MainActivity.kt
+// 3. Inject QuranBoardAndroid (installApk + postNotification + requestNotificationPermission + NotificationChannel) into MainActivity.kt
 const javaRoot = path.join(genAndroid, 'java');
 function findMainActivity(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -67,8 +73,33 @@ if (mainActPath) {
   let kt = fs.readFileSync(mainActPath, 'utf8');
   if (!kt.includes('QuranBoardAndroid')) {
     const bridgeMethod = `
+  private fun ensureNotificationChannel() {
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+      val mgr = getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+      if (mgr.getNotificationChannel("quran_board_updates") == null) {
+        val ch = android.app.NotificationChannel(
+          "quran_board_updates",
+          "Quran-Board Updates & Reminders",
+          android.app.NotificationManager.IMPORTANCE_DEFAULT
+        )
+        mgr.createNotificationChannel(ch)
+      }
+    }
+  }
+
+  private fun askNotificationPermissionIfNeeded() {
+    if (android.os.Build.VERSION.SDK_INT >= 33) {
+      val perm = "android.permission.POST_NOTIFICATIONS"
+      if (androidx.core.content.ContextCompat.checkSelfPermission(this, perm) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(perm), 2048)
+      }
+    }
+  }
+
   override fun onWebViewCreate(webView: android.webkit.WebView) {
     super.onWebViewCreate(webView)
+    ensureNotificationChannel()
+    askNotificationPermissionIfNeeded()
     webView.addJavascriptInterface(object {
       @android.webkit.JavascriptInterface
       fun installApk(apkPath: String) {
@@ -89,6 +120,31 @@ if (mainActPath) {
           } catch (_: Exception) {}
         }
       }
+
+      @android.webkit.JavascriptInterface
+      fun requestNotificationPermission() {
+        runOnUiThread {
+          ensureNotificationChannel()
+          askNotificationPermissionIfNeeded()
+        }
+      }
+
+      @android.webkit.JavascriptInterface
+      fun postNotification(title: String, body: String) {
+        runOnUiThread {
+          try {
+            ensureNotificationChannel()
+            val builder = androidx.core.app.NotificationCompat.Builder(this@MainActivity, "quran_board_updates")
+              .setSmallIcon(applicationInfo.icon)
+              .setContentTitle(title)
+              .setContentText(body)
+              .setAutoCancel(true)
+              .setPriority(androidx.core.app.NotificationCompat.PRIORITY_DEFAULT)
+            val mgr = getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            mgr.notify((System.currentTimeMillis() % 100000).toInt(), builder.build())
+          } catch (_: Exception) {}
+        }
+      }
     }, "QuranBoardAndroid")
   }
 `;
@@ -99,4 +155,4 @@ if (mainActPath) {
     }
   }
 }
-console.log('Patched Android manifest, FileProvider paths, and MainActivity APK installer bridge.');
+console.log('Patched Android manifest (POST_NOTIFICATIONS + REQUEST_INSTALL_PACKAGES), FileProvider, and MainActivity.');

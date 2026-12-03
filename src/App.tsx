@@ -16,6 +16,7 @@ import { DualBufferAudioDeck } from './engine/audio-deck';
 import { PublicRecitationProvider } from './engine/public-provider';
 import { playMechanicalClick, setClickSfxEnabled } from './engine/click-synth';
 import { playNotificationChime } from './engine/notif-sound';
+import { requestOsNotificationPermission, sendOsNotification } from './core/native-notify';
 import { WebPlatformAdapter } from './platform/web-adapter';
 import { Chassis, type ActiveTab } from './ui/Chassis';
 import { ControlFace } from './ui/ControlFace';
@@ -607,8 +608,8 @@ export const App: React.FC = () => {
         setReadingPages((prev) => {
           if (prev.some((b) => b.page === pageNum)) return prev;
           const next = [...prev, { page: pageNum, verses }].sort((a, b) => a.page - b.page);
-          if (next.length > 12) {
-            return direction === 'prev' ? next.slice(0, 12) : next.slice(next.length - 12);
+          if (next.length > 7) {
+            return direction === 'prev' ? next.slice(0, 7) : next.slice(next.length - 7);
           }
           return next;
         });
@@ -628,7 +629,7 @@ export const App: React.FC = () => {
       return;
     }
     const base = useInstrumentStore.getState().page;
-    const seedPages = Array.from({ length: 11 }, (_, idx) => base - 5 + idx).filter((p) => p >= 1 && p <= 604);
+    const seedPages = [base - 2, base - 1, base, base + 1, base + 2].filter((p) => p >= 1 && p <= 604);
     const cachedBlocks: ReadingPageBlock[] = [];
     for (const p of seedPages) {
       const c = provider.getCachedPageVerses(p);
@@ -763,6 +764,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (justUpdatedVer) {
       void playNotificationChime(settings.notifSound, settings.customNotifSoundDataUrl);
+      if (settings.osNotifications) {
+        const uCopy = getUpdateSoundFeedCopy(lang);
+        void sendOsNotification(uCopy.updatedTitle, uCopy.updatedBody(formatLocalizedDigits(justUpdatedVer, lang)));
+      }
     }
   }, [justUpdatedVer]);
 
@@ -778,6 +783,14 @@ export const App: React.FC = () => {
             void downloadAndInstallUpdate(res, setUpdateProgress);
           } else {
             void playNotificationChime(settings.notifSound, settings.customNotifSoundDataUrl);
+            if (settings.osNotifications) {
+              const nCopy = getNotificationCopy(lang);
+              const uCopy = getUpdateSoundFeedCopy(lang);
+              void sendOsNotification(
+                nCopy.updateAvailableTitle(formatLocalizedDigits(res.latestVersion, lang)),
+                uCopy.versionAvailable(formatLocalizedDigits(res.latestVersion, lang))
+              );
+            }
           }
         }
       });
@@ -1097,6 +1110,13 @@ export const App: React.FC = () => {
               }}
               onPreviewNotifSound={(id) => {
                 void playNotificationChime(id, settings.customNotifSoundDataUrl);
+              }}
+              onToggleOsNotifications={() => {
+                const nextEnabled = !settings.osNotifications;
+                handleUpdateSettings({ osNotifications: nextEnabled });
+                if (nextEnabled) {
+                  void requestOsNotificationPermission();
+                }
               }}
               onClose={handleCloseDrawer}
             />

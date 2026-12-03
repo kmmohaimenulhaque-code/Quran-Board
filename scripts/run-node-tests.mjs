@@ -747,7 +747,7 @@ test('v2.1.2 Reading Mode Flat-PDF Visibility (!important color override + +/-5 
   assert.ok(css.includes('color: rgba(122, 216, 245, 0.72) !important;'), 'Reading Mode ayah medallions must override transparent !important');
 
   const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
-  assert.ok(app.includes('length: 11'), 'Reading Mode should seed +/-5 pages synchronously');
+  assert.ok(app.includes('seedPages'), 'Reading Mode should seed surrounding pages');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(/^2\.[1-9]\./.test(pkg.version), 'package.json version must be >= 2.1.2');
@@ -775,5 +775,27 @@ test('v2.2.0 Native Android APK Updater, Auto-Update When Online, Notification F
   assert.ok(settings.includes('autoUpdate: boolean') && settings.includes('notifSound: NotifSoundId'), 'AppSettings must persist autoUpdate and notifSound');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.2.0', 'package.json version must be 2.2.0');
+  assert.ok(/^2\.[2-9]\./.test(pkg.version), 'package.json version must be >= 2.2.0');
+});
+
+test('v2.3.0 Sudais Reciter 02, Cross-Platform OS/Browser Notifications, 60fps Reading Mode & New Logo', () => {
+  const recs = JSON.parse(fs.readFileSync(path.join(root, 'src/assets/data/reciters.json'), 'utf8'));
+  assert.strictEqual(recs[1].slug, '02-sudais');
+  assert.strictEqual(recs[1].everyAyahDir, 'Abdurrahmaan_As-Sudais_192kbps');
+  assert.strictEqual(recs[1].shortName, 'SUDAIS');
+
+  const nn = fs.readFileSync(path.join(root, 'src/core/native-notify.ts'), 'utf8');
+  assert.ok(nn.includes('requestOsNotificationPermission') && nn.includes('sendOsNotification') && nn.includes('@tauri-apps/plugin-notification'), 'native-notify.ts must support Android, Desktop Tauri, and Browser notifications');
+
+  const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(patchAnd.includes('POST_NOTIFICATIONS') && patchAnd.includes('postNotification'), 'Android must declare POST_NOTIFICATIONS and postNotification bridge');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('ReadingPageSection') && rs.includes('requestAnimationFrame'), 'RecitationSlate must memoize ReadingPageSection and throttle scroll via rAF');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('contain: layout style;') && css.includes('transition: none !important;'), 'styles.css must optimize static Reading Mode verses');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.3.0', 'package.json version must be 2.3.0');
 });

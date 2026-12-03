@@ -451,7 +451,7 @@ export interface LocalizedReciterName {
 export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReciterName>> = {
   en: {
     1: { name: 'Sheikh Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Sheikh Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Sheikh Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Sheikh Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Sheikh Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Sheikh Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -459,7 +459,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   fr: {
     1: { name: 'Cheikh Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Cheikh Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Cheikh Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Cheikh Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Cheikh Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Cheikh Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -467,7 +467,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   ar: {
     1: { name: 'الشيخ محمد هشام', shortName: 'هشام' },
-    2: { name: 'الشيخ مشاري راشد العفاسي', shortName: 'العفاسي' },
+    2: { name: 'الشيخ عبد الرحمن السديس', shortName: 'السديس' },
     3: { name: 'الشيخ محمود خليل الحصري', shortName: 'الحصري' },
     4: { name: 'الشيخ محمد صديق المنشاوي', shortName: 'المنشاوي' },
     5: { name: 'الشيخ عبد الباسط عبد الصمد', shortName: 'عبد الباسط' },
@@ -475,7 +475,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   es: {
     1: { name: 'Sheij Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Sheij Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Sheij Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Sheij Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Sheij Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Sheij Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -483,7 +483,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   pt: {
     1: { name: 'Xeique Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Xeique Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Xeique Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Xeique Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Xeique Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Xeique Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -491,7 +491,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   de: {
     1: { name: 'Scheich Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Scheich Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Scheich Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Scheich Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Scheich Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Scheich Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -499,7 +499,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   ru: {
     1: { name: 'Шейх Мухаммад Хишам', shortName: 'ХИШАМ' },
-    2: { name: 'Шейх Мишари Рашид аль-Афаси', shortName: 'АЛЬ-АФАСИ' },
+    2: { name: 'Шейх Абдур-Рахман ас-Судайс', shortName: 'СУДАЙС' },
     3: { name: 'Шейх Махмуд Халиль аль-Хусари', shortName: 'АЛЬ-ХУСАРИ' },
     4: { name: 'Шейх Мухаммад Сиддик аль-Миншави', shortName: 'АЛЬ-МИНШАВИ' },
     5: { name: 'Шейх Абдуль-Басит Абдус-Самад', shortName: 'АБДУЛЬ-БАСИТ' },
@@ -507,7 +507,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   zh: {
     1: { name: '谢赫 穆罕默德·希沙姆', shortName: '希沙姆' },
-    2: { name: '谢赫 米沙里·拉希德·阿法西', shortName: '阿法西' },
+    2: { name: '谢赫 阿卜杜勒-拉赫曼·苏代斯', shortName: '苏代斯' },
     3: { name: '谢赫 马哈茂德·哈利勒·胡萨里', shortName: '胡萨里' },
     4: { name: '谢赫 穆罕默德·西迪克·明沙维', shortName: '明沙维' },
     5: { name: '谢赫 阿卜杜勒·巴西特', shortName: '巴西特' },
@@ -515,7 +515,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   hi: {
     1: { name: 'शैख़ मुहम्मद हिशाम', shortName: 'हिशाम' },
-    2: { name: 'शैख़ मिशारी राशिद अल-अफ़ासी', shortName: 'अल-अफ़ासी' },
+    2: { name: 'शैख़ अब्दुर रहमान अस-सुदैस', shortName: 'अस-सुदैस' },
     3: { name: 'शैख़ महमूद ख़लील अल-हुसरी', shortName: 'अल-हुसरी' },
     4: { name: 'शैख़ मुहम्मद सिद्दीक़ अल-मिनशावी', shortName: 'अल-मिनशावी' },
     5: { name: 'शैख़ अब्दुल बासित अब्दुस समद', shortName: 'अब्दुल बासित' },
@@ -523,7 +523,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   ur: {
     1: { name: 'شیخ محمد ہشام', shortName: 'ہشام' },
-    2: { name: 'شیخ مشاری راشد العفاسی', shortName: 'العفاسی' },
+    2: { name: 'شیخ عبد الرحمن السدیس', shortName: 'السدیس' },
     3: { name: 'شیخ محمود خلیل الحصری', shortName: 'الحصری' },
     4: { name: 'شیخ محمد صدیق المنشاوی', shortName: 'المنشاوی' },
     5: { name: 'شیخ عبد الباسط عبد الصمد', shortName: 'عبد الباسط' },
@@ -531,7 +531,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   bn: {
     1: { name: 'শাইখ মুহাম্মদ হিশাম', shortName: 'হিশাম' },
-    2: { name: 'শাইখ মিশারি রশিদ আল-আফাসি', shortName: 'আল-আফাসি' },
+    2: { name: 'শাইখ আবদুর রহমান আস-সুদাইস', shortName: 'সুদাইস' },
     3: { name: 'শাইখ মাহমুদ খলিল আল-হুসারি', shortName: 'আল-হুসারি' },
     4: { name: 'শাইখ মুহাম্মদ সিদ্দিক আল-মিনশাউই', shortName: 'আল-মিনশাউই' },
     5: { name: 'শাইখ আব্দুল বাসিত আব্দুস সামাদ', shortName: 'আব্দুল বাসিত' },
@@ -539,7 +539,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   id: {
     1: { name: 'Syekh Muhammad Hisham', shortName: 'HISHAM' },
-    2: { name: 'Syekh Mishary Rashid Alafasy', shortName: 'ALAFASY' },
+    2: { name: 'Syekh Abdur Rahman As-Sudais', shortName: 'SUDAIS' },
     3: { name: 'Syekh Mahmoud Khalil Al-Husary', shortName: 'HUSARY' },
     4: { name: 'Syekh Mohamed Siddiq Al-Minshawy', shortName: 'MINSHAWY' },
     5: { name: 'Syekh Abdul Basit Abdus Samad', shortName: 'ABDUL BASIT' },
@@ -547,7 +547,7 @@ export const RECITER_TRANSLATIONS: Record<LangCode, Record<number, LocalizedReci
   },
   ja: {
     1: { name: 'シェイク・ムハンマド・ヒシャーム', shortName: 'ヒシャーム' },
-    2: { name: 'シェイク・ミシャーリー・アル＝アファースィー', shortName: 'アファースィー' },
+    2: { name: 'シェイク・アブドゥル＝ラフマーン・アッ＝スダイス', shortName: 'スダイス' },
     3: { name: 'シェイク・マフムード・アル＝フサリー', shortName: 'フサリー' },
     4: { name: 'シェイク・ムハンマド・アル＝ミンシャーウィー', shortName: 'ミンシャーウィー' },
     5: { name: 'シェイク・アブドゥル＝バースィト', shortName: 'バースィト' },
@@ -1926,4 +1926,28 @@ const UPDATE_SOUND_FEED_COPY: Record<LangCode, UpdateSoundFeedCopy> = {
 
 export function getUpdateSoundFeedCopy(lang: LangCode): UpdateSoundFeedCopy {
   return UPDATE_SOUND_FEED_COPY[lang] ?? UPDATE_SOUND_FEED_COPY.en;
+}
+
+export interface OsNotifCopy {
+  osNotificationsLabel: string;
+}
+
+const OS_NOTIF_COPY: Record<LangCode, OsNotifCopy> = {
+  en: { osNotificationsLabel: 'System & Browser Alerts' },
+  fr: { osNotificationsLabel: 'Alertes système / navigateur' },
+  ar: { osNotificationsLabel: 'إشعارات النظام والمتصفح' },
+  es: { osNotificationsLabel: 'Alertas del sistema / navegador' },
+  pt: { osNotificationsLabel: 'Alertas do sistema / navegador' },
+  de: { osNotificationsLabel: 'System- & Browser-Hinweise' },
+  ru: { osNotificationsLabel: 'Системные уведомления' },
+  zh: { osNotificationsLabel: '系统与浏览器通知' },
+  hi: { osNotificationsLabel: 'सिस्टम और ब्राउज़र सूचनाएँ' },
+  ur: { osNotificationsLabel: 'سسٹم اور براؤزر اطلاعات' },
+  bn: { osNotificationsLabel: 'সিস্টেম ও ব্রাউজার অ্যালার্ট' },
+  id: { osNotificationsLabel: 'Notifikasi Sistem & Browser' },
+  ja: { osNotificationsLabel: 'システム・ブラウザ通知' }
+};
+
+export function getOsNotifCopy(lang: LangCode): OsNotifCopy {
+  return OS_NOTIF_COPY[lang] ?? OS_NOTIF_COPY.en;
 }

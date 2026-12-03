@@ -13,13 +13,13 @@
   },
   {
     "id": 2,
-    "slug": "02-alafasy",
-    "name": "Sheikh Mishary Rashid Alafasy",
-    "shortName": "ALAFASY",
+    "slug": "02-sudais",
+    "name": "Sheikh Abdur Rahman As-Sudais",
+    "shortName": "SUDAIS",
     "providerMode": "everyayah",
-    "everyAyahDir": "Alafasy_128kbps",
+    "everyAyahDir": "Abdurrahmaan_As-Sudais_192kbps",
     "packFormat": "opus",
-    "description": "Full 114 Surahs · 24kbps Mono Opus Offline Pack"
+    "description": "Full 114 Surahs \u00b7 24kbps Mono Opus Offline Pack"
   },
   {
     "id": 3,
@@ -29,7 +29,7 @@
     "providerMode": "everyayah",
     "everyAyahDir": "Husary_128kbps",
     "packFormat": "opus",
-    "description": "Full 114 Surahs · 24kbps Mono Opus Offline Pack"
+    "description": "Full 114 Surahs \u00b7 24kbps Mono Opus Offline Pack"
   },
   {
     "id": 4,
@@ -39,7 +39,7 @@
     "providerMode": "everyayah",
     "everyAyahDir": "Minshawy_Murattal_128kbps",
     "packFormat": "opus",
-    "description": "Full 114 Surahs · 24kbps Mono Opus Offline Pack"
+    "description": "Full 114 Surahs \u00b7 24kbps Mono Opus Offline Pack"
   },
   {
     "id": 5,
@@ -49,7 +49,7 @@
     "providerMode": "everyayah",
     "everyAyahDir": "Abdul_Basit_Murattal_192kbps",
     "packFormat": "opus",
-    "description": "Full 114 Surahs · 24kbps Mono Opus Offline Pack"
+    "description": "Full 114 Surahs \u00b7 24kbps Mono Opus Offline Pack"
   },
   {
     "id": 6,
@@ -59,6 +59,6 @@
     "providerMode": "everyayah",
     "everyAyahDir": "Yasser_Ad-Dussary_128kbps",
     "packFormat": "opus",
-    "description": "Full 114 Surahs · 24kbps Mono Opus Offline Pack"
+    "description": "Full 114 Surahs \u00b7 24kbps Mono Opus Offline Pack"
   }
 ]

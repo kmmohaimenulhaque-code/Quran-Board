@@ -1,18 +1,28 @@
+export type NotifSoundId = 'off' | 'soft-chime' | 'crystal-bell' | 'warm-wood' | 'custom';
+
 export interface AppSettings {
   autoCheckUpdates: boolean;
+  autoUpdate: boolean;
   clickSfx: boolean;
   bookmarkReminders: boolean;
   readingMode: boolean;
+  notifSound: NotifSoundId;
+  customNotifSoundDataUrl: string | null;
 }
 
 export const SETTINGS_STORAGE_KEY = 'quran-board-settings-v1';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   autoCheckUpdates: true,
+  autoUpdate: false,
   clickSfx: true,
   bookmarkReminders: true,
-  readingMode: false
+  readingMode: false,
+  notifSound: 'soft-chime',
+  customNotifSoundDataUrl: null
 };
+
+const VALID_SOUNDS = new Set<NotifSoundId>(['off', 'soft-chime', 'crystal-bell', 'warm-wood', 'custom']);
 
 export function loadSettings(): AppSettings {
   try {
@@ -21,9 +31,12 @@ export function loadSettings(): AppSettings {
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
     return {
       autoCheckUpdates: typeof parsed.autoCheckUpdates === 'boolean' ? parsed.autoCheckUpdates : true,
+      autoUpdate: typeof parsed.autoUpdate === 'boolean' ? parsed.autoUpdate : false,
       clickSfx: typeof parsed.clickSfx === 'boolean' ? parsed.clickSfx : true,
       bookmarkReminders: typeof parsed.bookmarkReminders === 'boolean' ? parsed.bookmarkReminders : true,
-      readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false
+      readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false,
+      notifSound: parsed.notifSound && VALID_SOUNDS.has(parsed.notifSound) ? parsed.notifSound : 'soft-chime',
+      customNotifSoundDataUrl: typeof parsed.customNotifSoundDataUrl === 'string' ? parsed.customNotifSoundDataUrl : null
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

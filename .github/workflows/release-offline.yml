@@ -181,6 +181,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           npx tauri android init --ci
+          node scripts/patch-android-updater.mjs
           npx tauri icon public/icons/icon-512.png
           for attempt in 1 2 3; do
             echo "Android APK build attempt $attempt/3..."

@@ -750,5 +750,30 @@ test('v2.1.2 Reading Mode Flat-PDF Visibility (!important color override + +/-5 
   assert.ok(app.includes('length: 11'), 'Reading Mode should seed +/-5 pages synchronously');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.1.2', 'package.json version must be 2.1.2');
+  assert.ok(/^2\.[1-9]\./.test(pkg.version), 'package.json version must be >= 2.1.2');
+});
+
+test('v2.2.0 Native Android APK Updater, Auto-Update When Online, Notification Feed & Custom MP3 Chimes', () => {
+  for (const clip of ['soft-chime.mp3', 'crystal-bell.mp3', 'warm-wood.mp3']) {
+    const p = path.join(root, 'public/audio/notif', clip);
+    assert.ok(fs.existsSync(p) && fs.statSync(p).size > 1000, `Missing notification MP3 clip: ${clip}`);
+  }
+
+  const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
+  assert.ok(libRs.includes('download_android_apk') && libRs.includes('android-update-progress'), 'lib.rs must implement native Android streaming APK downloader');
+
+  const patchAndroid = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(patchAndroid.includes('REQUEST_INSTALL_PACKAGES') && patchAndroid.includes('QuranBoardAndroid'), 'patch-android-updater.mjs must inject FileProvider & APK installer bridge');
+
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
+  assert.ok(wf.includes('node scripts/patch-android-updater.mjs'), 'Android CI must run patch-android-updater.mjs');
+
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes('download_android_apk') && upd.includes('checkPostUpdateNotice'), 'updater.ts must use native Android downloader and track post-update notices');
+
+  const settings = fs.readFileSync(path.join(root, 'src/core/settings.ts'), 'utf8');
+  assert.ok(settings.includes('autoUpdate: boolean') && settings.includes('notifSound: NotifSoundId'), 'AppSettings must persist autoUpdate and notifSound');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.2.0', 'package.json version must be 2.2.0');
 });

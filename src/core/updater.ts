@@ -1,4 +1,5 @@
-export const APP_VERSION = '2.1.2';
+export const APP_VERSION = '2.2.0';
+export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
 
 export type RuntimePlatform = 'desktop' | 'android' | 'ios' | 'web';
@@ -50,6 +51,19 @@ export function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+export function checkPostUpdateNotice(): string | null {
+  try {
+    const prev = localStorage.getItem(LAST_SEEN_VERSION_KEY);
+    localStorage.setItem(LAST_SEEN_VERSION_KEY, APP_VERSION);
+    if (prev && compareSemver(APP_VERSION, prev) > 0) {
+      return APP_VERSION;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 interface GithubAsset {
   name?: string;
   browser_download_url?: string;
@@ -66,7 +80,6 @@ export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
   const platform = detectRuntimePlatform();
 
-  // 1. Try native Tauri v2 desktop updater first
   if (platform === 'desktop') {
     try {
       const mod = await import('@tauri-apps/plugin-updater');
@@ -85,11 +98,10 @@ export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
         };
       }
     } catch {
-      // Fallback gracefully to GitHub Releases API check if updater pubkey isn't configured yet
+      // Fallback to GitHub Releases API check
     }
   }
 
-  // 2. GitHub Releases API check (Android, iOS, Web, or Desktop fallback)
   try {
     const res = await fetch(GITHUB_LATEST_API, {
       headers: { Accept: 'application/vnd.github+json' },
@@ -134,7 +146,7 @@ export async function downloadAndInstallUpdate(
   onProgress: (p: UpdateProgress) => void
 ): Promise<void> {
   try {
-    // Desktop Tauri native signed silent updater -> downloads, installs, and relaunches in-app
+    // 1. Desktop Tauri native signed silent updater -> downloads, installs, and relaunches in-app
     if (info.platform === 'desktop' && info.tauriUpdateHandle) {
       const handle = info.tauriUpdateHandle as {
         downloadAndInstall: (
@@ -173,7 +185,42 @@ export async function downloadAndInstallUpdate(
       return;
     }
 
-    // Web / PWA: refresh Service Worker in-place without leaving the app
+    // 2. Android Native Tauri Rust Downloader + In-Place FileProvider Installer
+    if (info.platform === 'android' && info.assetUrl && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)) {
+      onProgress({ phase: 'downloading', pct: 0, downloadedMb: '0.0', totalMb: '0.0' });
+      const { invoke } = await import('@tauri-apps/api/core');
+      const { listen } = await import('@tauri-apps/api/event');
+
+      const unlisten = await listen<{ pct: number; downloaded_bytes: number; total_bytes: number }>(
+        'android-update-progress',
+        (ev) => {
+          const d = ev.payload;
+          onProgress({
+            phase: d.pct >= 100 ? 'installing' : 'downloading',
+            pct: d.pct,
+            downloadedMb: (d.downloaded_bytes / 1048576).toFixed(1),
+            totalMb: d.total_bytes > 0 ? (d.total_bytes / 1048576).toFixed(1) : '?'
+          });
+        }
+      );
+
+      try {
+        const apkLocalPath = await invoke<string>('download_android_apk', { url: info.assetUrl });
+        const bridge = (window as unknown as { QuranBoardAndroid?: { installApk: (p: string) => void } }).QuranBoardAndroid;
+        if (bridge && typeof bridge.installApk === 'function') {
+          bridge.installApk(apkLocalPath);
+          onProgress({ phase: 'done', pct: 100, downloadedMb: '0', totalMb: '0' });
+        } else {
+          window.open(info.assetUrl, '_blank', 'noopener,noreferrer');
+          onProgress({ phase: 'done', pct: 100, downloadedMb: '0', totalMb: '0' });
+        }
+      } finally {
+        unlisten();
+      }
+      return;
+    }
+
+    // 3. Web / PWA: refresh Service Worker in-place
     if (info.platform === 'web') {
       onProgress({ phase: 'installing', pct: 100, downloadedMb: '0', totalMb: '0' });
       if ('serviceWorker' in navigator) {
@@ -184,57 +231,12 @@ export async function downloadAndInstallUpdate(
       return;
     }
 
-    // Android / Fallback: stream asset inside app with live progress, then trigger download/installer
-    if (info.assetUrl) {
-      onProgress({ phase: 'downloading', pct: 0, downloadedMb: '0.0', totalMb: '0.0' });
-      const res = await fetch(info.assetUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const total = Number(res.headers.get('content-length') || 0);
-      const reader = res.body?.getReader();
-      const chunks: Uint8Array[] = [];
-      let downloaded = 0;
-
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (value) {
-            chunks.push(value);
-            downloaded += value.byteLength;
-            const pct = total > 0 ? Math.min(99, Math.round((downloaded / total) * 100)) : 50;
-            onProgress({
-              phase: 'downloading',
-              pct,
-              downloadedMb: (downloaded / 1048576).toFixed(1),
-              totalMb: total > 0 ? (total / 1048576).toFixed(1) : '?'
-            });
-          }
-        }
-      }
-
-      const blob = new Blob(chunks as BlobPart[], {
-        type: info.assetName?.endsWith('.apk') ? 'application/vnd.android.package-archive' : 'application/octet-stream'
-      });
-      const blobUrl = URL.createObjectURL(blob);
-      onProgress({
-        phase: 'done',
-        pct: 100,
-        downloadedMb: (downloaded / 1048576).toFixed(1),
-        totalMb: total > 0 ? (total / 1048576).toFixed(1) : (downloaded / 1048576).toFixed(1)
-      });
-
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = info.assetName || `Quran-Board-v${info.latestVersion}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-      return;
+    // 4. Fallback (Desktop without updater sig / iOS / Android browser)
+    if (info.assetUrl && info.platform !== 'ios') {
+      window.open(info.assetUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      window.open(info.releaseUrl, '_blank', 'noopener,noreferrer');
     }
-
-    // iOS or no direct asset: open release page
-    window.open(info.releaseUrl, '_blank', 'noopener,noreferrer');
     onProgress({ phase: 'done', pct: 100, downloadedMb: '0', totalMb: '0' });
   } catch (err) {
     onProgress({

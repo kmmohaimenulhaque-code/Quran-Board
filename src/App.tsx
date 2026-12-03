@@ -15,6 +15,7 @@ import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
 import { PublicRecitationProvider } from './engine/public-provider';
 import { playMechanicalClick, setClickSfxEnabled } from './engine/click-synth';
+import { playNotificationChime } from './engine/notif-sound';
 import { WebPlatformAdapter } from './platform/web-adapter';
 import { Chassis, type ActiveTab } from './ui/Chassis';
 import { ControlFace } from './ui/ControlFace';
@@ -28,8 +29,8 @@ import { NotificationDrawer } from './ui/NotificationDrawer';
 import { SettingsDrawer } from './ui/SettingsDrawer';
 import { loadSettings, saveSettings, type AppSettings } from './core/settings';
 import { loadReadNotificationIds, saveReadNotificationIds, type AppNotification } from './core/notifications';
-import { APP_VERSION, checkForAppUpdate, downloadAndInstallUpdate, type UpdateInfo, type UpdateProgress } from './core/updater';
-import { getBookmarkCopy, getNotificationCopy } from './core/i18n';
+import { APP_VERSION, checkForAppUpdate, checkPostUpdateNotice, downloadAndInstallUpdate, type UpdateInfo, type UpdateProgress } from './core/updater';
+import { getBookmarkCopy, getNotificationCopy, getUpdateSoundFeedCopy } from './core/i18n';
 import { useEdgeKeyboardShortcuts, type FaceARowIndex } from './ui/EdgeControls';
 
 const RECITERS = recitersJson as Reciter[];
@@ -86,6 +87,8 @@ export const App: React.FC = () => {
   });
   const [readNotifMap, setReadNotifMap] = useState<Record<string, boolean>>(() => loadReadNotificationIds());
   const [dismissedNotifs, setDismissedNotifs] = useState<Record<string, boolean>>({});
+  const [justUpdatedVer, setJustUpdatedVer] = useState<string | null>(() => checkPostUpdateNotice());
+  const autoTriggeredVerRef = useRef<string | null>(null);
   const [readingPanelOpen, setReadingPanelOpen] = useState(false);
   const [readingPages, setReadingPages] = useState<ReadingPageBlock[]>([]);
   const [visibleReadingPage, setVisibleReadingPage] = useState<{ page: number; verses: VerseEntry[] } | null>(null);
@@ -758,14 +761,34 @@ export const App: React.FC = () => {
   }, [updateInfo]);
 
   useEffect(() => {
-    if (!settings.autoCheckUpdates) return;
-    const t = window.setTimeout(() => {
+    if (justUpdatedVer) {
+      void playNotificationChime(settings.notifSound, settings.customNotifSoundDataUrl);
+    }
+  }, [justUpdatedVer]);
+
+  useEffect(() => {
+    if (!settings.autoCheckUpdates && !settings.autoUpdate) return;
+    const runCheck = () => {
       void checkForAppUpdate().then((res) => {
-        if (res) setUpdateInfo(res);
+        if (!res) return;
+        setUpdateInfo(res);
+        if (res.available) {
+          if (settings.autoUpdate && useInstrumentStore.getState().phase === 'IDLE' && autoTriggeredVerRef.current !== res.latestVersion) {
+            autoTriggeredVerRef.current = res.latestVersion;
+            void downloadAndInstallUpdate(res, setUpdateProgress);
+          } else {
+            void playNotificationChime(settings.notifSound, settings.customNotifSoundDataUrl);
+          }
+        }
       });
-    }, 1800);
-    return () => window.clearTimeout(t);
-  }, [settings.autoCheckUpdates]);
+    };
+    const t = window.setTimeout(runCheck, 1800);
+    window.addEventListener('online', runCheck);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('online', runCheck);
+    };
+  }, [settings.autoCheckUpdates, settings.autoUpdate, settings.notifSound, settings.customNotifSoundDataUrl]);
 
   const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
     playMechanicalClick();
@@ -782,16 +805,26 @@ export const App: React.FC = () => {
     const nCopy = getNotificationCopy(lang);
     const bCopy = getBookmarkCopy(lang);
 
+    const uCopy = getUpdateSoundFeedCopy(lang);
+    if (justUpdatedVer && !dismissedNotifs[`updated:${justUpdatedVer}`]) {
+      const id = `updated:${justUpdatedVer}`;
+      list.push({
+        id,
+        kind: 'info',
+        title: uCopy.updatedTitle,
+        body: uCopy.updatedBody(formatLocalizedDigits(justUpdatedVer, lang)),
+        read: Boolean(readNotifMap[id]),
+        createdAt: Date.now()
+      });
+    }
+
     if (updateInfo?.available && !dismissedNotifs[`upd:${updateInfo.latestVersion}`]) {
       const id = `upd:${updateInfo.latestVersion}`;
       list.push({
         id,
         kind: 'update',
         title: nCopy.updateAvailableTitle(formatLocalizedDigits(updateInfo.latestVersion, lang)),
-        body: nCopy.updateAvailableBody(
-          formatLocalizedDigits(updateInfo.currentVersion, lang),
-          formatLocalizedDigits(updateInfo.latestVersion, lang)
-        ),
+        body: uCopy.versionAvailable(formatLocalizedDigits(updateInfo.latestVersion, lang)),
         read: Boolean(readNotifMap[id]),
         createdAt: Date.now()
       });
@@ -819,7 +852,7 @@ export const App: React.FC = () => {
     }
 
     return list;
-  }, [bookmarks, dismissedNotifs, lang, readNotifMap, settings.bookmarkReminders, updateInfo]);
+  }, [bookmarks, dismissedNotifs, justUpdatedVer, lang, readNotifMap, settings.bookmarkReminders, updateInfo]);
 
   const unreadNotifCount = useMemo(
     () => notifications.filter((n) => !n.read).length + (updateInfo?.available && !notifications.some((n) => n.kind === 'update') ? 1 : 0),
@@ -834,6 +867,7 @@ export const App: React.FC = () => {
       saveReadNotificationIds(next);
       return next;
     });
+    setJustUpdatedVer(null);
   }, [notifications]);
 
   const handleClearNotifs = useCallback(() => {
@@ -843,6 +877,7 @@ export const App: React.FC = () => {
       for (const n of notifications) next[n.id] = true;
       return next;
     });
+    setJustUpdatedVer(null);
   }, [notifications]);
 
   const activeTab: ActiveTab =
@@ -1059,6 +1094,9 @@ export const App: React.FC = () => {
                 playMechanicalClick();
                 setLang(code);
                 saveLanguage(code);
+              }}
+              onPreviewNotifSound={(id) => {
+                void playNotificationChime(id, settings.customNotifSoundDataUrl);
               }}
               onClose={handleCloseDrawer}
             />

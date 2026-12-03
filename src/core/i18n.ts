@@ -1737,3 +1737,193 @@ const READING_MODE_COPY: Record<LangCode, ReadingModeCopy> = {
 export function getReadingModeCopy(lang: LangCode): ReadingModeCopy {
   return READING_MODE_COPY[lang] ?? READING_MODE_COPY.en;
 }
+
+export interface UpdateSoundFeedCopy {
+  versionAvailable: (v: string) => string;
+  updatedTitle: string;
+  updatedBody: (v: string) => string;
+  autoUpdateLabel: string;
+  notifSoundLabel: string;
+  soundOff: string;
+  soundSoftChime: string;
+  soundCrystalBell: string;
+  soundWarmWood: string;
+  soundCustom: string;
+  uploadLabel: string;
+}
+
+const UPDATE_SOUND_FEED_COPY: Record<LangCode, UpdateSoundFeedCopy> = {
+  en: {
+    versionAvailable: (v) => `Version ${v} is available.`,
+    updatedTitle: 'App Updated',
+    updatedBody: (v) => `Quran-Board has been updated to version ${v}.`,
+    autoUpdateLabel: 'Auto-update when online',
+    notifSoundLabel: 'Notification Sound',
+    soundOff: 'Off',
+    soundSoftChime: 'Soft Chime',
+    soundCrystalBell: 'Crystal Bell',
+    soundWarmWood: 'Warm Wood',
+    soundCustom: 'Custom',
+    uploadLabel: 'Upload'
+  },
+  fr: {
+    versionAvailable: (v) => `La version ${v} est disponible.`,
+    updatedTitle: 'Application mise à jour',
+    updatedBody: (v) => `Quran-Board a été mis à jour vers la version ${v}.`,
+    autoUpdateLabel: 'Mise à jour auto en ligne',
+    notifSoundLabel: 'Son de notification',
+    soundOff: 'Désactivé',
+    soundSoftChime: 'Carillon doux',
+    soundCrystalBell: 'Cloche cristal',
+    soundWarmWood: 'Bois chaud',
+    soundCustom: 'Personnalisé',
+    uploadLabel: 'Importer'
+  },
+  ar: {
+    versionAvailable: (v) => `الإصدار ${v} متاح الآن.`,
+    updatedTitle: 'تم تحديث التطبيق',
+    updatedBody: (v) => `تم تحديث Quran-Board إلى الإصدار ${v}.`,
+    autoUpdateLabel: 'تحديث تلقائي عند الاتصال',
+    notifSoundLabel: 'صوت الإشعارات',
+    soundOff: 'إيقاف',
+    soundSoftChime: 'رنين ناعم',
+    soundCrystalBell: 'جرس بلوري',
+    soundWarmWood: 'خشب دافئ',
+    soundCustom: 'مخصص',
+    uploadLabel: 'رفع'
+  },
+  es: {
+    versionAvailable: (v) => `La versión ${v} está disponible.`,
+    updatedTitle: 'Aplicación actualizada',
+    updatedBody: (v) => `Quran-Board se ha actualizado a la versión ${v}.`,
+    autoUpdateLabel: 'Actualizar auto en línea',
+    notifSoundLabel: 'Sonido de notificación',
+    soundOff: 'No',
+    soundSoftChime: 'Campana suave',
+    soundCrystalBell: 'Cristal',
+    soundWarmWood: 'Madera cálida',
+    soundCustom: 'Personalizado',
+    uploadLabel: 'Subir'
+  },
+  pt: {
+    versionAvailable: (v) => `A versão ${v} está disponível.`,
+    updatedTitle: 'Aplicativo atualizado',
+    updatedBody: (v) => `Quran-Board foi atualizado para a versão ${v}.`,
+    autoUpdateLabel: 'Atualizar auto online',
+    notifSoundLabel: 'Som de notificação',
+    soundOff: 'Não',
+    soundSoftChime: 'Carrilhão suave',
+    soundCrystalBell: 'Sino cristal',
+    soundWarmWood: 'Madeira suave',
+    soundCustom: 'Personalizado',
+    uploadLabel: 'Enviar'
+  },
+  de: {
+    versionAvailable: (v) => `Version ${v} ist verfügbar.`,
+    updatedTitle: 'App aktualisiert',
+    updatedBody: (v) => `Quran-Board wurde auf Version ${v} aktualisiert.`,
+    autoUpdateLabel: 'Auto-Update bei Internet',
+    notifSoundLabel: 'Benachrichtigungston',
+    soundOff: 'Aus',
+    soundSoftChime: 'Sanfter Klang',
+    soundCrystalBell: 'Kristallglocke',
+    soundWarmWood: 'Warmes Holz',
+    soundCustom: 'Eigenes',
+    uploadLabel: 'Laden'
+  },
+  ru: {
+    versionAvailable: (v) => `Доступна версия ${v}.`,
+    updatedTitle: 'Приложение обновлено',
+    updatedBody: (v) => `Quran-Board обновлён до версии ${v}.`,
+    autoUpdateLabel: 'Автообновление в сети',
+    notifSoundLabel: 'Звук уведомлений',
+    soundOff: 'Выкл',
+    soundSoftChime: 'Мягкий звон',
+    soundCrystalBell: 'Хрусталь',
+    soundWarmWood: 'Тёплое дерево',
+    soundCustom: 'Свой',
+    uploadLabel: 'Файл'
+  },
+  zh: {
+    versionAvailable: (v) => `版本 ${v} 已可用。`,
+    updatedTitle: '应用已更新',
+    updatedBody: (v) => `Quran-Board 已更新至版本 ${v}。`,
+    autoUpdateLabel: '联网自动更新',
+    notifSoundLabel: '通知提示音',
+    soundOff: '关闭',
+    soundSoftChime: '柔和风铃',
+    soundCrystalBell: '水晶铃声',
+    soundWarmWood: '温润木琴',
+    soundCustom: '自定义',
+    uploadLabel: '上传'
+  },
+  hi: {
+    versionAvailable: (v) => `संस्करण ${v} उपलब्ध है।`,
+    updatedTitle: 'ऐप अपडेट हो गया',
+    updatedBody: (v) => `Quran-Board को संस्करण ${v} पर अपडेट कर दिया गया है।`,
+    autoUpdateLabel: 'ऑनलाइन होने पर स्वतः अपडेट',
+    notifSoundLabel: 'सूचना ध्वनि',
+    soundOff: 'बंद',
+    soundSoftChime: 'सॉफ्ट चाइम',
+    soundCrystalBell: 'क्रिस्टल बेल',
+    soundWarmWood: 'वॉर्म वुड',
+    soundCustom: 'कस्टम',
+    uploadLabel: 'अपलोड'
+  },
+  ur: {
+    versionAvailable: (v) => `ورژن ${v} دستیاب ہے۔`,
+    updatedTitle: 'ایپ اپڈیٹ ہو گئی',
+    updatedBody: (v) => `Quran-Board کو ورژن ${v} پر اپڈیٹ کر دیا گیا ہے۔`,
+    autoUpdateLabel: 'آن لائن خودکار اپڈیٹ',
+    notifSoundLabel: 'اطلاع کی آواز',
+    soundOff: 'بند',
+    soundSoftChime: 'نرم گھنٹی',
+    soundCrystalBell: 'کرسٹل بیل',
+    soundWarmWood: 'وارم ووڈ',
+    soundCustom: 'اپنی آواز',
+    uploadLabel: 'اپ لوڈ'
+  },
+  bn: {
+    versionAvailable: (v) => `সংস্করণ ${v} উপলব্ধ।`,
+    updatedTitle: 'অ্যাপ আপডেট হয়েছে',
+    updatedBody: (v) => `Quran-Board সংস্করণ ${v}-এ আপডেট করা হয়েছে।`,
+    autoUpdateLabel: 'অনলাইনে স্বয়ংক্রিয় আপডেট',
+    notifSoundLabel: 'নোটিফিকেশন শব্দ',
+    soundOff: 'বন্ধ',
+    soundSoftChime: 'সফট চাইম',
+    soundCrystalBell: 'ক্রিস্টাল বেল',
+    soundWarmWood: 'ওয়ার্ম উড',
+    soundCustom: 'কাস্টম',
+    uploadLabel: 'আপলোড'
+  },
+  id: {
+    versionAvailable: (v) => `Versi ${v} tersedia.`,
+    updatedTitle: 'Aplikasi Diperbarui',
+    updatedBody: (v) => `Quran-Board telah diperbarui ke versi ${v}.`,
+    autoUpdateLabel: 'Perbarui otomatis saat online',
+    notifSoundLabel: 'Suara Notifikasi',
+    soundOff: 'Mati',
+    soundSoftChime: 'Lonceng Lembut',
+    soundCrystalBell: 'Bel Kristal',
+    soundWarmWood: 'Kayu Hangat',
+    soundCustom: 'Kustom',
+    uploadLabel: 'Unggah'
+  },
+  ja: {
+    versionAvailable: (v) => `バージョン ${v} が利用可能です。`,
+    updatedTitle: 'アプリを更新しました',
+    updatedBody: (v) => `Quran-Board はバージョン ${v} に更新されました。`,
+    autoUpdateLabel: 'オンライン時に自動更新',
+    notifSoundLabel: '通知サウンド',
+    soundOff: 'オフ',
+    soundSoftChime: 'ソフトチャイム',
+    soundCrystalBell: 'クリスタルベル',
+    soundWarmWood: 'ウォームウッド',
+    soundCustom: 'カスタム',
+    uploadLabel: '選択'
+  }
+};
+
+export function getUpdateSoundFeedCopy(lang: LangCode): UpdateSoundFeedCopy {
+  return UPDATE_SOUND_FEED_COPY[lang] ?? UPDATE_SOUND_FEED_COPY.en;
+}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AyahBundle, PlaybackPhase, VerseEntry } from '../core/types';
-import { computeSlateMetrics, DEFAULT_TEXT_SCALE, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
+import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 import {
   formatLocalizedDigits,
   getReadingModeCopy,

@@ -587,6 +587,13 @@ export const App: React.FC = () => {
     setFocusRequestSeq((n) => n + 1);
   }, []);
 
+  const flipped =
+    store.phase === 'FLIPPING_TO_SLATE' ||
+    store.phase === 'PLAYING' ||
+    store.phase === 'PAUSED' ||
+    store.phase === 'PASS_RESET' ||
+    store.phase === 'COMPLETED';
+
   const loadReadingPageIntoWindow = useCallback(
     async (pageNum: number, direction: 'init' | 'prev' | 'next') => {
       if (pageNum < 1 || pageNum > 604) return;
@@ -666,12 +673,6 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const flipped =
-    store.phase === 'FLIPPING_TO_SLATE' ||
-    store.phase === 'PLAYING' ||
-    store.phase === 'PAUSED' ||
-    store.phase === 'PASS_RESET' ||
-    store.phase === 'COMPLETED';
 
   useEdgeKeyboardShortcuts({
     phase: store.phase,

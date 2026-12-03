@@ -2,6 +2,7 @@ export interface AppSettings {
   autoCheckUpdates: boolean;
   clickSfx: boolean;
   bookmarkReminders: boolean;
+  readingMode: boolean;
 }
 
 export const SETTINGS_STORAGE_KEY = 'quran-board-settings-v1';
@@ -9,7 +10,8 @@ export const SETTINGS_STORAGE_KEY = 'quran-board-settings-v1';
 export const DEFAULT_SETTINGS: AppSettings = {
   autoCheckUpdates: true,
   clickSfx: true,
-  bookmarkReminders: true
+  bookmarkReminders: true,
+  readingMode: false
 };
 
 export function loadSettings(): AppSettings {
@@ -20,7 +22,8 @@ export function loadSettings(): AppSettings {
     return {
       autoCheckUpdates: typeof parsed.autoCheckUpdates === 'boolean' ? parsed.autoCheckUpdates : true,
       clickSfx: typeof parsed.clickSfx === 'boolean' ? parsed.clickSfx : true,
-      bookmarkReminders: typeof parsed.bookmarkReminders === 'boolean' ? parsed.bookmarkReminders : true
+      bookmarkReminders: typeof parsed.bookmarkReminders === 'boolean' ? parsed.bookmarkReminders : true,
+      readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

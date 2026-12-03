@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import recitersJson from './assets/data/reciters.json';
 import surahsJson from './assets/data/surahs-114.json';
-import type { AyahBundle, Reciter, VerseEntry } from './core/types';
+import type { Reciter, VerseEntry } from './core/types';
 import { loadBookmarks, makeBookmarkId, removeBookmarkById, toggleAyahBookmark, toggleSurahBookmark, type QuranBookmark } from './core/bookmarks';
 import { formatTelemetryRange, getSurahSliceOnPage, slicePageVerses } from './core/mushaf-index';
 import { clampSlateLines, clampTextScale, nextSlateLinePreset, TEXT_SCALE_STEP } from './core/slate-metrics';
@@ -18,7 +18,8 @@ import { playMechanicalClick, setClickSfxEnabled } from './engine/click-synth';
 import { WebPlatformAdapter } from './platform/web-adapter';
 import { Chassis, type ActiveTab } from './ui/Chassis';
 import { ControlFace } from './ui/ControlFace';
-import { RecitationSlate } from './ui/RecitationSlate';
+import { RecitationSlate, type ReadingPageBlock } from './ui/RecitationSlate';
+import { ReadingModePanel } from './ui/ReadingModePanel';
 import { SurahDrawer } from './ui/SurahDrawer';
 import { OfflineDrawer } from './ui/OfflineDrawer';
 import { BookmarkDrawer } from './ui/BookmarkDrawer';
@@ -85,6 +86,10 @@ export const App: React.FC = () => {
   });
   const [readNotifMap, setReadNotifMap] = useState<Record<string, boolean>>(() => loadReadNotificationIds());
   const [dismissedNotifs, setDismissedNotifs] = useState<Record<string, boolean>>({});
+  const [readingPanelOpen, setReadingPanelOpen] = useState(false);
+  const [readingPages, setReadingPages] = useState<ReadingPageBlock[]>([]);
+  const [visibleReadingPage, setVisibleReadingPage] = useState<{ page: number; verses: VerseEntry[] } | null>(null);
+  const loadingReadingPagesRef = useRef<Set<number>>(new Set());
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>(() => loadBookmarks());
   const [bookmarkTarget, setBookmarkTarget] = useState<BookmarkTapTarget | null>(null);
   const [localMp3Url, setLocalMp3Url] = useState<string | null>(null);
@@ -375,6 +380,7 @@ export const App: React.FC = () => {
   const handleStopAndFlip = useCallback(() => {
     setOpenDrawer('none');
     setBookmarkTarget(null);
+    setReadingPanelOpen(false);
     pausedByDrawerRef.current = false;
     clearWaqfTimer();
     startTokenRef.current += 1;
@@ -581,6 +587,85 @@ export const App: React.FC = () => {
     setFocusRequestSeq((n) => n + 1);
   }, []);
 
+  const loadReadingPageIntoWindow = useCallback(
+    async (pageNum: number, direction: 'init' | 'prev' | 'next') => {
+      if (pageNum < 1 || pageNum > 604) return;
+      if (loadingReadingPagesRef.current.has(pageNum)) return;
+      loadingReadingPagesRef.current.add(pageNum);
+      try {
+        const verses = await provider.getPageVerses(pageNum);
+        setReadingPages((prev) => {
+          if (prev.some((b) => b.page === pageNum)) return prev;
+          const next = [...prev, { page: pageNum, verses }].sort((a, b) => a.page - b.page);
+          if (next.length > 12) {
+            return direction === 'prev' ? next.slice(0, 12) : next.slice(next.length - 12);
+          }
+          return next;
+        });
+      } catch {
+        // Ignore offline/unfetched edge page
+      } finally {
+        loadingReadingPagesRef.current.delete(pageNum);
+      }
+    },
+    [provider]
+  );
+
+  useEffect(() => {
+    if (!settings.readingMode || !flipped) {
+      setVisibleReadingPage(null);
+      return;
+    }
+    const base = store.page;
+    const seedPages = [base - 2, base - 1, base, base + 1, base + 2].filter((p) => p >= 1 && p <= 604);
+    const cachedBlocks: ReadingPageBlock[] = [];
+    for (const p of seedPages) {
+      const c = provider.getCachedPageVerses(p);
+      if (c && c.length > 0) cachedBlocks.push({ page: p, verses: c });
+    }
+    if (cachedBlocks.length > 0) {
+      setReadingPages(cachedBlocks);
+    }
+    for (const p of seedPages) {
+      void loadReadingPageIntoWindow(p, 'init');
+    }
+  }, [settings.readingMode, flipped, store.page, provider, loadReadingPageIntoWindow]);
+
+  const handleLoadMoreReadingPages = useCallback(
+    (direction: 'prev' | 'next') => {
+      if (readingPages.length === 0) return;
+      const target =
+        direction === 'prev'
+          ? readingPages[0].page - 1
+          : readingPages[readingPages.length - 1].page + 1;
+      void loadReadingPageIntoWindow(target, direction);
+    },
+    [loadReadingPageIntoWindow, readingPages]
+  );
+
+  const handleVisibleReadingPageChange = useCallback(
+    (pageNum: number, verses: VerseEntry[]) => {
+      setVisibleReadingPage((prev) => (prev?.page === pageNum ? prev : { page: pageNum, verses }));
+      const live = useInstrumentStore.getState();
+      if (live.page !== pageNum && verses.length > 0) {
+        live.setPage(pageNum, verses.length);
+        setActiveScopeVerses(verses);
+        setSelectedSurahId(verses[0]?.surah ?? null);
+      }
+    },
+    []
+  );
+
+  const handleToggleReadingMode = useCallback(() => {
+    playMechanicalClick(true);
+    setSettings((prev) => {
+      const next = { ...prev, readingMode: !prev.readingMode };
+      saveSettings(next);
+      setSrAnnouncement(next.readingMode ? 'Reading Mode ON' : 'Reading Mode OFF');
+      return next;
+    });
+  }, []);
+
   const flipped =
     store.phase === 'FLIPPING_TO_SLATE' ||
     store.phase === 'PLAYING' ||
@@ -604,21 +689,14 @@ export const App: React.FC = () => {
     onStopAndFlip: handleStopAndFlip,
     onStepAyah: handleStepAyah,
     onStepSpeed: handleStepSpeed,
-    onToggleMute: handleToggleMute
+    onToggleMute: handleToggleMute,
+    onToggleReadingMode: handleToggleReadingMode
   });
 
-  const handleTapAyahForBookmark = useCallback(
-    (bundle: AyahBundle) => {
-      if (bundle.isBismillah) return;
-      playMechanicalClick();
-      setBookmarkTarget({
-        surahId: bundle.surah,
-        ayah: bundle.ayah,
-        page: store.page
-      });
-    },
-    [store.page]
-  );
+  const handleTapAyahForBookmark = useCallback((target: BookmarkTapTarget) => {
+    playMechanicalClick();
+    setBookmarkTarget(target);
+  }, []);
 
   const handleSelectBookmark = useCallback(
     async (bm: QuranBookmark) => {
@@ -786,13 +864,18 @@ export const App: React.FC = () => {
       .filter((b) => !b.isBismillah)
       .map((b) => ({ verseKey: b.verseKey, surah: b.surah, ayah: b.ayah, textUthmani: '' }))
   );
+  const effectivePage = settings.readingMode && visibleReadingPage ? visibleReadingPage.page : store.page;
+  const effectiveSpan =
+    settings.readingMode && visibleReadingPage && visibleReadingPage.verses.length > 0
+      ? formatTelemetryRange(visibleReadingPage.verses)
+      : verseSpan;
   const telemetryLeft = formatFaceBTelemetry({
     currentPass: store.currentPass,
     repetition: store.repetition,
-    playbackMode,
+    playbackMode: settings.readingMode && visibleReadingPage ? 'page' : playbackMode,
     selectedSurahId,
-    page: store.page,
-    verseSpan,
+    page: effectivePage,
+    verseSpan: effectiveSpan,
     lang
   });
 
@@ -1013,6 +1096,9 @@ export const App: React.FC = () => {
           currentAyahIdx={store.currentAyahIdx}
           activeWordIndex={store.activeWordIndex}
           phase={store.phase}
+          currentPage={effectivePage}
+          readingMode={settings.readingMode}
+          readingPages={readingPages}
           telemetryLeft={telemetryLeft}
           telemetryRight={getReciterShortName(currentReciter.id, lang)}
           playbackRate={playbackRate}
@@ -1026,9 +1112,24 @@ export const App: React.FC = () => {
           onStepTextScale={handleStepTextScale}
           onToggleMute={handleToggleMute}
           onTapAyah={handleTapAyahForBookmark}
+          onHoldReadingPanel={() => {
+            playMechanicalClick(true);
+            setReadingPanelOpen(true);
+          }}
+          onLoadMoreReadingPages={handleLoadMoreReadingPages}
+          onVisibleReadingPageChange={handleVisibleReadingPageChange}
           onStopAndFlip={handleStopAndFlip}
         />
       </Chassis>
+      <ReadingModePanel
+        open={readingPanelOpen}
+        readingMode={settings.readingMode}
+        currentPage={effectivePage}
+        currentSurahId={visibleReadingPage?.verses[0]?.surah ?? activeScopeVerses[0]?.surah ?? selectedSurahId ?? 1}
+        lang={lang}
+        onToggleReadingMode={handleToggleReadingMode}
+        onClose={() => setReadingPanelOpen(false)}
+      />
       <BookmarkPopup
         target={bookmarkTarget}
         lang={lang}

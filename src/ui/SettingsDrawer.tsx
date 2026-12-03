@@ -5,6 +5,7 @@ import { SLATE_LINE_PRESETS } from '../core/slate-metrics';
 import {
   formatLocalizedDigits,
   getNotificationCopy,
+  getReadingModeCopy,
   getSettingsCopy,
   isRtlLanguage,
   LANGUAGE_OPTIONS,
@@ -51,6 +52,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 }) => {
   const rtl = isRtlLanguage(lang);
   const copy = getSettingsCopy(lang);
+  const rmCopy = getReadingModeCopy(lang);
   const nCopy = getNotificationCopy(lang);
   const scalePct = Math.round(textScale * 100);
   const isDownloading = updateProgress.phase === 'downloading' || updateProgress.phase === 'installing';
@@ -137,6 +139,18 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
         <div className="offline-section-label" style={{ marginTop: '10px' }}>{copy.displaySection}</div>
         <div className="settings-card">
+          <div className="settings-row">
+            <span className="settings-label">📖 {rmCopy.title}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.readingMode}
+              className={`settings-toggle ${settings.readingMode ? 'on' : ''}`}
+              onClick={() => onUpdateSettings({ readingMode: !settings.readingMode })}
+            >
+              {settings.readingMode ? copy.on : copy.off}
+            </button>
+          </div>
           <div className="settings-row">
             <span className="settings-label">{copy.slateLines}</span>
             <div className="settings-seg-group">

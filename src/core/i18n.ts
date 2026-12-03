@@ -1645,3 +1645,95 @@ export function getNotificationCopy(lang: LangCode): NotificationCopy {
 export function getSettingsCopy(lang: LangCode): SettingsCopy {
   return SETTINGS_COPY[lang] ?? SETTINGS_COPY.en;
 }
+
+export interface ReadingModeCopy {
+  title: string;
+  subtitle: string;
+  holdHint: string;
+  pageDivider: (pageNum: string, surahName: string) => string;
+}
+
+const READING_MODE_COPY: Record<LangCode, ReadingModeCopy> = {
+  en: {
+    title: 'Reading Mode',
+    subtitle: 'Full-Quran continuous scroll',
+    holdHint: 'Hold slate 1s anytime',
+    pageDivider: (p, s) => `P.${p} · ${s}`
+  },
+  fr: {
+    title: 'Mode Lecture',
+    subtitle: 'Défilement continu du Coran',
+    holdHint: 'Maintenir 1s sur la page',
+    pageDivider: (p, s) => `P.${p} · ${s}`
+  },
+  ar: {
+    title: 'وضع القراءة',
+    subtitle: 'تصفح متواصل للمصحف كاملاً',
+    holdHint: 'اضغط مطولاً ١ ث على الصفحة',
+    pageDivider: (p, s) => `ص ${p} · ${s}`
+  },
+  es: {
+    title: 'Modo Lectura',
+    subtitle: 'Desplazamiento continuo del Corán',
+    holdHint: 'Mantén 1s en la pizarra',
+    pageDivider: (p, s) => `P.${p} · ${s}`
+  },
+  pt: {
+    title: 'Modo Leitura',
+    subtitle: 'Rolagem contínua do Alcorão',
+    holdHint: 'Segure 1s na tela',
+    pageDivider: (p, s) => `P.${p} · ${s}`
+  },
+  de: {
+    title: 'Lesemodus',
+    subtitle: 'Fortlaufendes Lesen im Koran',
+    holdHint: '1s auf die Tafel drücken',
+    pageDivider: (p, s) => `S.${p} · ${s}`
+  },
+  ru: {
+    title: 'Режим чтения',
+    subtitle: 'Непрерывная прокрутка Корана',
+    holdHint: 'Удерживайте 1с на экране',
+    pageDivider: (p, s) => `С.${p} · ${s}`
+  },
+  zh: {
+    title: '阅读模式',
+    subtitle: '整部古兰经连续滚动阅读',
+    holdHint: '长按诵读板 1 秒呼出',
+    pageDivider: (p, s) => `页${p} · ${s}`
+  },
+  hi: {
+    title: 'रीडिंग मोड',
+    subtitle: 'संपूर्ण क़ुरआन निरंतर स्क्रॉल',
+    holdHint: 'स्लेट पर 1 सेकंड दबाए रखें',
+    pageDivider: (p, s) => `पृ.${p} · ${s}`
+  },
+  ur: {
+    title: 'مطالعہ موڈ',
+    subtitle: 'مکمل قرآن مسلسل اسکرول',
+    holdHint: 'سلیٹ پر ۱ سیکنڈ دبا کر رکھیں',
+    pageDivider: (p, s) => `ص ${p} · ${s}`
+  },
+  bn: {
+    title: 'রিডিং মোড',
+    subtitle: 'সম্পূর্ণ কুরআন নিরবচ্ছিন্ন স্ক্রল',
+    holdHint: 'স্লেটে ১ সেকেন্ড ধরে রাখুন',
+    pageDivider: (p, s) => `পৃ.${p} · ${s}`
+  },
+  id: {
+    title: 'Mode Baca',
+    subtitle: "Gulir penuh Al-Qur'an",
+    holdHint: 'Tahan 1 detik di layar',
+    pageDivider: (p, s) => `H.${p} · ${s}`
+  },
+  ja: {
+    title: 'リーディングモード',
+    subtitle: 'クルアーン全巻連続スクロール',
+    holdHint: 'スレートを1秒長押し',
+    pageDivider: (p, s) => `頁${p} · ${s}`
+  }
+};
+
+export function getReadingModeCopy(lang: LangCode): ReadingModeCopy {
+  return READING_MODE_COPY[lang] ?? READING_MODE_COPY.en;
+}

@@ -20,6 +20,7 @@ interface EdgeControlsProps {
   onStepAyah: (delta: 1 | -1) => void;
   onStepSpeed: (delta: 1 | -1) => void;
   onToggleMute: () => void;
+  onToggleReadingMode: () => void;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -49,7 +50,8 @@ export function useEdgeKeyboardShortcuts({
   onStopAndFlip,
   onStepAyah,
   onStepSpeed,
-  onToggleMute
+  onToggleMute,
+  onToggleReadingMode
 }: EdgeControlsProps): void {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -96,6 +98,11 @@ export function useEdgeKeyboardShortcuts({
         if (e.key === 'm' || e.key === 'M') {
           e.preventDefault();
           onToggleMute();
+          return;
+        }
+        if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          onToggleReadingMode();
           return;
         }
         return;
@@ -162,6 +169,7 @@ export function useEdgeKeyboardShortcuts({
     onStopAndFlip,
     onStepAyah,
     onStepSpeed,
-    onToggleMute
+    onToggleMute,
+    onToggleReadingMode
   ]);
 }

@@ -2588,3 +2588,192 @@
       font-family: 'Noto Sans Devanagari', 'Hind', sans-serif;
       letter-spacing: 0;
     }
+
+
+    /* v2.1.0 Reading Mode Full-Quran Text Visibility & Apple-Style Liquid Glass Panel */
+    .face-b.reading-mode .word-token {
+      color: rgba(226, 238, 248, 0.88);
+    }
+
+    .face-b.reading-mode .word-token.revealed {
+      color: var(--slate-revealed);
+    }
+
+    .face-b.reading-mode .word-token.active {
+      color: var(--slate-active);
+      text-shadow:
+        0 0 12px rgba(244, 250, 255, 0.65),
+        0 0 24px rgba(96, 198, 232, 0.45);
+    }
+
+    .reading-page-section {
+      display: block;
+    }
+
+    .reading-page-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 6px 0;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: rgba(122, 216, 245, 0.68);
+      border-top: 1px dashed rgba(96, 198, 232, 0.24);
+      padding-top: 4px;
+      line-height: 1.3;
+    }
+
+    /* Apple Liquid Glass Panel (specular rim refraction + caustic inner light, not muddy frosted blur) */
+    .liquid-glass-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      background: rgba(6, 10, 16, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .liquid-glass-card {
+      position: relative;
+      overflow: hidden;
+      width: min(310px, calc(100vw - 36px));
+      border-radius: 26px;
+      padding: 16px;
+      color: #F4FAFF;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(168, 216, 245, 0.09) 42%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 26px 60px rgba(0, 0, 0, 0.68),
+        0 0 0 0.5px rgba(140, 215, 255, 0.25),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px) saturate(185%);
+      -webkit-backdrop-filter: blur(8px) saturate(185%);
+    }
+
+    .liquid-glass-specular {
+      position: absolute;
+      top: -40%;
+      left: -20%;
+      width: 140%;
+      height: 75%;
+      background: radial-gradient(ellipse at 50% 25%, rgba(255, 255, 255, 0.28) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .liquid-glass-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .liquid-glass-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .liquid-glass-titles {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .liquid-glass-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .liquid-glass-sub {
+      font-size: 11.5px;
+      color: rgba(226, 240, 252, 0.80);
+    }
+
+    .liquid-glass-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .liquid-glass-scope {
+      position: relative;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #E2F4FF;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(15, 24, 34, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .liquid-glass-action {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .liquid-glass-action:active {
+      transform: scale(0.97);
+    }
+
+    .liquid-glass-action.active {
+      border-color: rgba(122, 216, 245, 0.72);
+      background: linear-gradient(180deg, rgba(96, 198, 232, 0.34) 0%, rgba(96, 198, 232, 0.16) 100%);
+    }
+
+    .liquid-glass-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(10, 16, 24, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .rtl-ui .liquid-glass-title,
+    .rtl-ui .liquid-glass-sub,
+    .rtl-ui .liquid-glass-scope,
+    .rtl-ui .liquid-glass-action,
+    .rtl-ui .reading-page-divider {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif !important;
+      letter-spacing: 0 !important;
+    }
+
+    .urdu-ui .liquid-glass-title,
+    .urdu-ui .liquid-glass-sub,
+    .urdu-ui .liquid-glass-scope,
+    .urdu-ui .liquid-glass-action,
+    .urdu-ui .reading-page-divider {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif !important;
+      letter-spacing: 0 !important;
+      line-height: 1.75;
+    }

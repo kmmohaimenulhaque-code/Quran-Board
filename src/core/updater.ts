@@ -212,7 +212,7 @@ export async function downloadAndInstallUpdate(
         }
       }
 
-      const blob = new Blob(chunks, {
+      const blob = new Blob(chunks as BlobPart[], {
         type: info.assetName?.endsWith('.apk') ? 'application/vnd.android.package-archive' : 'application/octet-stream'
       });
       const blobUrl = URL.createObjectURL(blob);

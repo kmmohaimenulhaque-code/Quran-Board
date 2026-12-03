@@ -8,8 +8,6 @@
   "permissions": [
     "core:default",
     "fs:allow-appcache-read-recursive",
-    "fs:allow-appcache-write-recursive",
-    "updater:default",
-    "process:default"
+    "fs:allow-appcache-write-recursive"
   ]
 }

@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.1.1';
+export const APP_VERSION = '2.1.2';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
 
 export type RuntimePlatform = 'desktop' | 'android' | 'ios' | 'web';

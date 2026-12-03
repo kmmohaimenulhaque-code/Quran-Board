@@ -2593,17 +2593,17 @@
     /* v2.1.0 Reading Mode Full-Quran Text Visibility & Apple-Style Liquid Glass Panel */
     .face-b.reading-mode .word-token {
       opacity: 1 !important;
-      color: rgba(226, 238, 248, 0.88);
+      color: rgba(226, 238, 248, 0.88) !important;
     }
 
     .face-b.reading-mode .word-token.revealed {
       opacity: 1 !important;
-      color: var(--slate-revealed);
+      color: var(--slate-revealed) !important;
     }
 
     .face-b.reading-mode .word-token.active {
       opacity: 1 !important;
-      color: var(--slate-active);
+      color: var(--slate-active) !important;
       text-shadow:
         0 0 12px rgba(244, 250, 255, 0.65),
         0 0 24px rgba(96, 198, 232, 0.45);
@@ -2781,13 +2781,16 @@
     }
 
 
-    /* v2.1.1 Reading Mode Medallion Visibility & Crisp SVG Book Icons */
+    /* v2.1.2 Reading Mode Flat-PDF Medallion Visibility & Crisp SVG Book Icons */
     .face-b.reading-mode .ayah-medallion {
-      opacity: 0.78;
+      opacity: 1 !important;
+      color: rgba(122, 216, 245, 0.72) !important;
     }
 
     .face-b.reading-mode .ayah-medallion.lit {
-      opacity: 0.96;
+      opacity: 1 !important;
+      color: rgba(122, 216, 245, 0.96) !important;
+      text-shadow: 0 0 10px rgba(96, 198, 232, 0.45);
     }
 
     .book-icon-svg {

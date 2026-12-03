@@ -738,5 +738,17 @@ test('v2.1.1 Reading Mode Full-Text Opacity, SVG Book Icon (No Emoji) & 20% Liqu
   assert.ok(rs.includes('hasAnchoredReadingRef'), 'RecitationSlate must anchor initial Reading Mode scroll to active page');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.1.1', 'package.json version must be 2.1.1');
+  assert.ok(/^2\.[1-9]\./.test(pkg.version), 'package.json version must be >= 2.1.1');
+});
+
+test('v2.1.2 Reading Mode Flat-PDF Visibility (!important color override + +/-5 Page Buffer)', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('color: rgba(226, 238, 248, 0.88) !important;'), 'Reading Mode words must override transparent !important');
+  assert.ok(css.includes('color: rgba(122, 216, 245, 0.72) !important;'), 'Reading Mode ayah medallions must override transparent !important');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('length: 11'), 'Reading Mode should seed +/-5 pages synchronously');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.1.2', 'package.json version must be 2.1.2');
 });

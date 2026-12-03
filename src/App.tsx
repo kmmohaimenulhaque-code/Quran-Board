@@ -625,7 +625,7 @@ export const App: React.FC = () => {
       return;
     }
     const base = useInstrumentStore.getState().page;
-    const seedPages = [base - 2, base - 1, base, base + 1, base + 2].filter((p) => p >= 1 && p <= 604);
+    const seedPages = Array.from({ length: 11 }, (_, idx) => base - 5 + idx).filter((p) => p >= 1 && p <= 604);
     const cachedBlocks: ReadingPageBlock[] = [];
     for (const p of seedPages) {
       const c = provider.getCachedPageVerses(p);

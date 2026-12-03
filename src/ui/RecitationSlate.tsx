@@ -91,6 +91,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   const suppressTapRef = useRef(false);
   const prevFirstPageRef = useRef<number | null>(null);
   const prevScrollHeightRef = useRef<number>(0);
+  const hasAnchoredReadingRef = useRef<boolean>(false);
 
   const [frameSize, setFrameSize] = useState({ width: 380, height: 480 });
   const [userScrolledAway, setUserScrolledAway] = useState(false);
@@ -145,6 +146,26 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
     prevFirstPageRef.current = firstPage;
     prevScrollHeightRef.current = vp.scrollHeight;
   }, [readingMode, readingPages]);
+
+  // Anchor initial scroll to the active Mushaf page when Reading Mode opens
+  useEffect(() => {
+    if (!readingMode) {
+      hasAnchoredReadingRef.current = false;
+      return;
+    }
+    if (hasAnchoredReadingRef.current || readingPages.length === 0) return;
+    const vp = viewportRef.current;
+    if (!vp) return;
+    const targetSec = vp.querySelector<HTMLElement>(`[data-reading-page="${currentPage}"]`);
+    if (targetSec) {
+      hasAnchoredReadingRef.current = true;
+      isProgrammaticScrollRef.current = true;
+      vp.scrollTop = Math.max(0, targetSec.offsetTop - 4);
+      window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 150);
+    }
+  }, [readingMode, readingPages, currentPage]);
 
   const scrollToActiveWord = useCallback(
     (behavior: ScrollBehavior = 'smooth', forceTopZone = false) => {

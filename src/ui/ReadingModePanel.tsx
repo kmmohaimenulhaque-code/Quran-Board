@@ -71,7 +71,10 @@ export const ReadingModePanel: React.FC<ReadingModePanelProps> = ({
       >
         <div className="liquid-glass-specular" aria-hidden="true" />
         <div className="liquid-glass-header">
-          <span className="liquid-glass-icon" aria-hidden="true">📖</span>
+          <span className="liquid-glass-icon" aria-hidden="true"><svg viewBox="0 0 24 24" className="book-icon-svg" aria-hidden="true">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15.5a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg></span>
           <div className="liquid-glass-titles">
             <span className="liquid-glass-title">{copy.title}</span>
             <span className="liquid-glass-sub">{copy.subtitle}</span>
@@ -95,7 +98,10 @@ export const ReadingModePanel: React.FC<ReadingModePanelProps> = ({
             onClose();
           }}
         >
-          <span>📖 {copy.title}</span>
+          <span className="liquid-glass-btn-label"><svg viewBox="0 0 24 24" className="book-icon-svg" aria-hidden="true">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15.5a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg><span>{copy.title}</span></span>
           <span className="liquid-glass-pill">{readingMode ? sCopy.on : sCopy.off}</span>
         </button>
       </div>

@@ -621,9 +621,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!settings.readingMode || !flipped) {
       setVisibleReadingPage(null);
+      setReadingPages([]);
       return;
     }
-    const base = store.page;
+    const base = useInstrumentStore.getState().page;
     const seedPages = [base - 2, base - 1, base, base + 1, base + 2].filter((p) => p >= 1 && p <= 604);
     const cachedBlocks: ReadingPageBlock[] = [];
     for (const p of seedPages) {
@@ -636,7 +637,7 @@ export const App: React.FC = () => {
     for (const p of seedPages) {
       void loadReadingPageIntoWindow(p, 'init');
     }
-  }, [settings.readingMode, flipped, store.page, provider, loadReadingPageIntoWindow]);
+  }, [settings.readingMode, flipped, provider, loadReadingPageIntoWindow]);
 
   const handleLoadMoreReadingPages = useCallback(
     (direction: 'prev' | 'next') => {

@@ -721,5 +721,22 @@ test('v2.1.0 Reading Mode (Full-Quran Bidirectional Streaming, Live Sync, Apple 
   assert.ok(edge.includes("e.key === 'r' || e.key === 'R'"), 'EdgeControls must support R key shortcut for Reading Mode');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.1.0', 'package.json version must be 2.1.0');
+  assert.ok(/^2\.[1-9]\./.test(pkg.version), 'package.json version must be >= 2.1.0');
+});
+
+test('v2.1.1 Reading Mode Full-Text Opacity, SVG Book Icon (No Emoji) & 20% Liquid Glass', () => {
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.face-b.reading-mode .word-token {\n      opacity: 1 !important;'), 'Reading Mode words must force opacity: 1 !important');
+  assert.ok(css.includes('background: rgba(20, 32, 46, 0.20);'), 'Liquid Glass card must use ~20% opacity');
+
+  const rmp = fs.readFileSync(path.join(root, 'src/ui/ReadingModePanel.tsx'), 'utf8');
+  const sd = fs.readFileSync(path.join(root, 'src/ui/SettingsDrawer.tsx'), 'utf8');
+  assert.ok(!rmp.includes('📖') && !sd.includes('📖'), 'Book emoji must be replaced with SVG book icon');
+  assert.ok(rmp.includes('book-icon-svg') && sd.includes('book-icon-svg'), 'ReadingModePanel and SettingsDrawer must render SVG book icon');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('hasAnchoredReadingRef'), 'RecitationSlate must anchor initial Reading Mode scroll to active page');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.1.1', 'package.json version must be 2.1.1');
 });

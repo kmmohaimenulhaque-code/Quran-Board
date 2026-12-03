@@ -2592,14 +2592,17 @@
 
     /* v2.1.0 Reading Mode Full-Quran Text Visibility & Apple-Style Liquid Glass Panel */
     .face-b.reading-mode .word-token {
+      opacity: 1 !important;
       color: rgba(226, 238, 248, 0.88);
     }
 
     .face-b.reading-mode .word-token.revealed {
+      opacity: 1 !important;
       color: var(--slate-revealed);
     }
 
     .face-b.reading-mode .word-token.active {
+      opacity: 1 !important;
       color: var(--slate-active);
       text-shadow:
         0 0 12px rgba(244, 250, 255, 0.65),
@@ -2629,7 +2632,7 @@
       position: fixed;
       inset: 0;
       z-index: 2147483647;
-      background: rgba(6, 10, 16, 0.28);
+      background: rgba(4, 8, 14, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2646,8 +2649,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background:
-        linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(168, 216, 245, 0.09) 42%, rgba(255, 255, 255, 0.05) 100%);
+      background: rgba(20, 32, 46, 0.20);
       border: 1px solid rgba(255, 255, 255, 0.34);
       box-shadow:
         0 26px 60px rgba(0, 0, 0, 0.68),
@@ -2776,4 +2778,28 @@
       font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif !important;
       letter-spacing: 0 !important;
       line-height: 1.75;
+    }
+
+
+    /* v2.1.1 Reading Mode Medallion Visibility & Crisp SVG Book Icons */
+    .face-b.reading-mode .ayah-medallion {
+      opacity: 0.78;
+    }
+
+    .face-b.reading-mode .ayah-medallion.lit {
+      opacity: 0.96;
+    }
+
+    .book-icon-svg {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .liquid-glass-btn-label,
+    .settings-label-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
     }

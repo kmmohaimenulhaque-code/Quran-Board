@@ -140,7 +140,10 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         <div className="offline-section-label" style={{ marginTop: '10px' }}>{copy.displaySection}</div>
         <div className="settings-card">
           <div className="settings-row">
-            <span className="settings-label">📖 {rmCopy.title}</span>
+            <span className="settings-label settings-label-icon"><svg viewBox="0 0 24 24" className="book-icon-svg" aria-hidden="true">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v15.5a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v15.5a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 16.5v-11Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg><span>{rmCopy.title}</span></span>
             <button
               type="button"
               role="switch"

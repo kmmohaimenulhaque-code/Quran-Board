@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Quran-Board",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "identifier": "com.quran.instrument",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -40,7 +40,8 @@
           "gstreamer1.0-libav"
         ]
       }
-    }
+    },
+    "createUpdaterArtifacts": true
   },
   "app": {
     "windows": [
@@ -61,6 +62,14 @@
           "$RESOURCE/**"
         ]
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgwNzNFQTZDNTg4M0E0RkUKUldUK3BJTlliT3B6Z0tjMVdjTktXK2hKd0JmTjZmazhVMlVkUEtycmI5cjRpR1J5QnB0allKbE4K"
     }
   }
 }

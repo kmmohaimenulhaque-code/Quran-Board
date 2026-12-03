@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isRtlLanguage, LANGUAGE_OPTIONS, type LangCode, type UiStrings } from '../core/i18n';
 
-export type ActiveTab = 'face-a' | 'face-b' | 'surahs' | 'offline' | 'bookmarks';
+export type ActiveTab = 'face-a' | 'face-b' | 'surahs' | 'offline' | 'bookmarks' | 'notifications' | 'settings';
 
 interface ChassisProps {
   flipped: boolean;
@@ -16,6 +16,9 @@ interface ChassisProps {
   onToggleOffline: () => void;
   onToggleBookmarks: () => void;
   bookmarkCount: number;
+  onToggleNotifications: () => void;
+  onToggleSettings: () => void;
+  unreadNotifCount: number;
   onEdgePressStart: () => void;
   onEdgePressEnd: () => void;
   edgeClassName: string;
@@ -35,6 +38,9 @@ export const Chassis: React.FC<ChassisProps> = ({
   onToggleOffline,
   onToggleBookmarks,
   bookmarkCount,
+  onToggleNotifications,
+  onToggleSettings,
+  unreadNotifCount,
   onEdgePressStart,
   onEdgePressEnd,
   edgeClassName,
@@ -122,6 +128,49 @@ export const Chassis: React.FC<ChassisProps> = ({
 
   return (
     <div className={`stage lang-${lang} ${rtl ? 'rtl-ui' : ''} ${lang === 'ur' ? 'urdu-ui' : ''}`}>
+      <div className="top-utility-bar" dir={rtl ? 'rtl' : 'ltr'}>
+        <button
+          type="button"
+          className={`utility-round-btn ${activeTab === 'notifications' ? 'active' : ''} ${unreadNotifCount > 0 ? 'has-unread' : ''}`}
+          aria-label="Notifications"
+          aria-pressed={activeTab === 'notifications'}
+          onClick={onToggleNotifications}
+          title="Notifications"
+        >
+          <svg viewBox="0 0 24 24" className="utility-icon-svg" aria-hidden="true">
+            <path
+              d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          className={`utility-round-btn ${activeTab === 'settings' ? 'active' : ''}`}
+          aria-label="Settings"
+          aria-pressed={activeTab === 'settings'}
+          onClick={onToggleSettings}
+          title="Settings"
+        >
+          <svg viewBox="0 0 24 24" className="utility-icon-svg" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" strokeWidth="1.65" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.67 0-1.25.4-1.51 1Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
       <div className="slab-shell">
         <div className="slab-3d-stage">
           <div className={`chassis-assembly ${flipped ? 'flipped' : ''}`}>{children}</div>

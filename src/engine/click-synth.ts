@@ -1,10 +1,16 @@
 let sharedAudioCtx: AudioContext | null = null;
+let clickSfxEnabled = true;
+
+export function setClickSfxEnabled(enabled: boolean): void {
+  clickSfxEnabled = enabled;
+}
 
 /**
  * Procedural 8ms tactile micro-switch click using Web Audio API
  * (OscillatorNode + short bandpass noise burst). Zero external audio files.
  */
 export function playMechanicalClick(accent = false): void {
+  if (!clickSfxEnabled) return;
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;

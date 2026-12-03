@@ -517,7 +517,7 @@ test('v1.6.0 Portal Popover, Mirrored RTL Face A, Restored Font Sizes & Native N
   assert.ok(css.includes('.lang-bn .row-label') && css.includes('.led-native-digits'), 'Optical font sizes & native LED digit styles must be present');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[6-9]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 13 Languages', () => {
@@ -540,7 +540,7 @@ test('v1.6.1 Localized 114 Surahs & Offline Drawer Numerals/Metadata Across All 
   assert.ok(!od.includes('(All 114)'), 'OfflineDrawer must not hardcode English (All 114)');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[6-9]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Safe-Area Insets', () => {
@@ -553,7 +553,7 @@ test('v1.6.3 Android & iPhone Mobile Layout Fix: 100% Chassis Lock, 100dvh & Saf
   assert.ok(html.includes('viewport-fit=cover'), 'index.html must include viewport-fit=cover');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[6-9]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits + RTL Joining Fix)', () => {
@@ -571,7 +571,7 @@ test('v1.6.4 Complete Offline Drawer Localization (13 Languages + Native Digits 
   assert.ok(css.includes('.rtl-ui .offline-header-title') && css.includes('.rtl-ui .surah-close-btn'), 'styles.css must disable letter-spacing for Arabic/Urdu Offline header & close button');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[6-9]\./.test(pkg.version), 'package.json version must be >= 1.6.x');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.6.x');
 });
 
 test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL Joining) & Quran-Board Branding', () => {
@@ -588,7 +588,7 @@ test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL J
   const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
   assert.strictEqual(tauriConf.productName, 'Quran-Board', 'Tauri productName must be Quran-Board');
   assert.strictEqual(tauriConf.app.windows[0].title, 'Quran-Board', 'Window title must be Quran-Board');
-  assert.ok(/^1\.[6-9]\./.test(tauriConf.version), 'Tauri version must be >= 1.6.5');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(tauriConf.version), 'Tauri version must be >= 1.6.5');
 
   const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
   assert.ok(wf.includes('Quran-Board-android-universal-${VERSION}.apk'), 'Android APK asset must be named Quran-Board-android-universal-<version>.apk');
@@ -597,7 +597,7 @@ test('v1.6.5 Face B Telemetry Localization (13 Languages + Native Digits + RTL J
   assert.ok(wf.includes('Quran-Board-pack-${{ matrix.reciter }}-${VERSION}.zip'), 'Opus pack zip must be named Quran-Board-pack-<reciter>-<version>.zip');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[6-9]\./.test(pkg.version), 'package.json version must be >= 1.6.5');
+  assert.ok(/^(1\.[6-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.6.5');
 });
 
 test('v1.7.0 WCAG Keyboard Accessibility (Face A/B + RTL Mirroring + ARIA + :focus-visible + Localized Scope Peek)', () => {
@@ -622,7 +622,7 @@ test('v1.7.0 WCAG Keyboard Accessibility (Face A/B + RTL Mirroring + ARIA + :foc
   assert.ok(css.includes(':focus-visible') && css.includes(':focus:not(:focus-visible)') && css.includes('.sr-only'), 'styles.css must define strict :focus-visible rings and .sr-only');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[7-9]\./.test(pkg.version), 'package.json version must be >= 1.7.0');
+  assert.ok(/^(1\.[7-9]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.7.0');
 });
 
 test('v1.8.0 Face B Tactile Mute, Play & Pause Micro-Buttons Beside Qari Name', () => {
@@ -639,7 +639,7 @@ test('v1.8.0 Face B Tactile Mute, Play & Pause Micro-Buttons Beside Qari Name', 
   assert.ok(css.includes('.slate-transport-btn') && css.includes('.slate-transport-btn.muted') && css.includes('.slate-transport-btn:focus-visible'), 'styles.css must style tactile transport buttons with active/muted/focus-visible states');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[8-9]\./.test(pkg.version), 'package.json version must be >= 1.8.0');
+  assert.ok(/^(1\.[89]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.8.0');
 });
 
 test('v1.8.1 Press-and-Hold Rocker Scrubbing Fix (Live Zustand State + RockerPair onStepRef)', () => {
@@ -651,7 +651,7 @@ test('v1.8.1 Press-and-Hold Rocker Scrubbing Fix (Live Zustand State + RockerPai
   assert.ok(app.includes('live.page + d') && app.includes('live.repetition + d'), 'handleStepPage and handleStepRepetition must read live Zustand state');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(/^1\.[89]\./.test(pkg.version), 'package.json version must be >= 1.8.1');
+  assert.ok(/^(1\.[89]|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.8.1');
 });
 
 test('v1.9.0 Tap-to-Bookmark Experiment (Mute-Only Face B Bezel + Dock Bookmark Icon + 13-Language Popup & Library)', () => {
@@ -675,5 +675,28 @@ test('v1.9.0 Tap-to-Bookmark Experiment (Mute-Only Face B Bezel + Dock Bookmark 
   assert.ok(i18n.includes('BOOKMARK_COPY') && i18n.includes('getBookmarkCopy'), 'i18n.ts must define 13-language BOOKMARK_COPY');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '1.9.0', 'package.json version must be 1.9.0');
+  assert.ok(/^(1\.9|2\.0)\./.test(pkg.version), 'package.json version must be >= 1.9.0');
+});
+
+test('v2.0.0 Top Utility Strip (Notifications + Settings), In-App Auto-Updater & 13-Language Support', () => {
+  const ch = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
+  assert.ok(ch.includes('top-utility-bar') && ch.includes('onToggleNotifications') && ch.includes('onToggleSettings'), 'Chassis must render top utility bar with Notifications and Settings buttons');
+
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes('checkForAppUpdate') && upd.includes('downloadAndInstallUpdate') && upd.includes('@tauri-apps/plugin-updater'), 'updater.ts must support Tauri desktop silent updater + cross-platform fallback');
+
+  const nd = fs.readFileSync(path.join(root, 'src/ui/NotificationDrawer.tsx'), 'utf8');
+  assert.ok(nd.includes('updateAvailableTitle') && nd.includes('onStartUpdate') && nd.includes('onOpenBookmarkId'), 'NotificationDrawer must show live update progress and bookmark reminders');
+
+  const sd = fs.readFileSync(path.join(root, 'src/ui/SettingsDrawer.tsx'), 'utf8');
+  assert.ok(sd.includes('autoCheckUpdates') && sd.includes('clickSfx') && sd.includes('waqfMode') && sd.includes('bookmarkReminders'), 'SettingsDrawer must expose persistent preferences');
+
+  const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
+  assert.ok(libRs.includes('#[cfg(desktop)]') && libRs.includes('tauri_plugin_updater') && libRs.includes('tauri_plugin_process'), 'lib.rs must register updater and process plugins strictly on desktop');
+
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
+  assert.ok(wf.includes('TAURI_SIGNING_PRIVATE_KEY'), 'Workflow must pass TAURI_SIGNING_PRIVATE_KEY to tauri-action');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.0.0', 'package.json version must be 2.0.0');
 });

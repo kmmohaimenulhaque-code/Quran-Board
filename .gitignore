@@ -1,0 +1,8 @@
+
+# Local signing keys (never commit)
+.keys/
+*.key
+*.key.pub
+*.jks
+*.keystore
+*.b64

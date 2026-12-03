@@ -2292,3 +2292,299 @@
       letter-spacing: 0;
       text-transform: none;
     }
+
+
+    /* v2.0.0 Top Hardware Utility Bar (Notifications + Settings) & Viewport Balance */
+    .slab-shell {
+      height: min(630px, calc(100dvh - 196px), calc((100vw - 44px) * 1.3667));
+      max-height: calc(100dvh - 196px);
+      width: min(475px, calc(100vw - 44px), calc((100dvh - 196px) * 0.7317));
+    }
+
+    @media (max-width: 560px) {
+      .slab-shell {
+        width: min(calc(100vw - 32px), calc((100dvh - 204px) * 0.7317));
+        height: min(calc(100dvh - 204px), calc((100vw - 32px) * 1.3667));
+        max-height: calc(100dvh - 204px);
+      }
+    }
+
+    .top-utility-bar {
+      width: min(475px, calc(100vw - 44px));
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 560px) {
+      .top-utility-bar {
+        width: calc(100vw - 32px);
+      }
+    }
+
+    .utility-round-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.08), transparent 60%),
+        linear-gradient(150deg, #1D2026 0%, #121418 100%);
+      color: rgba(203, 213, 225, 0.68);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.10);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+    }
+
+    .utility-round-btn:hover {
+      color: #F8FAFC;
+      border-color: rgba(255, 110, 68, 0.48);
+    }
+
+    .utility-round-btn:active {
+      transform: scale(0.94);
+    }
+
+    .utility-round-btn.active {
+      color: #FF784E;
+      border-color: rgba(255, 110, 68, 0.65);
+      box-shadow:
+        0 0 12px rgba(255, 92, 53, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .utility-round-btn.has-unread::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #FF5C35;
+      box-shadow: 0 0 8px rgba(255, 92, 53, 0.9);
+    }
+
+    .utility-round-btn:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    .utility-round-btn:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 2px rgba(255, 92, 53, 0.72),
+        0 0 14px rgba(255, 84, 46, 0.28);
+    }
+
+    .utility-icon-svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .utility-text-btn {
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(203, 213, 225, 0.78);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Notification Cards */
+    .notif-card {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notif-card.unread {
+      border-color: rgba(255, 92, 53, 0.35);
+      background: rgba(255, 92, 53, 0.06);
+    }
+
+    .notif-card-update {
+      border-color: rgba(96, 198, 232, 0.42);
+      background: rgba(96, 198, 232, 0.07);
+    }
+
+    .notif-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notif-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #F1F5F9;
+    }
+
+    .notif-card-body {
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.8);
+      line-height: 1.45;
+    }
+
+    .notif-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #7AD8F5;
+    }
+
+    .notif-card-err {
+      font-size: 11px;
+      color: #FF784E;
+    }
+
+    .notif-clear-btn {
+      align-self: center;
+      margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+      color: rgba(148, 163, 184, 0.8);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    /* Settings Cards & Controls */
+    .settings-card {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+    }
+
+    .settings-label {
+      font-size: 12.5px;
+      color: #E2E8F0;
+    }
+
+    .settings-toggle {
+      min-width: 52px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: rgba(148, 163, 184, 0.85);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .settings-toggle.on {
+      border-color: rgba(96, 198, 232, 0.55);
+      background: rgba(96, 198, 232, 0.15);
+      color: #7AD8F5;
+    }
+
+    .settings-seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .settings-seg-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(203, 213, 225, 0.8);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .settings-seg-btn.active {
+      border-color: rgba(255, 92, 53, 0.55);
+      background: rgba(255, 92, 53, 0.16);
+      color: #FF8E6E;
+    }
+
+    .settings-scale-readout {
+      min-width: 38px;
+      text-align: center;
+      font-size: 11px;
+      color: #7AD8F5;
+    }
+
+    .settings-lang-select {
+      background: #1A1D23;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: #E2E8F0;
+      padding: 4px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* 13-Language RTL / Nastaliq / Indic Typography for Notifications & Settings */
+    .rtl-ui .notif-card-title,
+    .rtl-ui .notif-card-body,
+    .rtl-ui .settings-label,
+    .rtl-ui .settings-toggle,
+    .rtl-ui .settings-seg-btn,
+    .rtl-ui .utility-text-btn,
+    .rtl-ui .notif-clear-btn {
+      font-family: 'Amiri Quran', 'Noto Naskh Arabic', 'Geeza Pro', 'Tahoma', sans-serif !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+    }
+
+    .urdu-ui .notif-card-title,
+    .urdu-ui .notif-card-body,
+    .urdu-ui .settings-label,
+    .urdu-ui .settings-toggle,
+    .urdu-ui .settings-seg-btn,
+    .urdu-ui .utility-text-btn,
+    .urdu-ui .notif-clear-btn {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', sans-serif !important;
+      letter-spacing: 0 !important;
+      line-height: 1.75;
+    }
+
+    .lang-bn .notif-card-title,
+    .lang-bn .notif-card-body,
+    .lang-bn .settings-label,
+    .lang-bn .settings-toggle,
+    .lang-bn .settings-seg-btn {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', sans-serif;
+      letter-spacing: 0;
+    }
+
+    .lang-hi .notif-card-title,
+    .lang-hi .notif-card-body,
+    .lang-hi .settings-label,
+    .lang-hi .settings-toggle,
+    .lang-hi .settings-seg-btn {
+      font-family: 'Noto Sans Devanagari', 'Hind', sans-serif;
+      letter-spacing: 0;
+    }

@@ -1153,3 +1153,551 @@ const BOOKMARK_COPY: Record<LangCode, BookmarkCopy> = {
 export function getBookmarkCopy(lang: LangCode): BookmarkCopy {
   return BOOKMARK_COPY[lang] ?? BOOKMARK_COPY.en;
 }
+
+export interface NotificationCopy {
+  title: string;
+  markAllRead: string;
+  clear: string;
+  empty: string;
+  updateAvailableTitle: (v: string) => string;
+  updateAvailableBody: (cur: string, next: string) => string;
+  updateNow: string;
+  downloading: string;
+  installing: string;
+  upToDate: string;
+  bookmarkReminderTitle: string;
+  bookmarkReminderBody: (label: string) => string;
+  openBookmark: string;
+  offlineHintTitle: string;
+  offlineHintBody: string;
+}
+
+const NOTIFICATION_COPY: Record<LangCode, NotificationCopy> = {
+  en: {
+    title: 'Notifications',
+    markAllRead: 'Mark read',
+    clear: 'Clear',
+    empty: 'You are all caught up.',
+    updateAvailableTitle: (v) => `Update Available · v${v}`,
+    updateAvailableBody: (c, n) => `Version ${n} is ready (current: ${c}).`,
+    updateNow: 'Update Now',
+    downloading: 'Downloading…',
+    installing: 'Installing & restarting…',
+    upToDate: 'Up to date',
+    bookmarkReminderTitle: 'Resume Bookmark',
+    bookmarkReminderBody: (l) => `Continue reciting from ${l}`,
+    openBookmark: 'Resume',
+    offlineHintTitle: 'Offline Ready',
+    offlineHintBody: 'Cache Surahs in Offline to recite anywhere without internet.'
+  },
+  fr: {
+    title: 'Notifications',
+    markAllRead: 'Tout lire',
+    clear: 'Effacer',
+    empty: 'Aucune notification.',
+    updateAvailableTitle: (v) => `Mise à jour · v${v}`,
+    updateAvailableBody: (c, n) => `La version ${n} est prête (actuelle : ${c}).`,
+    updateNow: 'Mettre à jour',
+    downloading: 'Téléchargement…',
+    installing: 'Installation…',
+    upToDate: 'À jour',
+    bookmarkReminderTitle: 'Reprendre le favori',
+    bookmarkReminderBody: (l) => `Continuer depuis ${l}`,
+    openBookmark: 'Ouvrir',
+    offlineHintTitle: 'Mode hors ligne',
+    offlineHintBody: 'Enregistrez des sourates dans Hors ligne pour réciter sans internet.'
+  },
+  ar: {
+    title: 'الإشعارات',
+    markAllRead: 'تحديد كمقروء',
+    clear: 'مسح',
+    empty: 'لا توجد إشعارات جديدة.',
+    updateAvailableTitle: (v) => `تحديث متاح · ${v}`,
+    updateAvailableBody: (c, n) => `الإصدار ${n} جاهز (الحالي: ${c}).`,
+    updateNow: 'تحديث الآن',
+    downloading: 'جارٍ التنزيل…',
+    installing: 'جارٍ التثبيت وإعادة التشغيل…',
+    upToDate: 'محدّث لآخر إصدار',
+    bookmarkReminderTitle: 'تذكير بالعلامة المرجعية',
+    bookmarkReminderBody: (l) => `تابع التلاوة من ${l}`,
+    openBookmark: 'متابعة',
+    offlineHintTitle: 'القراءة دون إنترنت',
+    offlineHintBody: 'احفظ السور في قسم دون إنترنت للتلاوة في أي وقت.'
+  },
+  es: {
+    title: 'Notificaciones',
+    markAllRead: 'Marcar leídas',
+    clear: 'Limpiar',
+    empty: 'Estás al día.',
+    updateAvailableTitle: (v) => `Actualización · v${v}`,
+    updateAvailableBody: (c, n) => `La versión ${n} está lista (actual: ${c}).`,
+    updateNow: 'Actualizar',
+    downloading: 'Descargando…',
+    installing: 'Instalando y reiniciando…',
+    upToDate: 'Actualizado',
+    bookmarkReminderTitle: 'Retomar marcador',
+    bookmarkReminderBody: (l) => `Continuar desde ${l}`,
+    openBookmark: 'Ir',
+    offlineHintTitle: 'Listo sin conexión',
+    offlineHintBody: 'Guarda suras en Sin conexión para recitar sin internet.'
+  },
+  pt: {
+    title: 'Notificações',
+    markAllRead: 'Marcar lidas',
+    clear: 'Limpar',
+    empty: 'Tudo em dia.',
+    updateAvailableTitle: (v) => `Atualização · v${v}`,
+    updateAvailableBody: (c, n) => `A versão ${n} está pronta (atual: ${c}).`,
+    updateNow: 'Atualizar',
+    downloading: 'Baixando…',
+    installing: 'Instalando e reiniciando…',
+    upToDate: 'Atualizado',
+    bookmarkReminderTitle: 'Retomar marcador',
+    bookmarkReminderBody: (l) => `Continuar de ${l}`,
+    openBookmark: 'Ir',
+    offlineHintTitle: 'Modo offline',
+    offlineHintBody: 'Salve suratas em Offline para recitar sem internet.'
+  },
+  de: {
+    title: 'Mitteilungen',
+    markAllRead: 'Gelesen',
+    clear: 'Leeren',
+    empty: 'Alles auf dem neuesten Stand.',
+    updateAvailableTitle: (v) => `Update verfügbar · v${v}`,
+    updateAvailableBody: (c, n) => `Version ${n} ist bereit (aktuell: ${c}).`,
+    updateNow: 'Jetzt aktualisieren',
+    downloading: 'Wird heruntergeladen…',
+    installing: 'Installiere & starte neu…',
+    upToDate: 'Aktuell',
+    bookmarkReminderTitle: 'Lesezeichen fortsetzen',
+    bookmarkReminderBody: (l) => `Weiterlesen ab ${l}`,
+    openBookmark: 'Öffnen',
+    offlineHintTitle: 'Offline bereit',
+    offlineHintBody: 'Speichern Sie Suren unter Offline, um ohne Internet zu rezitieren.'
+  },
+  ru: {
+    title: 'Уведомления',
+    markAllRead: 'Прочитано',
+    clear: 'Очистить',
+    empty: 'Новых уведомлений нет.',
+    updateAvailableTitle: (v) => `Доступно обновление · v${v}`,
+    updateAvailableBody: (c, n) => `Версия ${n} готова (текущая: ${c}).`,
+    updateNow: 'Обновить',
+    downloading: 'Загрузка…',
+    installing: 'Установка и перезапуск…',
+    upToDate: 'Актуальная версия',
+    bookmarkReminderTitle: 'Продолжить закладку',
+    bookmarkReminderBody: (l) => `Продолжить чтение с ${l}`,
+    openBookmark: 'Открыть',
+    offlineHintTitle: 'Офлайн-режим',
+    offlineHintBody: 'Сохраните суры в разделе Офлайн для чтения без сети.'
+  },
+  zh: {
+    title: '通知中心',
+    markAllRead: '全部已读',
+    clear: '清空',
+    empty: '暂无新通知。',
+    updateAvailableTitle: (v) => `发现新版本 · ${v}`,
+    updateAvailableBody: (c, n) => `版本 ${n} 已就绪（当前：${c}）。`,
+    updateNow: '立即更新',
+    downloading: '正在下载…',
+    installing: '正在安装并重启…',
+    upToDate: '已是最新版本',
+    bookmarkReminderTitle: '继续上次书签',
+    bookmarkReminderBody: (l) => `从 ${l} 继续诵读`,
+    openBookmark: '继续',
+    offlineHintTitle: '离线诵读',
+    offlineHintBody: '在离线缓存中保存章节，随时随地无网诵读。'
+  },
+  hi: {
+    title: 'सूचनाएँ',
+    markAllRead: 'पढ़ा हुआ',
+    clear: 'साफ़ करें',
+    empty: 'कोई नई सूचना नहीं है।',
+    updateAvailableTitle: (v) => `नया अपडेट · ${v}`,
+    updateAvailableBody: (c, n) => `संस्करण ${n} तैयार है (वर्तमान: ${c})।`,
+    updateNow: 'अभी अपडेट करें',
+    downloading: 'डाउनलोड हो रहा है…',
+    installing: 'इंस्टॉल और रीस्टार्ट हो रहा है…',
+    upToDate: 'अपडेटेड है',
+    bookmarkReminderTitle: 'बुकमार्क से जारी रखें',
+    bookmarkReminderBody: (l) => `${l} से तिलावत जारी रखें`,
+    openBookmark: 'खोलें',
+    offlineHintTitle: 'ऑफ़लाइन सुविधा',
+    offlineHintBody: 'बिना इंटरनेट तिलावत के लिए ऑफ़लाइन टैब में सूरतें सेव करें।'
+  },
+  ur: {
+    title: 'اطلاعات',
+    markAllRead: 'پڑھا ہوا',
+    clear: 'صاف کریں',
+    empty: 'کوئی نئی اطلاع نہیں۔',
+    updateAvailableTitle: (v) => `نیا اپڈیٹ دستیاب · ${v}`,
+    updateAvailableBody: (c, n) => `ورژن ${n} تیار ہے (موجودہ: ${c})۔`,
+    updateNow: 'ابھی اپڈیٹ کریں',
+    downloading: 'ڈاؤن لوڈ ہو رہا ہے…',
+    installing: 'انسٹال اور ری اسٹارٹ ہو رہا ہے…',
+    upToDate: 'تازہ ترین ہے',
+    bookmarkReminderTitle: 'بک مارک یاددہانی',
+    bookmarkReminderBody: (l) => `${l} سے تلاوت جاری رکھیں`,
+    openBookmark: 'جاری رکھیں',
+    offlineHintTitle: 'آف لائن سہولت',
+    offlineHintBody: 'انٹرنیٹ کے بغیر تلاوت کے لیے آف لائن ٹیب میں سورتیں محفوظ کریں۔'
+  },
+  bn: {
+    title: 'নোটিফিকেশন',
+    markAllRead: 'পঠিত',
+    clear: 'মুছুন',
+    empty: 'নতুন কোনো নোটিফিকেশন নেই।',
+    updateAvailableTitle: (v) => `নতুন আপডেট · ${v}`,
+    updateAvailableBody: (c, n) => `সংস্করণ ${n} প্রস্তুত (বর্তমান: ${c})।`,
+    updateNow: 'আপডেট করুন',
+    downloading: 'ডাউনলোড হচ্ছে…',
+    installing: 'ইনস্টল ও রিস্টার্ট হচ্ছে…',
+    upToDate: 'সর্বশেষ সংস্করণ',
+    bookmarkReminderTitle: 'বুকমার্ক থেকে শুরু করুন',
+    bookmarkReminderBody: (l) => `${l} থেকে তেলাওয়াত চালিয়ে যান`,
+    openBookmark: 'খুলুন',
+    offlineHintTitle: 'অফলাইন সুবিধা',
+    offlineHintBody: 'ইন্টারনেট ছাড়া শুনতে অফলাইন ট্যাবে সূরা সংরক্ষণ করুন।'
+  },
+  id: {
+    title: 'Notifikasi',
+    markAllRead: 'Tandai dibaca',
+    clear: 'Bersihkan',
+    empty: 'Tidak ada notifikasi baru.',
+    updateAvailableTitle: (v) => `Pembaruan Tersedia · v${v}`,
+    updateAvailableBody: (c, n) => `Versi ${n} siap (saat ini: ${c}).`,
+    updateNow: 'Perbarui Sekarang',
+    downloading: 'Mengunduh…',
+    installing: 'Memasang & memulai ulang…',
+    upToDate: 'Sudah terbaru',
+    bookmarkReminderTitle: 'Lanjutkan Penanda',
+    bookmarkReminderBody: (l) => `Lanjutkan tilawah dari ${l}`,
+    openBookmark: 'Buka',
+    offlineHintTitle: 'Siap Offline',
+    offlineHintBody: 'Simpan surah di tab Offline untuk membaca tanpa internet.'
+  },
+  ja: {
+    title: '通知',
+    markAllRead: '既読にする',
+    clear: '消去',
+    empty: '新しい通知はありません。',
+    updateAvailableTitle: (v) => `アップデート可能 · ${v}`,
+    updateAvailableBody: (c, n) => `バージョン ${n} が利用可能です（現在: ${c}）。`,
+    updateNow: '今すぐ更新',
+    downloading: 'ダウンロード中…',
+    installing: 'インストール・再起動中…',
+    upToDate: '最新です',
+    bookmarkReminderTitle: 'ブックマーク再開',
+    bookmarkReminderBody: (l) => `${l} から朗誦を再開`,
+    openBookmark: '開く',
+    offlineHintTitle: 'オフライン対応',
+    offlineHintBody: 'オフラインタブで章を保存すると、ネットなしで朗誦できます。'
+  }
+};
+
+export interface SettingsCopy {
+  title: string;
+  updatesSection: string;
+  autoCheckUpdates: string;
+  checkUpdatesNow: string;
+  checking: string;
+  playbackSection: string;
+  clickSfx: string;
+  waqfPause: string;
+  waqfNormal: string;
+  waqfShort: string;
+  waqfOff: string;
+  bookmarkReminders: string;
+  displaySection: string;
+  slateLines: string;
+  textSize: string;
+  languageLabel: string;
+  on: string;
+  off: string;
+  versionLabel: string;
+}
+
+const SETTINGS_COPY: Record<LangCode, SettingsCopy> = {
+  en: {
+    title: 'Settings',
+    updatesSection: 'App Updates',
+    autoCheckUpdates: 'Auto-check when online',
+    checkUpdatesNow: 'Check for Updates',
+    checking: 'Checking…',
+    playbackSection: 'Playback & Audio',
+    clickSfx: 'Mechanical Click SFX',
+    waqfPause: 'Tajweed Waqf Pause',
+    waqfNormal: 'Normal',
+    waqfShort: 'Short',
+    waqfOff: 'Off',
+    bookmarkReminders: 'Bookmark Reminders',
+    displaySection: 'Reading Slate',
+    slateLines: 'Ruled Lines',
+    textSize: 'Arabic Text Size',
+    languageLabel: 'Language',
+    on: 'ON',
+    off: 'OFF',
+    versionLabel: 'Version'
+  },
+  fr: {
+    title: 'Paramètres',
+    updatesSection: 'Mises à jour',
+    autoCheckUpdates: 'Vérifier auto en ligne',
+    checkUpdatesNow: 'Vérifier les mises à jour',
+    checking: 'Vérification…',
+    playbackSection: 'Lecture & Audio',
+    clickSfx: 'Son de clic mécanique',
+    waqfPause: 'Pause Tajwid (Waqf)',
+    waqfNormal: 'Normal',
+    waqfShort: 'Court',
+    waqfOff: 'Désactivé',
+    bookmarkReminders: 'Rappels de favoris',
+    displaySection: 'Ardoise de lecture',
+    slateLines: 'Lignes',
+    textSize: 'Taille du texte arabe',
+    languageLabel: 'Langue',
+    on: 'OUI',
+    off: 'NON',
+    versionLabel: 'Version'
+  },
+  ar: {
+    title: 'الإعدادات',
+    updatesSection: 'تحديثات التطبيق',
+    autoCheckUpdates: 'فحص تلقائي عند الاتصال',
+    checkUpdatesNow: 'التحقق من التحديثات',
+    checking: 'جارٍ الفحص…',
+    playbackSection: 'التلاوة والصوت',
+    clickSfx: 'صوت النقر الميكانيكي',
+    waqfPause: 'سكتة الوقف التجويدي',
+    waqfNormal: 'عادي',
+    waqfShort: 'قصير',
+    waqfOff: 'إيقاف',
+    bookmarkReminders: 'تذكير العلامات المرجعية',
+    displaySection: 'لوحة التلاوة',
+    slateLines: 'عدد الأسطر',
+    textSize: 'حجم النص العربي',
+    languageLabel: 'اللغة',
+    on: 'تشغيل',
+    off: 'إيقاف',
+    versionLabel: 'الإصدار'
+  },
+  es: {
+    title: 'Ajustes',
+    updatesSection: 'Actualizaciones',
+    autoCheckUpdates: 'Comprobar al conectar',
+    checkUpdatesNow: 'Buscar actualizaciones',
+    checking: 'Comprobando…',
+    playbackSection: 'Reproducción y Audio',
+    clickSfx: 'Sonido de clic mecánico',
+    waqfPause: 'Pausa Tajwid (Waqf)',
+    waqfNormal: 'Normal',
+    waqfShort: 'Corta',
+    waqfOff: 'No',
+    bookmarkReminders: 'Recordatorios de marcadores',
+    displaySection: 'Pizarra de lectura',
+    slateLines: 'Líneas',
+    textSize: 'Tamaño del texto árabe',
+    languageLabel: 'Idioma',
+    on: 'SÍ',
+    off: 'NO',
+    versionLabel: 'Versión'
+  },
+  pt: {
+    title: 'Configurações',
+    updatesSection: 'Atualizações',
+    autoCheckUpdates: 'Verificar ao conectar',
+    checkUpdatesNow: 'Verificar atualizações',
+    checking: 'Verificando…',
+    playbackSection: 'Reprodução e Áudio',
+    clickSfx: 'Som de clique mecânico',
+    waqfPause: 'Pausa Tajwid (Waqf)',
+    waqfNormal: 'Normal',
+    waqfShort: 'Curta',
+    waqfOff: 'Não',
+    bookmarkReminders: 'Lembretes de marcadores',
+    displaySection: 'Quadro de leitura',
+    slateLines: 'Linhas',
+    textSize: 'Tamanho do texto árabe',
+    languageLabel: 'Idioma',
+    on: 'SIM',
+    off: 'NÃO',
+    versionLabel: 'Versão'
+  },
+  de: {
+    title: 'Einstellungen',
+    updatesSection: 'App-Updates',
+    autoCheckUpdates: 'Automatisch prüfen',
+    checkUpdatesNow: 'Nach Updates suchen',
+    checking: 'Prüfe…',
+    playbackSection: 'Wiedergabe & Audio',
+    clickSfx: 'Mechanischer Klick-Ton',
+    waqfPause: 'Tadschwid-Waqf-Pause',
+    waqfNormal: 'Normal',
+    waqfShort: 'Kurz',
+    waqfOff: 'Aus',
+    bookmarkReminders: 'Lesezeichen-Erinnerungen',
+    displaySection: 'Lesetafel',
+    slateLines: 'Zeilen',
+    textSize: 'Arabische Textgröße',
+    languageLabel: 'Sprache',
+    on: 'EIN',
+    off: 'AUS',
+    versionLabel: 'Version'
+  },
+  ru: {
+    title: 'Настройки',
+    updatesSection: 'Обновления',
+    autoCheckUpdates: 'Автопроверка в сети',
+    checkUpdatesNow: 'Проверить обновления',
+    checking: 'Проверка…',
+    playbackSection: 'Воспроизведение и звук',
+    clickSfx: 'Звук щелчка кнопок',
+    waqfPause: 'Пауза Таджвида (Вакф)',
+    waqfNormal: 'Обычная',
+    waqfShort: 'Короткая',
+    waqfOff: 'Выкл',
+    bookmarkReminders: 'Напоминания о закладках',
+    displaySection: 'Экран чтения',
+    slateLines: 'Строк',
+    textSize: 'Размер арабского текста',
+    languageLabel: 'Язык',
+    on: 'ВКЛ',
+    off: 'ВЫКЛ',
+    versionLabel: 'Версия'
+  },
+  zh: {
+    title: '设置',
+    updatesSection: '应用更新',
+    autoCheckUpdates: '联网自动检查更新',
+    checkUpdatesNow: '检查更新',
+    checking: '正在检查…',
+    playbackSection: '诵读与音效',
+    clickSfx: '机械按键音效',
+    waqfPause: '诵读停顿 (Waqf)',
+    waqfNormal: '标准',
+    waqfShort: '较短',
+    waqfOff: '关闭',
+    bookmarkReminders: '书签提醒',
+    displaySection: '诵读板显示',
+    slateLines: '行距行数',
+    textSize: '阿拉伯文字号',
+    languageLabel: '界面语言',
+    on: '开',
+    off: '关',
+    versionLabel: '版本'
+  },
+  hi: {
+    title: 'सेटिंग्स',
+    updatesSection: 'ऐप अपडेट',
+    autoCheckUpdates: 'ऑनलाइन होने पर स्वतः जाँच',
+    checkUpdatesNow: 'अपडेट जाँचें',
+    checking: 'जाँच हो रही है…',
+    playbackSection: 'तिलावत और ध्वनि',
+    clickSfx: 'मैकेनिकल क्लिक ध्वनि',
+    waqfPause: 'तजवीद वक़्फ़ विराम',
+    waqfNormal: 'सामान्य',
+    waqfShort: 'छोटा',
+    waqfOff: 'बंद',
+    bookmarkReminders: 'बुकमार्क अनुस्मारक',
+    displaySection: 'तिलावत स्लेट',
+    slateLines: 'पंक्तियाँ',
+    textSize: 'अरबी पाठ आकार',
+    languageLabel: 'भाषा',
+    on: 'चालू',
+    off: 'बंद',
+    versionLabel: 'संस्करण'
+  },
+  ur: {
+    title: 'ترتیبات',
+    updatesSection: 'ایپ اپڈیٹس',
+    autoCheckUpdates: 'آن لائن خودکار جانچ',
+    checkUpdatesNow: 'اپڈیٹس چیک کریں',
+    checking: 'جانچ ہو رہی ہے…',
+    playbackSection: 'تلاوت اور آواز',
+    clickSfx: 'بٹن کلک آواز',
+    waqfPause: 'تجوید وقف کا وقفہ',
+    waqfNormal: 'عام',
+    waqfShort: 'مختصر',
+    waqfOff: 'بند',
+    bookmarkReminders: 'بک مارک یاددہانی',
+    displaySection: 'تلاوت سلیٹ',
+    slateLines: 'سطریں',
+    textSize: 'عربی متن کا سائز',
+    languageLabel: 'زبان',
+    on: 'چالو',
+    off: 'بند',
+    versionLabel: 'ورژن'
+  },
+  bn: {
+    title: 'সেটিংস',
+    updatesSection: 'অ্যাপ আপডেট',
+    autoCheckUpdates: 'অনলাইনে স্বয়ংক্রিয় যাচাই',
+    checkUpdatesNow: 'আপডেট যাচাই করুন',
+    checking: 'যাচাই হচ্ছে…',
+    playbackSection: 'তেলাওয়াত ও শব্দ',
+    clickSfx: 'বোতাম ক্লিক শব্দ',
+    waqfPause: 'তাজবিদ ওয়াকফ বিরতি',
+    waqfNormal: 'স্বাভাবিক',
+    waqfShort: 'সংক্ষিপ্ত',
+    waqfOff: 'বন্ধ',
+    bookmarkReminders: 'বুকমার্ক রিমাইন্ডার',
+    displaySection: 'তেলাওয়াত স্লেট',
+    slateLines: 'লাইন সংখ্যা',
+    textSize: 'আরবি লেখার আকার',
+    languageLabel: 'ভাষা',
+    on: 'চালু',
+    off: 'বন্ধ',
+    versionLabel: 'সংস্করণ'
+  },
+  id: {
+    title: 'Pengaturan',
+    updatesSection: 'Pembaruan Aplikasi',
+    autoCheckUpdates: 'Periksa otomatis saat online',
+    checkUpdatesNow: 'Periksa Pembaruan',
+    checking: 'Memeriksa…',
+    playbackSection: 'Pemutaran & Audio',
+    clickSfx: 'Suara Klik Mekanis',
+    waqfPause: 'Jeda Waqf Tajwid',
+    waqfNormal: 'Normal',
+    waqfShort: 'Singkat',
+    waqfOff: 'Mati',
+    bookmarkReminders: 'Pengingat Penanda',
+    displaySection: 'Layar Bacaan',
+    slateLines: 'Baris Garis',
+    textSize: 'Ukuran Teks Arab',
+    languageLabel: 'Bahasa',
+    on: 'AKTIF',
+    off: 'MATI',
+    versionLabel: 'Versi'
+  },
+  ja: {
+    title: '設定',
+    updatesSection: 'アップデート',
+    autoCheckUpdates: 'オンライン時に自動確認',
+    checkUpdatesNow: 'アップデートを確認',
+    checking: '確認中…',
+    playbackSection: '朗誦とオーディオ',
+    clickSfx: 'メカニカルクリック音',
+    waqfPause: 'タジュウィード休止 (Waqf)',
+    waqfNormal: '標準',
+    waqfShort: '短め',
+    waqfOff: 'オフ',
+    bookmarkReminders: 'ブックマーク通知',
+    displaySection: '朗誦スレート',
+    slateLines: '行数',
+    textSize: 'アラビア文字サイズ',
+    languageLabel: '言語',
+    on: 'ON',
+    off: 'OFF',
+    versionLabel: 'バージョン'
+  }
+};
+
+export function getNotificationCopy(lang: LangCode): NotificationCopy {
+  return NOTIFICATION_COPY[lang] ?? NOTIFICATION_COPY.en;
+}
+
+export function getSettingsCopy(lang: LangCode): SettingsCopy {
+  return SETTINGS_COPY[lang] ?? SETTINGS_COPY.en;
+}

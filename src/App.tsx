@@ -14,7 +14,7 @@ import { expandVersesWithBismillah } from './core/bismillah';
 import { computeWaqfPauseMs, useInstrumentStore } from './core/state-machine';
 import { DualBufferAudioDeck } from './engine/audio-deck';
 import { PublicRecitationProvider } from './engine/public-provider';
-import { playMechanicalClick } from './engine/click-synth';
+import { playMechanicalClick, setClickSfxEnabled } from './engine/click-synth';
 import { WebPlatformAdapter } from './platform/web-adapter';
 import { Chassis, type ActiveTab } from './ui/Chassis';
 import { ControlFace } from './ui/ControlFace';
@@ -23,6 +23,12 @@ import { SurahDrawer } from './ui/SurahDrawer';
 import { OfflineDrawer } from './ui/OfflineDrawer';
 import { BookmarkDrawer } from './ui/BookmarkDrawer';
 import { BookmarkPopup, type BookmarkTapTarget } from './ui/BookmarkPopup';
+import { NotificationDrawer } from './ui/NotificationDrawer';
+import { SettingsDrawer } from './ui/SettingsDrawer';
+import { loadSettings, saveSettings, type AppSettings } from './core/settings';
+import { loadReadNotificationIds, saveReadNotificationIds, type AppNotification } from './core/notifications';
+import { APP_VERSION, checkForAppUpdate, downloadAndInstallUpdate, type UpdateInfo, type UpdateProgress } from './core/updater';
+import { getBookmarkCopy, getNotificationCopy } from './core/i18n';
 import { useEdgeKeyboardShortcuts, type FaceARowIndex } from './ui/EdgeControls';
 
 const RECITERS = recitersJson as Reciter[];
@@ -64,7 +70,21 @@ export const App: React.FC = () => {
   const strings = UI_TRANSLATIONS[lang];
   const [playbackMode, setPlaybackMode] = useState<'page' | 'surah'>('page');
   const [selectedSurahId, setSelectedSurahId] = useState<number | null>(null);
-  const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline' | 'bookmarks'>('none');
+  const [openDrawer, setOpenDrawer] = useState<'none' | 'surahs' | 'offline' | 'bookmarks' | 'notifications' | 'settings'>('none');
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const s = loadSettings();
+    setClickSfxEnabled(s.clickSfx);
+    return s;
+  });
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [updateProgress, setUpdateProgress] = useState<UpdateProgress>({
+    phase: 'idle',
+    pct: 0,
+    downloadedMb: '0.0',
+    totalMb: '0.0'
+  });
+  const [readNotifMap, setReadNotifMap] = useState<Record<string, boolean>>(() => loadReadNotificationIds());
+  const [dismissedNotifs, setDismissedNotifs] = useState<Record<string, boolean>>({});
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>(() => loadBookmarks());
   const [bookmarkTarget, setBookmarkTarget] = useState<BookmarkTapTarget | null>(null);
   const [localMp3Url, setLocalMp3Url] = useState<string | null>(null);
@@ -217,7 +237,8 @@ export const App: React.FC = () => {
           const isLastInPass = s.currentAyahIdx >= s.bundles.length - 1;
           if (!isLastInPass) {
             const nextBundle = s.bundles[s.currentAyahIdx + 1];
-            const waqfMs = computeWaqfPauseMs(endedBundle, nextBundle);
+            const rawWaqfMs = computeWaqfPauseMs(endedBundle, nextBundle);
+            const waqfMs = settings.waqfMode === 'off' ? 0 : settings.waqfMode === 'short' ? Math.round(rawWaqfMs * 0.5) : rawWaqfMs;
             waqfTimerRef.current = window.setTimeout(() => {
               waqfTimerRef.current = null;
               const latest = useInstrumentStore.getState();
@@ -387,7 +408,7 @@ export const App: React.FC = () => {
   }, [bridge, getDeck]);
 
   const handleToggleDrawer = useCallback(
-    (target: 'surahs' | 'offline' | 'bookmarks') => {
+    (target: 'surahs' | 'offline' | 'bookmarks' | 'notifications' | 'settings') => {
       playMechanicalClick();
       cancelPrefetchIfActive();
       if (openDrawer === target) {
@@ -644,6 +665,107 @@ export const App: React.FC = () => {
     [bridge, clearWaqfTimer, getDeck, lang, provider, showPeek, showScopePeek]
   );
 
+  const handleRunUpdateCheck = useCallback(async () => {
+    setUpdateProgress((p) => ({ ...p, phase: 'checking' }));
+    const res = await checkForAppUpdate();
+    if (res) setUpdateInfo(res);
+    setUpdateProgress((p) => (p.phase === 'checking' ? { ...p, phase: 'idle' } : p));
+  }, []);
+
+  const handleStartUpdate = useCallback(() => {
+    if (!updateInfo) return;
+    playMechanicalClick(true);
+    void downloadAndInstallUpdate(updateInfo, setUpdateProgress);
+  }, [updateInfo]);
+
+  useEffect(() => {
+    if (!settings.autoCheckUpdates) return;
+    const t = window.setTimeout(() => {
+      void checkForAppUpdate().then((res) => {
+        if (res) setUpdateInfo(res);
+      });
+    }, 1800);
+    return () => window.clearTimeout(t);
+  }, [settings.autoCheckUpdates]);
+
+  const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
+    playMechanicalClick();
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(next);
+      setClickSfxEnabled(next.clickSfx);
+      return next;
+    });
+  }, []);
+
+  const notifications = useMemo<AppNotification[]>(() => {
+    const list: AppNotification[] = [];
+    const nCopy = getNotificationCopy(lang);
+    const bCopy = getBookmarkCopy(lang);
+
+    if (updateInfo?.available && !dismissedNotifs[`upd:${updateInfo.latestVersion}`]) {
+      const id = `upd:${updateInfo.latestVersion}`;
+      list.push({
+        id,
+        kind: 'update',
+        title: nCopy.updateAvailableTitle(formatLocalizedDigits(updateInfo.latestVersion, lang)),
+        body: nCopy.updateAvailableBody(
+          formatLocalizedDigits(updateInfo.currentVersion, lang),
+          formatLocalizedDigits(updateInfo.latestVersion, lang)
+        ),
+        read: Boolean(readNotifMap[id]),
+        createdAt: Date.now()
+      });
+    }
+
+    if (settings.bookmarkReminders && bookmarks.length > 0) {
+      const latestBm = bookmarks[0];
+      const id = `bm:${latestBm.id}`;
+      if (!dismissedNotifs[id]) {
+        const sName = getSurahDisplayName(latestBm.surahId, lang);
+        const label =
+          latestBm.type === 'ayah' && latestBm.ayah !== undefined
+            ? bCopy.ayahLabel(sName, formatLocalizedDigits(latestBm.surahId, lang), formatLocalizedDigits(latestBm.ayah, lang))
+            : bCopy.surahLabel(sName, formatLocalizedDigits(latestBm.surahId, lang, 3));
+        list.push({
+          id,
+          kind: 'bookmark',
+          title: nCopy.bookmarkReminderTitle,
+          body: nCopy.bookmarkReminderBody(label),
+          read: Boolean(readNotifMap[id]),
+          createdAt: latestBm.createdAt,
+          bookmarkId: latestBm.id
+        });
+      }
+    }
+
+    return list;
+  }, [bookmarks, dismissedNotifs, lang, readNotifMap, settings.bookmarkReminders, updateInfo]);
+
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => !n.read).length + (updateInfo?.available && !notifications.some((n) => n.kind === 'update') ? 1 : 0),
+    [notifications, updateInfo]
+  );
+
+  const handleMarkAllNotifsRead = useCallback(() => {
+    playMechanicalClick();
+    setReadNotifMap((prev) => {
+      const next = { ...prev };
+      for (const n of notifications) next[n.id] = true;
+      saveReadNotificationIds(next);
+      return next;
+    });
+  }, [notifications]);
+
+  const handleClearNotifs = useCallback(() => {
+    playMechanicalClick();
+    setDismissedNotifs((prev) => {
+      const next = { ...prev };
+      for (const n of notifications) next[n.id] = true;
+      return next;
+    });
+  }, [notifications]);
+
   const activeTab: ActiveTab =
     openDrawer === 'surahs'
       ? 'surahs'
@@ -651,6 +773,10 @@ export const App: React.FC = () => {
       ? 'offline'
       : openDrawer === 'bookmarks'
       ? 'bookmarks'
+      : openDrawer === 'notifications'
+      ? 'notifications'
+      : openDrawer === 'settings'
+      ? 'settings'
       : flipped
       ? 'face-b'
       : 'face-a';
@@ -707,6 +833,9 @@ export const App: React.FC = () => {
         onToggleOffline={() => handleToggleDrawer('offline')}
         onToggleBookmarks={() => handleToggleDrawer('bookmarks')}
         bookmarkCount={bookmarks.length}
+        onToggleNotifications={() => handleToggleDrawer('notifications')}
+        onToggleSettings={() => handleToggleDrawer('settings')}
+        unreadNotifCount={unreadNotifCount}
         onEdgePressStart={() => {
           didLongPress.current = false;
           if (store.phase !== 'IDLE') {
@@ -801,6 +930,51 @@ export const App: React.FC = () => {
               onRemoveBookmark={(id) => {
                 playMechanicalClick();
                 setBookmarks((prev) => removeBookmarkById(prev, id));
+              }}
+              onClose={handleCloseDrawer}
+            />
+            <NotificationDrawer
+              open={openDrawer === 'notifications'}
+              notifications={notifications}
+              updateInfo={updateInfo}
+              updateProgress={updateProgress}
+              lang={lang}
+              strings={strings}
+              onStartUpdate={handleStartUpdate}
+              onOpenBookmarkId={(bmId) => {
+                const found = bookmarks.find((b) => b.id === bmId);
+                if (found) void handleSelectBookmark(found);
+              }}
+              onMarkAllRead={handleMarkAllNotifsRead}
+              onClearAll={handleClearNotifs}
+              onClose={handleCloseDrawer}
+            />
+            <SettingsDrawer
+              open={openDrawer === 'settings'}
+              settings={settings}
+              appVersion={APP_VERSION}
+              updateInfo={updateInfo}
+              updateProgress={updateProgress}
+              slateLines={slateLines}
+              textScale={textScale}
+              lang={lang}
+              strings={strings}
+              onUpdateSettings={handleUpdateSettings}
+              onCheckUpdates={() => {
+                playMechanicalClick();
+                void handleRunUpdateCheck();
+              }}
+              onStartUpdate={handleStartUpdate}
+              onSetSlateLines={(lines) => {
+                playMechanicalClick();
+                setSlateLines(lines);
+                saveDisplayPrefs(lines, textScale);
+              }}
+              onStepTextScale={handleStepTextScale}
+              onSelectLanguage={(code) => {
+                playMechanicalClick();
+                setLang(code);
+                saveLanguage(code);
               }}
               onClose={handleCloseDrawer}
             />

@@ -2873,3 +2873,34 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+
+    /* v2.5.0-patch: Android WebView touch-scrolling fix for Reading Mode & Normal Mode */
+    .slab-face::after {
+      touch-action: none;
+    }
+
+    .chassis-assembly.flipped .face-a {
+      touch-action: none;
+    }
+
+    .slate-frame {
+      min-height: 0;
+    }
+
+    .slate-text-viewport.scrollable-slate {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      touch-action: pan-y !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      will-change: scroll-position;
+      transform: translateZ(0);
+    }
+
+    .slate-words-layer,
+    .reading-page-section {
+      touch-action: pan-y;
+    }

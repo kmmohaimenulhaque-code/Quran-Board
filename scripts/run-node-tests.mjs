@@ -834,3 +834,16 @@ test('v2.5.0 Android DownloadManager, dataSync Foreground Service & Fresh Notifi
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.strictEqual(pkg.version, '2.5.0', 'package.json version must be 2.5.0');
 });
+
+test('v2.5.0-patch Kotlin Escaped JSON, Cargo.toml Tauri Version Pins & Android Touch Scrolling', () => {
+  const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(!patchAnd.includes('"{"status"'), 'patch-android-updater.mjs must not have unescaped Kotlin JSON quotes');
+  assert.ok(patchAnd.includes('\\"status\\"'), 'patch-android-updater.mjs must escape JSON quotes for Kotlin');
+
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  assert.ok(cargo.includes('version = "~2.12"') && cargo.includes('tauri-plugin-fs = "~2.7"'), 'Cargo.toml must pin tauri ~2.12 and tauri-plugin-fs ~2.7');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('touch-action: pan-y !important;') && css.includes('-webkit-overflow-scrolling: touch;'), 'styles.css must enable native Android touch-action pan-y scrolling');
+  assert.ok(css.includes('min-height: 0;'), 'styles.css must set min-height: 0 on flex scroll containers');
+});

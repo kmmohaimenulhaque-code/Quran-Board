@@ -797,5 +797,23 @@ test('v2.3.0 Sudais Reciter 02, Cross-Platform OS/Browser Notifications, 60fps R
   assert.ok(css.includes('contain: layout style;') && css.includes('transition: none !important;'), 'styles.css must optimize static Reading Mode verses');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.3.0', 'package.json version must be 2.3.0');
+  assert.ok(/^2\.[3-9]\./.test(pkg.version), 'package.json version must be >= 2.3.0');
+});
+
+test('v2.4.0 Calligraphic Makki/Madani Surah Banner & Centered Bismillah (Except Surah 9 At-Tawbah)', () => {
+  const surahs = JSON.parse(fs.readFileSync(path.join(root, 'src/assets/data/surahs-114.json'), 'utf8'));
+  const makki = surahs.filter((s) => s.revelation === 'Makki').length;
+  const madani = surahs.filter((s) => s.revelation === 'Madani').length;
+  assert.strictEqual(makki, 86, 'Expected 86 Makki Surahs');
+  assert.strictEqual(madani, 28, 'Expected 28 Madani Surahs');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('SurahCalligraphyBanner') && rs.includes('stripLeadingBismillah'), 'RecitationSlate must render SurahCalligraphyBanner and strip inline Bismillah');
+  assert.ok(rs.includes('v.surah !== 1 && v.surah !== 9'), 'Surah 9 At-Tawbah must omit Bismillah');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.surah-ornament-banner'), 'styles.css must style .surah-ornament-banner');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.4.0', 'package.json version must be 2.4.0');
 });

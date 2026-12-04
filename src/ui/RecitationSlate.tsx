@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AyahBundle, PlaybackPhase, VerseEntry } from '../core/types';
+import surahsJson from '../assets/data/surahs-114.json';
+import { BISMILLAH_TEXT, stripLeadingBismillah } from '../core/bismillah';
 import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 import {
   formatLocalizedDigits,
@@ -31,11 +33,45 @@ function buildRuledGridSvgUrl(rowHeight: number): string {
 }
 
 
+
+interface SurahBannerMeta {
+  id: number;
+  arabic: string;
+  ayahs: number;
+  revelation: 'Makki' | 'Madani';
+}
+
+const SURAH_BANNER_MAP = new Map<number, SurahBannerMeta>(
+  (surahsJson as SurahBannerMeta[]).map((s) => [s.id, s])
+);
+
+const SurahCalligraphyBanner: React.FC<{ surahId: number; rowHeight: number }> = ({ surahId, rowHeight }) => {
+  const meta = SURAH_BANNER_MAP.get(surahId);
+  if (!meta) return null;
+  const revWord = meta.revelation === 'Madani' ? 'مَدَنِيَّةٌ' : 'مَكِّيَّةٌ';
+  const ayahWord = toArabicDigits(meta.ayahs);
+  return (
+    <div
+      className="surah-ornament-banner"
+      dir="rtl"
+      lang="ar"
+      style={{ height: `${rowHeight.toFixed(2)}px`, lineHeight: `${rowHeight.toFixed(2)}px` }}
+    >
+      <span className="surah-ornament-flourish" aria-hidden="true">۞</span>
+      <span className="surah-ornament-text">
+        سُورَةُ {meta.arabic} · {revWord} · {ayahWord} آيَةً
+      </span>
+      <span className="surah-ornament-flourish" aria-hidden="true">۞</span>
+    </div>
+  );
+};
+
 interface ReadingPageSectionProps {
   block: ReadingPageBlock;
   showDivider: boolean;
   dividerLabel: string;
   rtl: boolean;
+  rowHeight: number;
   bundles: AyahBundle[];
   activeBundleIndexByKey: Map<string, number>;
   currentAyahIdx: number;
@@ -49,6 +85,7 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
     showDivider,
     dividerLabel,
     rtl,
+    rowHeight,
     bundles,
     activeBundleIndexByKey,
     currentAyahIdx,
@@ -71,8 +108,22 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
             (bIdx === currentAyahIdx && activeWordIndex >= bundle.words.length));
 
         if (bundle) {
+          const showSurahHeader = v.ayah === 1;
+          const showReadingBismillah = v.ayah === 1 && v.surah !== 1 && v.surah !== 9;
           return (
             <React.Fragment key={v.verseKey}>
+              {showSurahHeader && <SurahCalligraphyBanner surahId={v.surah} rowHeight={rowHeight} />}
+              {showReadingBismillah && (
+                <div
+                  className="bismillah-block"
+                  style={{
+                    height: `${rowHeight.toFixed(2)}px`,
+                    lineHeight: `${rowHeight.toFixed(2)}px`
+                  }}
+                >
+                  <span className="word-token reading-static-verse">{BISMILLAH_TEXT}</span>
+                </div>
+              )}
               {bundle.words.map((w) => {
                 const isActive = bIdx === currentAyahIdx && w.wordIndex === activeWordIndex;
                 let cls = 'word-token';
@@ -110,15 +161,30 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
           );
         }
 
+        const showSurahHeader = v.ayah === 1;
+        const showStaticBismillah = v.ayah === 1 && v.surah !== 1 && v.surah !== 9;
+        const cleanStaticText = stripLeadingBismillah(v.textUthmani, v.surah, v.ayah);
         return (
           <React.Fragment key={v.verseKey}>
+            {showSurahHeader && <SurahCalligraphyBanner surahId={v.surah} rowHeight={rowHeight} />}
+            {showStaticBismillah && (
+              <div
+                className="bismillah-block"
+                style={{
+                  height: `${rowHeight.toFixed(2)}px`,
+                  lineHeight: `${rowHeight.toFixed(2)}px`
+                }}
+              >
+                <span className="word-token reading-static-verse">{BISMILLAH_TEXT}</span>
+              </div>
+            )}
             <span
               className="word-token reading-static-verse"
               data-surah-id={v.surah}
               data-ayah-num={v.ayah}
               data-page-num={block.page}
             >
-              {v.textUthmani}
+              {cleanStaticText}
             </span>{' '}
             <span
               className="ayah-medallion"
@@ -527,6 +593,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                     showDivider={pIdx > 0}
                     dividerLabel={dividerLabel}
                     rtl={isRtlLanguage(lang)}
+                    rowHeight={rowHeight}
                     bundles={bundles}
                     activeBundleIndexByKey={activeBundleIndexByKey}
                     currentAyahIdx={currentAyahIdx}
@@ -569,21 +636,25 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
 
                 if (bundle.isBismillah) {
                   return (
-                    <div
-                      key={bundle.verseKey}
-                      className="bismillah-block"
-                      style={{
-                        height: `${rowHeight.toFixed(2)}px`,
-                        lineHeight: `${rowHeight.toFixed(2)}px`
-                      }}
-                    >
-                      {wordNodes}
-                    </div>
+                    <React.Fragment key={bundle.verseKey}>
+                      <SurahCalligraphyBanner surahId={bundle.surah} rowHeight={rowHeight} />
+                      <div
+                        className="bismillah-block"
+                        style={{
+                          height: `${rowHeight.toFixed(2)}px`,
+                          lineHeight: `${rowHeight.toFixed(2)}px`
+                        }}
+                      >
+                        {wordNodes}
+                      </div>
+                    </React.Fragment>
                   );
                 }
 
+                const showNormalBanner = bundle.ayah === 1 && (bundle.surah === 1 || bundle.surah === 9);
                 return (
                   <React.Fragment key={bundle.verseKey}>
+                    {showNormalBanner && <SurahCalligraphyBanner surahId={bundle.surah} rowHeight={rowHeight} />}
                     {wordNodes}
                     <span
                       className={`ayah-medallion ${medallionLit ? 'lit' : ''}`}

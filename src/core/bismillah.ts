@@ -6,14 +6,18 @@ export const SHAMIM_BISMILLAH_CLIP = { startMs: 7500, endMs: 15000 } as const;
 /**
  * Strips any Bismillah prefix prepended by AlQuran Cloud onto Ayah 1
  * of Surahs other than Al-Fatihah (1) and At-Tawbah (9), including
- * optional leading BOM (\uFEFF) or Rub el Hizb (۞) markers.
+ * optional leading BOM (\uFEFF), Rub el Hizb (۞), alif-wasla (ٱ) vs alif (ا),
+ * tatweel (ـ), and varying diacritics.
  */
 export function stripLeadingBismillah(textUthmani: string, surah: number, ayah: number): string {
   const normalized = textUthmani.replace(/^\uFEFF/, '').trim();
   if (surah === 1 || surah === 9 || ayah !== 1) return normalized;
+
   const cleaned = normalized
-    .replace(/^(?:۞\s*)?بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَٰنِ\s+ٱ?لرَّحِيمِ\s*/u, '')
-    .replace(/^(?:۞\s*)?بسم\s+الله\s+الرحمن\s+الرحيم\s*/u, '')
+    .replace(
+      /^(?:۞\s*)?ب[\u064B-\u065F\u0670\u0640]*س[\u064B-\u065F\u0670\u0640]*م[\u064B-\u065F\u0670\u0640]*\s+[اٱ][\u064B-\u065F\u0670\u0640]*ل[\u064B-\u065F\u0670\u0640]*ل[\u064B-\u065F\u0670\u0640]*ه[\u064B-\u065F\u0670\u0640]*\s+[اٱ][\u064B-\u065F\u0670\u0640]*ل[\u064B-\u065F\u0670\u0640]*ر[\u064B-\u065F\u0670\u0640]*ح[\u064B-\u065F\u0670\u0640]*م[\u064B-\u065F\u0670\u0640]*ن[\u064B-\u065F\u0670\u0640]*\s+[اٱ][\u064B-\u065F\u0670\u0640]*ل[\u064B-\u065F\u0670\u0640]*ر[\u064B-\u065F\u0670\u0640]*ح[\u064B-\u065F\u0670\u0640]*ي[\u064B-\u065F\u0670\u0640]*م[\u064B-\u065F\u0670\u0640]*\s*/u,
+      ''
+    )
     .trim();
   return cleaned.length > 0 ? cleaned : normalized;
 }

@@ -272,7 +272,7 @@ class QuranBoardSyncService : Service() {
                 android.app.DownloadManager.STATUS_RUNNING -> "running"
                 else -> "pending"
               }
-              "{\"status\":\"$statusStr\",\"pct\":$pct,\"downloadedBytes\":$dl,\"totalBytes\":$tot}"
+              org.json.JSONObject().put("status", statusStr).put("pct", pct).put("downloadedBytes", dl).put("totalBytes", tot).toString()
             } else "{}"
           }
         } catch (_: Exception) {

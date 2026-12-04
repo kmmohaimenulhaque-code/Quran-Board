@@ -838,7 +838,7 @@ test('v2.5.0 Android DownloadManager, dataSync Foreground Service & Fresh Notifi
 test('v2.5.0-patch Kotlin Escaped JSON, Cargo.toml Tauri Version Pins & Android Touch Scrolling', () => {
   const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
   assert.ok(!patchAnd.includes('"{"status"'), 'patch-android-updater.mjs must not have unescaped Kotlin JSON quotes');
-  assert.ok(patchAnd.includes('\\"status\\"'), 'patch-android-updater.mjs must escape JSON quotes for Kotlin');
+  assert.ok(patchAnd.includes('org.json.JSONObject().put("status", statusStr)'), 'patch-android-updater.mjs must build JSON via org.json.JSONObject');
 
   const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
   assert.ok(cargo.includes('version = "~2.12"') && cargo.includes('tauri-plugin-fs = "~2.7"'), 'Cargo.toml must pin tauri ~2.12 and tauri-plugin-fs ~2.7');

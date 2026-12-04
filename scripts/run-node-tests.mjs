@@ -874,19 +874,19 @@ test('v2.5.2 Auto-Scroll Fix (Wheel/TouchMove Only) & Android APK Asset Readines
   assert.ok(/^2\.[5-9]\./.test(pkg.version), 'package.json version must be >= 2.5.2');
 });
 
-test('v2.6.0 Top-Left Option 1 Translate Button, Translator Dropdown, WBW & Alternate-Line Translations', () => {
+test('v2.6.1 Top-Left Option 1 Translate Button, Standalone Dropdown, Strict Edition Isolation & Alternate-Line Translations', () => {
   const tr = fs.readFileSync(path.join(root, 'src/core/translations.ts'), 'utf8');
-  assert.ok(tr.includes("id: 'en.yusufali'") && tr.includes('loadSurahTranslation') && tr.includes('loadPageWbw'), 'translations.ts must include Yusuf Ali and offline-first Ayah + WBW loaders');
+  assert.ok(tr.includes("id: 'en.yusufali'") && tr.includes('loadSurahTranslation') && !tr.includes('loadPageWbw'), 'translations.ts must include Yusuf Ali and exclude WBW');
 
   const ch = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
   assert.ok(ch.includes('translate-round-btn') && ch.includes('translate-popover-portal') && ch.includes('getTranslatorsForLang'), 'Chassis.tsx must render Option 1 top-left translate button and portal translator dropdown');
 
   const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
-  assert.ok(rs.includes('wbw-word-stack') && rs.includes('ayah-translation-line'), 'RecitationSlate.tsx must render WBW stacks and alternate-line Ayah translations');
+  assert.ok(!rs.includes('wbw-word-stack') && rs.includes('ayah-translation-line'), 'RecitationSlate.tsx must render alternate-line Ayah translations without WBW');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
-  assert.ok(css.includes('.face-b.reading-mode .ayah-translation-line') && css.includes('.face-b.reading-mode .wbw-gloss'), 'Reading Mode must render translations in flat-PDF style');
+  assert.ok(css.includes('.face-b.reading-mode .ayah-translation-line') && !css.includes('.wbw-word-stack'), 'Reading Mode must render alternate-line translations in flat-PDF style without WBW');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.0', 'package.json version must be 2.6.0');
+  assert.strictEqual(pkg.version, '2.6.1', 'package.json version must be 2.6.1');
 });

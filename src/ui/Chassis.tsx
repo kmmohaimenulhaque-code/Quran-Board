@@ -147,7 +147,7 @@ export const Chassis: React.FC<ChassisProps> = ({
       ? createPortal(
           <div
             ref={trPopoverRef}
-            className={`lang-popover translate-popover-portal ${rtl ? 'rtl-ui' : ''}`}
+            className={`translate-popover-portal ${rtl ? 'rtl-ui' : ''}`}
             role="dialog"
             aria-label={trCopy.title}
             dir={rtl ? 'rtl' : 'ltr'}
@@ -156,20 +156,15 @@ export const Chassis: React.FC<ChassisProps> = ({
               top: `${trPopoverPos.top}px`
             }}
           >
-            <div className="tr-popover-head">{trCopy.title}</div>
-            <div className="tr-mode-row" role="group" aria-label={trCopy.title}>
-              {(['off', 'wbw', 'ayah', 'both'] as TranslationMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`tr-mode-pill ${translationMode === m ? 'active' : ''}`}
-                  onClick={() => {
-                    onSelectTranslationMode(m);
-                  }}
-                >
-                  {trCopy[m]}
-                </button>
-              ))}
+            <div className="tr-popover-head-row">
+              <span className="tr-popover-head">{trCopy.title}</span>
+              <button
+                type="button"
+                className={`settings-toggle ${translationMode === 'ayah' ? 'on' : ''}`}
+                onClick={() => onSelectTranslationMode(translationMode === 'ayah' ? 'off' : 'ayah')}
+              >
+                {translationMode === 'ayah' ? trCopy.on : trCopy.off}
+              </button>
             </div>
             <div className="tr-translators-label">{trCopy.translators}</div>
             <div className="tr-translators-list">
@@ -177,13 +172,11 @@ export const Chassis: React.FC<ChassisProps> = ({
                 <button
                   key={ed.id}
                   type="button"
-                  className={`lang-option ${activeTranslatorId === ed.id ? 'selected' : ''}`}
+                  className={`tr-translator-opt ${activeTranslatorId === ed.id ? 'selected' : ''}`}
                   dir={ed.rtl ? 'rtl' : 'ltr'}
                   onClick={() => {
                     onSelectTranslator(ed.id);
-                    if (translationMode === 'off') {
-                      onSelectTranslationMode('ayah');
-                    }
+                    onSelectTranslationMode('ayah');
                     setTrMenuOpen(false);
                   }}
                 >
@@ -272,8 +265,8 @@ export const Chassis: React.FC<ChassisProps> = ({
                 strokeLinejoin="round"
               />
             </svg>
-            {translationMode !== 'off' && (
-              <span className="translate-mode-badge">{trCopy[translationMode]}</span>
+            {translationMode === 'ayah' && (
+              <span className="translate-mode-badge">{trCopy.on}</span>
             )}
           </button>
         </div>

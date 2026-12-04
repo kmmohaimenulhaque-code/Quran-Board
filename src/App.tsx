@@ -32,7 +32,6 @@ import { loadSettings, saveSettings, type AppSettings } from './core/settings';
 import {
   getDefaultTranslatorForLang,
   getTranslatorById,
-  loadPageWbw,
   loadSurahTranslation,
   type TranslationMode
 } from './core/translations';
@@ -118,8 +117,7 @@ export const App: React.FC = () => {
   const [activeScopeVerses, setActiveScopeVerses] = useState<VerseEntry[]>(
     () => provider.getCachedPageVerses(useInstrumentStore.getState().page) ?? []
   );
-  const [ayahTranslations, setAyahTranslations] = useState<Record<string, string>>({});
-  const [wbwWords, setWbwWords] = useState<Record<string, string[]>>({});
+  const [translationsByEdition, setTranslationsByEdition] = useState<Record<string, Record<string, string>>>({});
 
   const clearWaqfTimer = useCallback(() => {
     if (waqfTimerRef.current !== null) {
@@ -693,11 +691,9 @@ export const App: React.FC = () => {
   const trRtl = Boolean(activeTranslatorMeta?.rtl ?? isRtlLanguage(lang));
 
   const handleCycleTranslationMode = useCallback(() => {
-    const order: TranslationMode[] = ['off', 'wbw', 'ayah', 'both'];
     playMechanicalClick();
     setSettings((prev) => {
-      const idx = order.indexOf(prev.translationMode);
-      const nextMode = order[(idx + 1) % order.length];
+      const nextMode: TranslationMode = prev.translationMode === 'off' ? 'ayah' : 'off';
       const next = { ...prev, translationMode: nextMode };
       saveSettings(next);
       return next;
@@ -705,47 +701,35 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const mode = settings.translationMode;
-    if (mode === 'off') return;
+    if (settings.translationMode !== 'ayah') return;
     let cancelled = false;
+    const editionSnapshot = activeTranslatorId;
 
     const surahsToLoad = new Set<number>();
-    const pagesToLoad = new Set<number>();
-
     if (settings.readingMode && readingPages.length > 0) {
       for (const blk of readingPages) {
-        pagesToLoad.add(blk.page);
         for (const v of blk.verses) surahsToLoad.add(v.surah);
       }
     } else {
-      pagesToLoad.add(store.page);
       for (const v of activeScopeVerses) surahsToLoad.add(v.surah);
       for (const b of store.bundles) {
         if (!b.isBismillah) surahsToLoad.add(b.surah);
       }
     }
 
-    if (mode === 'ayah' || mode === 'both') {
-      void Promise.all(
-        Array.from(surahsToLoad).map((s) => loadSurahTranslation(activeTranslatorId, s))
-      ).then((chunks) => {
-        if (cancelled) return;
-        const merged: Record<string, string> = {};
-        for (const c of chunks) Object.assign(merged, c);
-        setAyahTranslations((prev) => ({ ...prev, ...merged }));
-      });
-    }
+    if (surahsToLoad.size === 0) return;
 
-    if (mode === 'wbw' || mode === 'both') {
-      void Promise.all(
-        Array.from(pagesToLoad).map((p) => loadPageWbw(p, lang))
-      ).then((chunks) => {
-        if (cancelled) return;
-        const merged: Record<string, string[]> = {};
-        for (const c of chunks) Object.assign(merged, c);
-        setWbwWords((prev) => ({ ...prev, ...merged }));
-      });
-    }
+    void Promise.all(
+      Array.from(surahsToLoad).map((s) => loadSurahTranslation(editionSnapshot, s))
+    ).then((chunks) => {
+      if (cancelled) return;
+      const merged: Record<string, string> = {};
+      for (const c of chunks) Object.assign(merged, c);
+      setTranslationsByEdition((prev) => ({
+        ...prev,
+        [editionSnapshot]: { ...(prev[editionSnapshot] ?? {}), ...merged }
+      }));
+    });
 
     return () => {
       cancelled = true;
@@ -754,9 +738,7 @@ export const App: React.FC = () => {
     settings.translationMode,
     settings.readingMode,
     activeTranslatorId,
-    lang,
     readingPages,
-    store.page,
     store.bundles,
     activeScopeVerses
   ]);
@@ -1279,8 +1261,7 @@ export const App: React.FC = () => {
           strings={strings}
           translationMode={settings.translationMode}
           trRtl={trRtl}
-          ayahTranslations={ayahTranslations}
-          wbwWords={wbwWords}
+          ayahTranslations={translationsByEdition[activeTranslatorId] ?? {}}
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}
           onStepTextScale={handleStepTextScale}

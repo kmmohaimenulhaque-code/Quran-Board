@@ -2896,8 +2896,6 @@
       touch-action: pan-y !important;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      will-change: scroll-position;
-      transform: translateZ(0);
     }
 
     .slate-words-layer,
@@ -2906,7 +2904,7 @@
     }
 
 
-    /* v2.6.0 Top-Left Translate Button, Translator Dropdown, WBW & Alternate-Line Translations */
+    /* v2.6.1 Top-Left Translate Button, Standalone Dropdown Card & Alternate-Line Translations */
     .top-utility-bar {
       justify-content: space-between !important;
     }
@@ -2942,46 +2940,33 @@
     .translate-popover-portal {
       position: fixed !important;
       z-index: 2147483647 !important;
-      width: 224px;
-      padding: 10px;
+      width: 236px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #1A1D23 0%, #111318 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    .tr-popover-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
     .tr-popover-head {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.8);
-      padding: 0 2px;
-    }
-
-    .tr-mode-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
-
-    .tr-mode-pill {
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      color: rgba(203, 213, 225, 0.72);
-      border-radius: 7px;
-      padding: 5px 2px;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 9.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 130ms ease;
-    }
-
-    .tr-mode-pill.active {
-      background: rgba(255, 92, 53, 0.22);
-      border-color: rgba(255, 110, 68, 0.75);
-      color: #FF8A65;
+      color: #E2E8F0;
     }
 
     .tr-translators-label {
@@ -2989,56 +2974,43 @@
       font-size: 9.5px;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: rgba(148, 163, 184, 0.65);
-      padding: 2px 2px 0 2px;
+      color: rgba(148, 163, 184, 0.72);
     }
 
     .tr-translators-list {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      max-height: 180px;
+      gap: 4px;
+      max-height: 200px;
       overflow-y: auto;
     }
 
-    /* Word-by-Word interlinear stack */
-    .wbw-word-stack {
-      display: inline-flex !important;
-      flex-direction: column;
-      align-items: center;
-      vertical-align: top;
-      line-height: 1.15 !important;
-      margin: 2px 3px 4px 3px;
+    .tr-translator-opt {
+      width: 100%;
+      text-align: start;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.03);
+      color: rgba(226, 232, 240, 0.85);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 140ms ease;
     }
 
-    .wbw-ar {
-      display: block;
-      line-height: 1.35;
+    .tr-translator-opt:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
-    .wbw-gloss {
-      display: block;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 10px;
-      font-weight: 400;
-      line-height: 1.15;
-      letter-spacing: 0;
-      color: transparent;
-      max-width: 96px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: color 120ms ease-out;
+    .tr-translator-opt.selected {
+      background: rgba(255, 92, 53, 0.16);
+      border-color: rgba(255, 110, 68, 0.65);
+      color: #FF8A65;
     }
 
-    .word-token.revealed .wbw-gloss,
-    .word-token.active .wbw-gloss,
-    .face-b.reading-mode .wbw-gloss {
-      color: rgba(154, 218, 244, 0.86) !important;
-      opacity: 1 !important;
-    }
-
-    /* Alternate-line Ayah translation (green lines) */
+    /* Alternate-line Ayah translation locked cleanly to ruled rowHeight */
     .ayah-translation-line {
       display: block;
       width: 100%;
@@ -3048,13 +3020,14 @@
       letter-spacing: 0;
       text-align: start;
       color: transparent;
-      padding: 2px 4px 4px 4px;
+      padding: 0 4px;
+      margin: 0;
       transition: color 150ms ease-out;
       unicode-bidi: plaintext;
     }
 
     .ayah-translation-line.visible,
     .face-b.reading-mode .ayah-translation-line {
-      color: rgba(176, 226, 246, 0.88) !important;
+      color: rgba(176, 226, 246, 0.9) !important;
       opacity: 1 !important;
     }

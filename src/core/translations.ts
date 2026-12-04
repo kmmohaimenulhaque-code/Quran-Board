@@ -1,6 +1,6 @@
 import type { LangCode } from './i18n';
 
-export type TranslationMode = 'off' | 'wbw' | 'ayah' | 'both';
+export type TranslationMode = 'off' | 'ayah';
 
 export interface TranslatorEdition {
   id: string;
@@ -8,7 +8,7 @@ export interface TranslatorEdition {
   name: string;
   nativeName: string;
   rtl?: boolean;
-  source: 'alquran' | 'quranenc';
+  source: 'alquran';
 }
 
 export const TRANSLATOR_EDITIONS: readonly TranslatorEdition[] = [
@@ -22,7 +22,7 @@ export const TRANSLATOR_EDITIONS: readonly TranslatorEdition[] = [
   // Urdu
   { id: 'ur.jalandhry', lang: 'ur', name: 'Fateh Muhammad Jalandhari', nativeName: 'فتح محمد جالندھری', rtl: true, source: 'alquran' },
   { id: 'ur.maududi', lang: 'ur', name: 'Abul Ala Maududi', nativeName: 'ابوالاعلیٰ مودودی', rtl: true, source: 'alquran' },
-  // Arabic (Tafsir / Meanings)
+  // Arabic
   { id: 'ar.muyassar', lang: 'ar', name: 'Al-Muyassar', nativeName: 'التفسير الميسر', rtl: true, source: 'alquran' },
   { id: 'ar.jalalayn', lang: 'ar', name: 'Al-Jalalayn', nativeName: 'تفسير الجلالين', rtl: true, source: 'alquran' },
   // French
@@ -49,8 +49,7 @@ export const TRANSLATOR_EDITIONS: readonly TranslatorEdition[] = [
 ];
 
 export function getTranslatorsForLang(lang: LangCode): TranslatorEdition[] {
-  const list = TRANSLATOR_EDITIONS.filter((t) => t.lang === lang);
-  return list.length > 0 ? list : TRANSLATOR_EDITIONS.filter((t) => t.lang === 'en');
+  return TRANSLATOR_EDITIONS.filter((t) => t.lang === lang);
 }
 
 export function getDefaultTranslatorForLang(lang: LangCode): string {
@@ -64,26 +63,24 @@ export function getTranslatorById(id: string): TranslatorEdition | undefined {
 export interface TranslationUiCopy {
   title: string;
   off: string;
-  wbw: string;
-  ayah: string;
-  both: string;
+  on: string;
   translators: string;
 }
 
 const TR_COPY: Record<LangCode, TranslationUiCopy> = {
-  en: { title: 'Translation', off: 'OFF', wbw: 'WBW', ayah: 'AYAH', both: 'BOTH', translators: 'Translators' },
-  fr: { title: 'Traduction', off: 'OFF', wbw: 'MOT', ayah: 'VERSET', both: 'TOUT', translators: 'Traducteurs' },
-  ar: { title: 'الترجمة', off: 'إيقاف', wbw: 'كلمة', ayah: 'آية', both: 'الكل', translators: 'المترجمون' },
-  es: { title: 'Traducción', off: 'OFF', wbw: 'P/P', ayah: 'ALEYA', both: 'TODO', translators: 'Traductores' },
-  pt: { title: 'Tradução', off: 'OFF', wbw: 'P/P', ayah: 'VERSO', both: 'TUDO', translators: 'Tradutores' },
-  de: { title: 'Übersetzung', off: 'AUS', wbw: 'WORT', ayah: 'VERS', both: 'BEIDE', translators: 'Übersetzer' },
-  ru: { title: 'Перевод', off: 'ВЫКЛ', wbw: 'СЛОВО', ayah: 'АЯТ', both: 'ВСЁ', translators: 'Переводчики' },
-  zh: { title: '译文', off: '关', wbw: '逐词', ayah: '整节', both: '全部', translators: '译者' },
-  hi: { title: 'अनुवाद', off: 'बंद', wbw: 'शब्द', ayah: 'आयत', both: 'दोनों', translators: 'अनुवादक' },
-  ur: { title: 'ترجمہ', off: 'بند', wbw: 'لفظی', ayah: 'آیت', both: 'دونوں', translators: 'مترجمین' },
-  bn: { title: 'অনুবাদ', off: 'বন্ধ', wbw: 'শব্দে', ayah: 'আয়াত', both: 'উভয়', translators: 'অনুবাদক' },
-  id: { title: 'Terjemahan', off: 'MATI', wbw: 'KATA', ayah: 'AYAT', both: 'SEMUA', translators: 'Penerjemah' },
-  ja: { title: '翻訳', off: 'オフ', wbw: '逐語', ayah: '節', both: '両方', translators: '翻訳者' }
+  en: { title: 'Translation', off: 'OFF', on: 'ON', translators: 'Translators' },
+  fr: { title: 'Traduction', off: 'OFF', on: 'ACTIF', translators: 'Traducteurs' },
+  ar: { title: 'الترجمة', off: 'إيقاف', on: 'تفعيل', translators: 'المترجمون' },
+  es: { title: 'Traducción', off: 'OFF', on: 'ACTIVO', translators: 'Traductores' },
+  pt: { title: 'Tradução', off: 'OFF', on: 'ATIVO', translators: 'Tradutores' },
+  de: { title: 'Übersetzung', off: 'AUS', on: 'AN', translators: 'Übersetzer' },
+  ru: { title: 'Перевод', off: 'ВЫКЛ', on: 'ВКЛ', translators: 'Переводчики' },
+  zh: { title: '译文', off: '关', on: '开', translators: '译者' },
+  hi: { title: 'अनुवाद', off: 'बंद', on: 'चालू', translators: 'अनुवादक' },
+  ur: { title: 'ترجمہ', off: 'بند', on: 'چالو', translators: 'مترجمین' },
+  bn: { title: 'অনুবাদ', off: 'বন্ধ', on: 'চালু', translators: 'অনুবাদক' },
+  id: { title: 'Terjemahan', off: 'MATI', on: 'AKTIF', translators: 'Penerjemah' },
+  ja: { title: '翻訳', off: 'オフ', on: 'オン', translators: '翻訳者' }
 };
 
 export function getTranslationCopy(lang: LangCode): TranslationUiCopy {
@@ -91,12 +88,8 @@ export function getTranslationCopy(lang: LangCode): TranslationUiCopy {
 }
 
 const TR_STORAGE_PREFIX = 'quran-board-tr-surah-v1';
-const WBW_STORAGE_PREFIX = 'quran-board-wbw-page-v1';
-
 const memorySurahTrCache = new Map<string, Record<string, string>>();
-const memoryPageWbwCache = new Map<string, Record<string, string[]>>();
 const inFlightSurahTr = new Map<string, Promise<Record<string, string>>>();
-const inFlightPageWbw = new Map<string, Promise<Record<string, string[]>>>();
 
 export async function loadSurahTranslation(editionId: string, surah: number): Promise<Record<string, string>> {
   const key = `${editionId}:${surah}`;
@@ -118,7 +111,6 @@ export async function loadSurahTranslation(editionId: string, surah: number): Pr
   if (existing) return existing;
 
   const job = (async () => {
-    // 1. Try pre-bundled local static file if present
     try {
       const localRes = await fetch(`/translations/editions/${editionId}/${surah}.json`);
       if (localRes.ok) {
@@ -135,7 +127,6 @@ export async function loadSurahTranslation(editionId: string, surah: number): Pr
       // Fallback to network API
     }
 
-    // 2. Fetch from AlQuran.cloud API and persist offline
     try {
       const res = await fetch(`https://api.alquran.cloud/v1/surah/${surah}/${editionId}`, {
         signal: AbortSignal.timeout(9000)
@@ -171,88 +162,5 @@ export async function loadSurahTranslation(editionId: string, surah: number): Pr
     return await job;
   } finally {
     inFlightSurahTr.delete(key);
-  }
-}
-
-const QURAN_COM_WBW_LANGS = new Set<LangCode>(['en', 'ur', 'bn', 'id', 'hi', 'fr', 'de', 'ru']);
-
-export async function loadPageWbw(page: number, lang: LangCode): Promise<Record<string, string[]>> {
-  const wbwLang: LangCode = QURAN_COM_WBW_LANGS.has(lang) ? lang : 'en';
-  const key = `${wbwLang}:${page}`;
-  const mem = memoryPageWbwCache.get(key);
-  if (mem) return mem;
-
-  try {
-    const raw = localStorage.getItem(`${WBW_STORAGE_PREFIX}:${key}`);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Record<string, string[]>;
-      memoryPageWbwCache.set(key, parsed);
-      return parsed;
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-
-  const existing = inFlightPageWbw.get(key);
-  if (existing) return existing;
-
-  const job = (async () => {
-    // 1. Try pre-bundled local static file if present
-    try {
-      const localRes = await fetch(`/translations/wbw/${wbwLang}/${page}.json`);
-      if (localRes.ok) {
-        const localData = (await localRes.json()) as Record<string, string[]>;
-        memoryPageWbwCache.set(key, localData);
-        try {
-          localStorage.setItem(`${WBW_STORAGE_PREFIX}:${key}`, JSON.stringify(localData));
-        } catch {
-          // Ignore quota
-        }
-        return localData;
-      }
-    } catch {
-      // Fallback to Quran.com API v4
-    }
-
-    // 2. Fetch from Quran.com API v4 and persist offline
-    try {
-      const url = `https://api.quran.com/api/v4/verses/by_page/${page}?words=true&language=${wbwLang}&word_fields=text_uthmani`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
-      if (res.ok) {
-        const json = (await res.json()) as {
-          verses?: Array<{
-            verse_key?: string;
-            words?: Array<{ char_type_name?: string; translation?: { text?: string } }>;
-          }>;
-        };
-        const out: Record<string, string[]> = {};
-        for (const v of json.verses ?? []) {
-          if (!v.verse_key || !Array.isArray(v.words)) continue;
-          const glosses = v.words
-            .filter((w) => w.char_type_name === 'word')
-            .map((w) => (w.translation?.text ?? '').trim());
-          out[v.verse_key] = glosses;
-        }
-        if (Object.keys(out).length > 0) {
-          memoryPageWbwCache.set(key, out);
-          try {
-            localStorage.setItem(`${WBW_STORAGE_PREFIX}:${key}`, JSON.stringify(out));
-          } catch {
-            // Ignore quota
-          }
-          return out;
-        }
-      }
-    } catch {
-      // Offline or unreachable
-    }
-    return {};
-  })();
-
-  inFlightPageWbw.set(key, job);
-  try {
-    return await job;
-  } finally {
-    inFlightPageWbw.delete(key);
   }
 }

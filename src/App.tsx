@@ -771,9 +771,15 @@ export const App: React.FC = () => {
     }
   }, [justUpdatedVer]);
 
+  const lastNotifiedVerRef = useRef<string | null>(null);
+  const lastCheckAtRef = useRef<number>(0);
+
   useEffect(() => {
     if (!settings.autoCheckUpdates && !settings.autoUpdate) return;
-    const runCheck = () => {
+    const runCheck = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastCheckAtRef.current < 15000) return;
+      lastCheckAtRef.current = now;
       void checkForAppUpdate().then((res) => {
         if (!res) return;
         setUpdateInfo(res);
@@ -781,7 +787,8 @@ export const App: React.FC = () => {
           if (settings.autoUpdate && useInstrumentStore.getState().phase === 'IDLE' && autoTriggeredVerRef.current !== res.latestVersion) {
             autoTriggeredVerRef.current = res.latestVersion;
             void downloadAndInstallUpdate(res, setUpdateProgress);
-          } else {
+          } else if (lastNotifiedVerRef.current !== res.latestVersion) {
+            lastNotifiedVerRef.current = res.latestVersion;
             void playNotificationChime(settings.notifSound, settings.customNotifSoundDataUrl);
             if (settings.osNotifications) {
               const nCopy = getNotificationCopy(lang);
@@ -795,13 +802,23 @@ export const App: React.FC = () => {
         }
       });
     };
-    const t = window.setTimeout(runCheck, 1800);
-    window.addEventListener('online', runCheck);
+    const onFocusOrOnline = () => runCheck(false);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') runCheck(false);
+    };
+    const t = window.setTimeout(() => runCheck(true), 1800);
+    const interval = window.setInterval(() => runCheck(true), 180000);
+    window.addEventListener('online', onFocusOrOnline);
+    window.addEventListener('focus', onFocusOrOnline);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.clearTimeout(t);
-      window.removeEventListener('online', runCheck);
+      window.clearInterval(interval);
+      window.removeEventListener('online', onFocusOrOnline);
+      window.removeEventListener('focus', onFocusOrOnline);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [settings.autoCheckUpdates, settings.autoUpdate, settings.notifSound, settings.customNotifSoundDataUrl]);
+  }, [settings.autoCheckUpdates, settings.autoUpdate, settings.osNotifications, settings.notifSound, settings.customNotifSoundDataUrl, lang]);
 
   const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
     playMechanicalClick();

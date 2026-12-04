@@ -832,7 +832,7 @@ test('v2.5.0 Android DownloadManager, dataSync Foreground Service & Fresh Notifi
   assert.ok(wf.includes('Generate Fresh Desktop Icons'), 'Desktop CI must run npx tauri icon public/icons/icon-512.png');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.5.0', 'package.json version must be 2.5.0');
+  assert.ok(/^2\.[5-9]\./.test(pkg.version), 'package.json version must be >= 2.5.0');
 });
 
 test('v2.5.0-patch Kotlin Escaped JSON, Cargo.toml Tauri Version Pins & Android Touch Scrolling', () => {
@@ -846,4 +846,18 @@ test('v2.5.0-patch Kotlin Escaped JSON, Cargo.toml Tauri Version Pins & Android 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
   assert.ok(css.includes('touch-action: pan-y !important;') && css.includes('-webkit-overflow-scrolling: touch;'), 'styles.css must enable native Android touch-action pan-y scrolling');
   assert.ok(css.includes('min-height: 0;'), 'styles.css must set min-height: 0 on flex scroll containers');
+});
+
+test('v2.5.1 Periodic Cross-Platform Background Update Polling, CDN latest.json & Android JobScheduler', () => {
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes('GITHUB_LATEST_JSON') && upd.includes('inFlightUpdateCheck'), 'updater.ts must check rate-limit-free latest.json first and deduplicate in-flight checks');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('setInterval(() => runCheck(true), 180000)') && app.includes('visibilitychange') && app.includes('lastNotifiedVerRef'), 'App.tsx must poll every 3m, check on focus/visibilitychange, and deduplicate notifications');
+
+  const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(patchAnd.includes('QuranBoardUpdateJobService') && patchAnd.includes('BIND_JOB_SERVICE') && patchAnd.includes('scheduleBackgroundUpdateJob'), 'Android must schedule QuranBoardUpdateJobService for closed-app background update checks');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.5.1', 'package.json version must be 2.5.1');
 });

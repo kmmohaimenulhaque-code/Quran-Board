@@ -32,6 +32,10 @@ if (!manifest.includes('QuranBoardSyncService')) {
             android:name=".QuranBoardSyncService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <service
+            android:name=".QuranBoardUpdateJobService"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
     </application>`
   );
 }
@@ -166,7 +170,96 @@ class QuranBoardSyncService : Service() {
     'utf8'
   );
 
-  // Inject DownloadManager + SyncService + Notification bridge into MainActivity.kt
+    // Write QuranBoardUpdateJobService.kt (checks latest.json every 15m even when app is closed)
+  const updateJobPath = path.join(path.dirname(mainActPath), 'QuranBoardUpdateJobService.kt');
+  fs.writeFileSync(
+    updateJobPath,
+    `package ${pkgName}
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.job.JobParameters
+import android.app.job.JobService
+import android.content.Context
+import android.content.Intent
+import android.graphics.BitmapFactory
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+class QuranBoardUpdateJobService : JobService() {
+  private fun isNewerVersion(latest: String, current: String): Boolean {
+    val a = latest.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+    val b = current.trim().removePrefix("v").split(".").map { it.toIntOrNull() ?: 0 }
+    val len = maxOf(a.size, b.size, 3)
+    for (i in 0 until len) {
+      val av = a.getOrElse(i) { 0 }
+      val bv = b.getOrElse(i) { 0 }
+      if (av > bv) return true
+      if (av < bv) return false
+    }
+    return false
+  }
+
+  override fun onStartJob(params: JobParameters?): Boolean {
+    Thread {
+      try {
+        val conn = URL("https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json")
+          .openConnection() as HttpURLConnection
+        conn.connectTimeout = 6500
+        conn.readTimeout = 6500
+        conn.instanceFollowRedirects = true
+        if (conn.responseCode in 200..299) {
+          val body = conn.inputStream.bufferedReader().use { it.readText() }
+          val latest = JSONObject(body).optString("version", "").trim().removePrefix("v")
+          val current = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
+          val prefs = getSharedPreferences("quran_board_updater", Context.MODE_PRIVATE)
+          val lastNotified = prefs.getString("last_notified_ver", "") ?: ""
+          if (latest.isNotEmpty() && isNewerVersion(latest, current) && lastNotified != latest) {
+            prefs.edit().putString("last_notified_ver", latest).apply()
+            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && mgr.getNotificationChannel("quran_board_updates") == null) {
+              mgr.createNotificationChannel(
+                NotificationChannel("quran_board_updates", "Quran-Board Updates & Downloads", NotificationManager.IMPORTANCE_DEFAULT)
+              )
+            }
+            val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
+              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            val pi = if (launchIntent != null) {
+              PendingIntent.getActivity(this, 4402, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            } else null
+            val largeIcon = try { BitmapFactory.decodeResource(resources, applicationInfo.icon) } catch (_: Exception) { null }
+            val builder = NotificationCompat.Builder(this, "quran_board_updates")
+              .setSmallIcon(applicationInfo.icon)
+              .setContentTitle("Quran-Board v$latest")
+              .setContentText("v$latest")
+              .setAutoCancel(true)
+              .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            if (largeIcon != null) builder.setLargeIcon(largeIcon)
+            if (pi != null) builder.setContentIntent(pi)
+            mgr.notify(4402, builder.build())
+          }
+        }
+        conn.disconnect()
+      } catch (_: Exception) {
+      } finally {
+        jobFinished(params, false)
+      }
+    }.start()
+    return true
+  }
+
+  override fun onStopJob(params: JobParameters?): Boolean = true
+}
+`,
+    'utf8'
+  );
+
+// Inject DownloadManager + SyncService + Notification bridge into MainActivity.kt
   let kt = fs.readFileSync(mainActPath, 'utf8');
   if (!kt.includes('startBackgroundApkUpdate')) {
     const bridgeMethod = `
@@ -230,11 +323,24 @@ class QuranBoardSyncService : Service() {
     }
   }
 
+  private fun scheduleBackgroundUpdateJob() {
+    try {
+      val js = getSystemService(android.content.Context.JOB_SCHEDULER_SERVICE) as android.app.job.JobScheduler
+      val comp = android.content.ComponentName(this, QuranBoardUpdateJobService::class.java)
+      val info = android.app.job.JobInfo.Builder(4402, comp)
+        .setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY)
+        .setPeriodic(15L * 60L * 1000L)
+        .build()
+      js.schedule(info)
+    } catch (_: Exception) {}
+  }
+
   override fun onWebViewCreate(webView: android.webkit.WebView) {
     super.onWebViewCreate(webView)
     ensureNotificationChannel()
     askNotificationPermissionIfNeeded()
     registerDownloadCompleteReceiver()
+    scheduleBackgroundUpdateJob()
     webView.addJavascriptInterface(object {
       @android.webkit.JavascriptInterface
       fun startBackgroundApkUpdate(url: String, title: String, desc: String): String {

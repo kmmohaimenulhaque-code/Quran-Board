@@ -1,6 +1,10 @@
-export const APP_VERSION = '2.5.0';
+export const APP_VERSION = '2.5.1';
 export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
+const GITHUB_LATEST_JSON = 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
+const RELEASE_DOWNLOAD_BASE = 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download';
+
+let inFlightUpdateCheck: Promise<UpdateInfo | null> | null = null;
 
 export type RuntimePlatform = 'desktop' | 'android' | 'ios' | 'web';
 
@@ -76,68 +80,139 @@ interface GithubReleaseResponse {
   assets?: GithubAsset[];
 }
 
+function deterministicAssetForPlatform(latest: string, platform: RuntimePlatform): { url: string | null; name: string | null } {
+  const tag = `v${latest}`;
+  if (platform === 'android') {
+    const name = `Quran-Board-android-universal-${tag}.apk`;
+    return { url: `${RELEASE_DOWNLOAD_BASE}/${tag}/${name}`, name };
+  }
+  if (platform === 'ios') {
+    const name = `Quran-Board-ios-unsigned-${tag}.ipa`;
+    return { url: `${RELEASE_DOWNLOAD_BASE}/${tag}/${name}`, name };
+  }
+  return { url: null, name: null };
+}
+
 export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
-  const platform = detectRuntimePlatform();
+  if (inFlightUpdateCheck) return inFlightUpdateCheck;
 
-  if (platform === 'desktop') {
+  inFlightUpdateCheck = (async () => {
+    const platform = detectRuntimePlatform();
+
+    if (platform === 'desktop') {
+      try {
+        const mod = await import('@tauri-apps/plugin-updater');
+        const update = await mod.check();
+        if (update && update.available) {
+          return {
+            available: true,
+            currentVersion: APP_VERSION,
+            latestVersion: normalizeVersion(update.version),
+            notes: update.body ?? '',
+            releaseUrl: 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest',
+            assetUrl: null,
+            assetName: null,
+            platform: 'desktop',
+            tauriUpdateHandle: update
+          };
+        }
+      } catch {
+        // Fallback to rate-limit-free latest.json CDN check
+      }
+    }
+
+    // 1. Rate-limit-free GitHub Release CDN latest.json (avoids 60 req/hr IP cap during background polling)
+    let cdnLatest = '';
+    let cdnNotes = '';
     try {
-      const mod = await import('@tauri-apps/plugin-updater');
-      const update = await mod.check();
-      if (update && update.available) {
-        return {
-          available: true,
-          currentVersion: APP_VERSION,
-          latestVersion: normalizeVersion(update.version),
-          notes: update.body ?? '',
-          releaseUrl: 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest',
-          assetUrl: null,
-          assetName: null,
-          platform: 'desktop',
-          tauriUpdateHandle: update
-        };
+      const cdnRes = await fetch(GITHUB_LATEST_JSON, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(6500)
+      });
+      if (cdnRes.ok) {
+        const cdnData = (await cdnRes.json()) as { version?: string; notes?: string };
+        cdnLatest = normalizeVersion(cdnData.version ?? '');
+        cdnNotes = (cdnData.notes ?? '').slice(0, 220);
+        if (cdnLatest && compareSemver(cdnLatest, APP_VERSION) <= 0) {
+          return {
+            available: false,
+            currentVersion: APP_VERSION,
+            latestVersion: cdnLatest,
+            notes: cdnNotes,
+            releaseUrl: 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest',
+            assetUrl: null,
+            assetName: null,
+            platform
+          };
+        }
       }
     } catch {
-      // Fallback to GitHub Releases API check
+      // Fallback to GitHub Releases API below
     }
-  }
+
+    // 2. Only hit GitHub Releases API when a newer version is detected or CDN manifest was unavailable
+    try {
+      const res = await fetch(GITHUB_LATEST_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: AbortSignal.timeout(6500)
+      });
+      if (res.ok) {
+        const data = (await res.json()) as GithubReleaseResponse;
+        const latest = normalizeVersion(data.tag_name ?? '');
+        if (latest) {
+          const available = compareSemver(latest, APP_VERSION) > 0;
+          const assets = Array.isArray(data.assets) ? data.assets : [];
+
+          let picked: GithubAsset | undefined;
+          if (platform === 'android') {
+            picked = assets.find((a) => a.name?.endsWith('.apk'));
+          } else if (platform === 'ios') {
+            picked = assets.find((a) => a.name?.endsWith('.ipa'));
+          } else if (platform === 'desktop') {
+            const ua = navigator.userAgent || '';
+            if (/Win/i.test(ua)) picked = assets.find((a) => a.name?.endsWith('.exe') || a.name?.endsWith('.msi'));
+            else if (/Mac/i.test(ua)) picked = assets.find((a) => a.name?.endsWith('.dmg'));
+            else picked = assets.find((a) => a.name?.endsWith('.AppImage'));
+          }
+
+          return {
+            available,
+            currentVersion: APP_VERSION,
+            latestVersion: latest,
+            notes: (data.body ?? '').slice(0, 220),
+            releaseUrl: data.html_url || 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest',
+            assetUrl: picked?.browser_download_url ?? null,
+            assetName: picked?.name ?? null,
+            platform
+          };
+        }
+      }
+    } catch {
+      // Fall through to deterministic CDN fallback if cdnLatest was newer
+    }
+
+    if (cdnLatest && compareSemver(cdnLatest, APP_VERSION) > 0) {
+      const det = deterministicAssetForPlatform(cdnLatest, platform);
+      return {
+        available: true,
+        currentVersion: APP_VERSION,
+        latestVersion: cdnLatest,
+        notes: cdnNotes,
+        releaseUrl: `${RELEASE_DOWNLOAD_BASE.replace('/download', '')}/tag/v${cdnLatest}`,
+        assetUrl: det.url,
+        assetName: det.name,
+        platform
+      };
+    }
+
+    return null;
+  })();
 
   try {
-    const res = await fetch(GITHUB_LATEST_API, {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: AbortSignal.timeout(6500)
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as GithubReleaseResponse;
-    const latest = normalizeVersion(data.tag_name ?? '');
-    if (!latest) return null;
-    const available = compareSemver(latest, APP_VERSION) > 0;
-    const assets = Array.isArray(data.assets) ? data.assets : [];
-
-    let picked: GithubAsset | undefined;
-    if (platform === 'android') {
-      picked = assets.find((a) => a.name?.endsWith('.apk'));
-    } else if (platform === 'ios') {
-      picked = assets.find((a) => a.name?.endsWith('.ipa'));
-    } else if (platform === 'desktop') {
-      const ua = navigator.userAgent || '';
-      if (/Win/i.test(ua)) picked = assets.find((a) => a.name?.endsWith('.exe') || a.name?.endsWith('.msi'));
-      else if (/Mac/i.test(ua)) picked = assets.find((a) => a.name?.endsWith('.dmg'));
-      else picked = assets.find((a) => a.name?.endsWith('.AppImage'));
-    }
-
-    return {
-      available,
-      currentVersion: APP_VERSION,
-      latestVersion: latest,
-      notes: (data.body ?? '').slice(0, 220),
-      releaseUrl: data.html_url || 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest',
-      assetUrl: picked?.browser_download_url ?? null,
-      assetName: picked?.name ?? null,
-      platform
-    };
-  } catch {
-    return null;
+    return await inFlightUpdateCheck;
+  } finally {
+    inFlightUpdateCheck = null;
   }
 }
 

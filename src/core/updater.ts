@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.5.2';
+export const APP_VERSION = '2.6.0';
 export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
 const GITHUB_LATEST_JSON = 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';

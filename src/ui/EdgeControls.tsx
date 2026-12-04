@@ -21,6 +21,7 @@ interface EdgeControlsProps {
   onStepSpeed: (delta: 1 | -1) => void;
   onToggleMute: () => void;
   onToggleReadingMode: () => void;
+  onCycleTranslationMode?: () => void;
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -51,7 +52,8 @@ export function useEdgeKeyboardShortcuts({
   onStepAyah,
   onStepSpeed,
   onToggleMute,
-  onToggleReadingMode
+  onToggleReadingMode,
+  onCycleTranslationMode
 }: EdgeControlsProps): void {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -170,6 +172,7 @@ export function useEdgeKeyboardShortcuts({
     onStepAyah,
     onStepSpeed,
     onToggleMute,
-    onToggleReadingMode
+    onToggleReadingMode,
+    onCycleTranslationMode
   ]);
 }

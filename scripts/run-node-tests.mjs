@@ -871,5 +871,22 @@ test('v2.5.2 Auto-Scroll Fix (Wheel/TouchMove Only) & Android APK Asset Readines
   assert.ok(upd.includes("const assetReady = platform === 'android' ? Boolean(picked?.browser_download_url) : true") && upd.includes("APK asset not published yet"), 'Android updater must require published .apk asset before showing Update Now or falling back to browser');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.5.2', 'package.json version must be 2.5.2');
+  assert.ok(/^2\.[5-9]\./.test(pkg.version), 'package.json version must be >= 2.5.2');
+});
+
+test('v2.6.0 Top-Left Option 1 Translate Button, Translator Dropdown, WBW & Alternate-Line Translations', () => {
+  const tr = fs.readFileSync(path.join(root, 'src/core/translations.ts'), 'utf8');
+  assert.ok(tr.includes("id: 'en.yusufali'") && tr.includes('loadSurahTranslation') && tr.includes('loadPageWbw'), 'translations.ts must include Yusuf Ali and offline-first Ayah + WBW loaders');
+
+  const ch = fs.readFileSync(path.join(root, 'src/ui/Chassis.tsx'), 'utf8');
+  assert.ok(ch.includes('translate-round-btn') && ch.includes('translate-popover-portal') && ch.includes('getTranslatorsForLang'), 'Chassis.tsx must render Option 1 top-left translate button and portal translator dropdown');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('wbw-word-stack') && rs.includes('ayah-translation-line'), 'RecitationSlate.tsx must render WBW stacks and alternate-line Ayah translations');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.face-b.reading-mode .ayah-translation-line') && css.includes('.face-b.reading-mode .wbw-gloss'), 'Reading Mode must render translations in flat-PDF style');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.6.0', 'package.json version must be 2.6.0');
 });

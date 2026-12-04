@@ -1,3 +1,6 @@
+import type { LangCode } from './i18n';
+import type { TranslationMode } from './translations';
+
 export type NotifSoundId = 'off' | 'soft-chime' | 'crystal-bell' | 'warm-wood' | 'custom';
 
 export interface AppSettings {
@@ -9,6 +12,8 @@ export interface AppSettings {
   readingMode: boolean;
   notifSound: NotifSoundId;
   customNotifSoundDataUrl: string | null;
+  translationMode: TranslationMode;
+  translationEditions: Partial<Record<LangCode, string>>;
 }
 
 export const SETTINGS_STORAGE_KEY = 'quran-board-settings-v1';
@@ -21,10 +26,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
   osNotifications: true,
   readingMode: false,
   notifSound: 'soft-chime',
-  customNotifSoundDataUrl: null
+  customNotifSoundDataUrl: null,
+  translationMode: 'off',
+  translationEditions: {}
 };
 
 const VALID_SOUNDS = new Set<NotifSoundId>(['off', 'soft-chime', 'crystal-bell', 'warm-wood', 'custom']);
+const VALID_TR_MODES = new Set<TranslationMode>(['off', 'wbw', 'ayah', 'both']);
 
 export function loadSettings(): AppSettings {
   try {
@@ -39,7 +47,9 @@ export function loadSettings(): AppSettings {
       osNotifications: typeof parsed.osNotifications === 'boolean' ? parsed.osNotifications : true,
       readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false,
       notifSound: parsed.notifSound && VALID_SOUNDS.has(parsed.notifSound) ? parsed.notifSound : 'soft-chime',
-      customNotifSoundDataUrl: typeof parsed.customNotifSoundDataUrl === 'string' ? parsed.customNotifSoundDataUrl : null
+      customNotifSoundDataUrl: typeof parsed.customNotifSoundDataUrl === 'string' ? parsed.customNotifSoundDataUrl : null,
+      translationMode: parsed.translationMode && VALID_TR_MODES.has(parsed.translationMode) ? parsed.translationMode : 'off',
+      translationEditions: parsed.translationEditions && typeof parsed.translationEditions === 'object' ? parsed.translationEditions : {}
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

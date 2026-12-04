@@ -29,6 +29,13 @@ import { BookmarkPopup, type BookmarkTapTarget } from './ui/BookmarkPopup';
 import { NotificationDrawer } from './ui/NotificationDrawer';
 import { SettingsDrawer } from './ui/SettingsDrawer';
 import { loadSettings, saveSettings, type AppSettings } from './core/settings';
+import {
+  getDefaultTranslatorForLang,
+  getTranslatorById,
+  loadPageWbw,
+  loadSurahTranslation,
+  type TranslationMode
+} from './core/translations';
 import { loadReadNotificationIds, saveReadNotificationIds, type AppNotification } from './core/notifications';
 import { APP_VERSION, checkForAppUpdate, checkPostUpdateNotice, downloadAndInstallUpdate, type UpdateInfo, type UpdateProgress } from './core/updater';
 import { getBookmarkCopy, getNotificationCopy, getUpdateSoundFeedCopy } from './core/i18n';
@@ -111,6 +118,8 @@ export const App: React.FC = () => {
   const [activeScopeVerses, setActiveScopeVerses] = useState<VerseEntry[]>(
     () => provider.getCachedPageVerses(useInstrumentStore.getState().page) ?? []
   );
+  const [ayahTranslations, setAyahTranslations] = useState<Record<string, string>>({});
+  const [wbwWords, setWbwWords] = useState<Record<string, string[]>>({});
 
   const clearWaqfTimer = useCallback(() => {
     if (waqfTimerRef.current !== null) {
@@ -679,6 +688,79 @@ export const App: React.FC = () => {
   }, []);
 
 
+  const activeTranslatorId = settings.translationEditions[lang] ?? getDefaultTranslatorForLang(lang);
+  const activeTranslatorMeta = getTranslatorById(activeTranslatorId);
+  const trRtl = Boolean(activeTranslatorMeta?.rtl ?? isRtlLanguage(lang));
+
+  const handleCycleTranslationMode = useCallback(() => {
+    const order: TranslationMode[] = ['off', 'wbw', 'ayah', 'both'];
+    playMechanicalClick();
+    setSettings((prev) => {
+      const idx = order.indexOf(prev.translationMode);
+      const nextMode = order[(idx + 1) % order.length];
+      const next = { ...prev, translationMode: nextMode };
+      saveSettings(next);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const mode = settings.translationMode;
+    if (mode === 'off') return;
+    let cancelled = false;
+
+    const surahsToLoad = new Set<number>();
+    const pagesToLoad = new Set<number>();
+
+    if (settings.readingMode && readingPages.length > 0) {
+      for (const blk of readingPages) {
+        pagesToLoad.add(blk.page);
+        for (const v of blk.verses) surahsToLoad.add(v.surah);
+      }
+    } else {
+      pagesToLoad.add(store.page);
+      for (const v of activeScopeVerses) surahsToLoad.add(v.surah);
+      for (const b of store.bundles) {
+        if (!b.isBismillah) surahsToLoad.add(b.surah);
+      }
+    }
+
+    if (mode === 'ayah' || mode === 'both') {
+      void Promise.all(
+        Array.from(surahsToLoad).map((s) => loadSurahTranslation(activeTranslatorId, s))
+      ).then((chunks) => {
+        if (cancelled) return;
+        const merged: Record<string, string> = {};
+        for (const c of chunks) Object.assign(merged, c);
+        setAyahTranslations((prev) => ({ ...prev, ...merged }));
+      });
+    }
+
+    if (mode === 'wbw' || mode === 'both') {
+      void Promise.all(
+        Array.from(pagesToLoad).map((p) => loadPageWbw(p, lang))
+      ).then((chunks) => {
+        if (cancelled) return;
+        const merged: Record<string, string[]> = {};
+        for (const c of chunks) Object.assign(merged, c);
+        setWbwWords((prev) => ({ ...prev, ...merged }));
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    settings.translationMode,
+    settings.readingMode,
+    activeTranslatorId,
+    lang,
+    readingPages,
+    store.page,
+    store.bundles,
+    activeScopeVerses
+  ]);
+
   useEdgeKeyboardShortcuts({
     phase: store.phase,
     flipped,
@@ -696,7 +778,8 @@ export const App: React.FC = () => {
     onStepAyah: handleStepAyah,
     onStepSpeed: handleStepSpeed,
     onToggleMute: handleToggleMute,
-    onToggleReadingMode: handleToggleReadingMode
+    onToggleReadingMode: handleToggleReadingMode,
+    onCycleTranslationMode: handleCycleTranslationMode
   });
 
   const handleTapAyahForBookmark = useCallback((target: BookmarkTapTarget) => {
@@ -985,6 +1068,16 @@ export const App: React.FC = () => {
         onToggleNotifications={() => handleToggleDrawer('notifications')}
         onToggleSettings={() => handleToggleDrawer('settings')}
         unreadNotifCount={unreadNotifCount}
+        translationMode={settings.translationMode}
+        activeTranslatorId={activeTranslatorId}
+        onSelectTranslationMode={(mode) => {
+          handleUpdateSettings({ translationMode: mode });
+        }}
+        onSelectTranslator={(editionId) => {
+          handleUpdateSettings({
+            translationEditions: { ...settings.translationEditions, [lang]: editionId }
+          });
+        }}
         onEdgePressStart={() => {
           didLongPress.current = false;
           if (store.phase !== 'IDLE') {
@@ -1156,6 +1249,10 @@ export const App: React.FC = () => {
           localMp3Loaded={Boolean(localMp3Url)}
           lang={lang}
           strings={strings}
+          translationMode={settings.translationMode}
+          trRtl={trRtl}
+          ayahTranslations={ayahTranslations}
+          wbwWords={wbwWords}
           onSelectRow={setActiveRow}
           onStepReciter={handleStepReciter}
           onStepPage={handleStepPage}

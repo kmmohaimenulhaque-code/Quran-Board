@@ -3,6 +3,7 @@ import type { AyahBundle, PlaybackPhase, VerseEntry } from '../core/types';
 import surahsJson from '../assets/data/surahs-114.json';
 import { BISMILLAH_TEXT, stripLeadingBismillah } from '../core/bismillah';
 import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
+import type { TranslationMode } from '../core/translations';
 import {
   formatLocalizedDigits,
   getReadingModeCopy,
@@ -71,7 +72,11 @@ interface ReadingPageSectionProps {
   showDivider: boolean;
   dividerLabel: string;
   rtl: boolean;
+  trRtl: boolean;
   rowHeight: number;
+  translationMode: TranslationMode;
+  ayahTranslations: Record<string, string>;
+  wbwWords: Record<string, string[]>;
   bundles: AyahBundle[];
   activeBundleIndexByKey: Map<string, number>;
   currentAyahIdx: number;
@@ -85,13 +90,20 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
     showDivider,
     dividerLabel,
     rtl,
+    trRtl,
     rowHeight,
+    translationMode,
+    ayahTranslations,
+    wbwWords,
     bundles,
     activeBundleIndexByKey,
     currentAyahIdx,
     activeWordIndex,
     activeWordRef
-  }) => (
+  }) => {
+    const showWbw = translationMode === 'wbw' || translationMode === 'both';
+    const showAyahTr = translationMode === 'ayah' || translationMode === 'both';
+    return (
     <div className="reading-page-section" data-reading-page={block.page}>
       {showDivider && (
         <div className="reading-page-divider" dir={rtl ? 'rtl' : 'ltr'}>
@@ -135,6 +147,8 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                 } else if (isActive) {
                   cls += ' active';
                 }
+                const gloss = showWbw ? wbwWords[v.verseKey]?.[w.wordIndex] : undefined;
+                if (showWbw) cls += ' wbw-word-stack';
                 return (
                   <React.Fragment key={`${v.verseKey}-${w.wordIndex}`}>
                     <span
@@ -144,7 +158,14 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                       data-ayah-num={v.ayah}
                       data-page-num={block.page}
                     >
-                      {w.textUthmani}
+                      {showWbw ? (
+                        <>
+                          <span className="wbw-ar">{w.textUthmani}</span>
+                          <span className="wbw-gloss">{gloss || ' '}</span>
+                        </>
+                      ) : (
+                        w.textUthmani
+                      )}
                     </span>{' '}
                   </React.Fragment>
                 );
@@ -157,6 +178,15 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
               >
                 ﴿{toArabicDigits(v.ayah)}﴾
               </span>{' '}
+              {showAyahTr && ayahTranslations[v.verseKey] && (
+                <div
+                  className={`ayah-translation-line ${bIdx !== undefined && bIdx <= currentAyahIdx ? 'visible' : ''}`}
+                  dir={trRtl ? 'rtl' : 'ltr'}
+                  style={{ lineHeight: `${rowHeight.toFixed(2)}px` }}
+                >
+                  {ayahTranslations[v.verseKey]}
+                </div>
+              )}
             </React.Fragment>
           );
         }
@@ -178,14 +208,33 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                 <span className="word-token reading-static-verse">{BISMILLAH_TEXT}</span>
               </div>
             )}
-            <span
-              className="word-token reading-static-verse"
-              data-surah-id={v.surah}
-              data-ayah-num={v.ayah}
-              data-page-num={block.page}
-            >
-              {cleanStaticText}
-            </span>{' '}
+            {showWbw ? (
+              cleanStaticText.split(/\s+/).filter(Boolean).map((tok, wIdx) => {
+                const gloss = wbwWords[v.verseKey]?.[wIdx];
+                return (
+                  <React.Fragment key={`${v.verseKey}-sw-${wIdx}`}>
+                    <span
+                      className="word-token reading-static-verse wbw-word-stack"
+                      data-surah-id={v.surah}
+                      data-ayah-num={v.ayah}
+                      data-page-num={block.page}
+                    >
+                      <span className="wbw-ar">{tok}</span>
+                      <span className="wbw-gloss">{gloss || ' '}</span>
+                    </span>{' '}
+                  </React.Fragment>
+                );
+              })
+            ) : (
+              <span
+                className="word-token reading-static-verse"
+                data-surah-id={v.surah}
+                data-ayah-num={v.ayah}
+                data-page-num={block.page}
+              >
+                {cleanStaticText}
+              </span>
+            )}{' '}
             <span
               className="ayah-medallion"
               data-surah-id={v.surah}
@@ -194,13 +243,31 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
             >
               ﴿{toArabicDigits(v.ayah)}﴾
             </span>{' '}
+            {showAyahTr && ayahTranslations[v.verseKey] && (
+              <div
+                className="ayah-translation-line visible"
+                dir={trRtl ? 'rtl' : 'ltr'}
+                style={{ lineHeight: `${rowHeight.toFixed(2)}px` }}
+              >
+                {ayahTranslations[v.verseKey]}
+              </div>
+            )}
           </React.Fragment>
         );
       })}
     </div>
-  ),
+    );
+  },
   (prev, next) => {
-    if (prev.block !== next.block || prev.dividerLabel !== next.dividerLabel || prev.showDivider !== next.showDivider) {
+    if (
+      prev.block !== next.block ||
+      prev.dividerLabel !== next.dividerLabel ||
+      prev.showDivider !== next.showDivider ||
+      prev.translationMode !== next.translationMode ||
+      prev.trRtl !== next.trRtl ||
+      prev.ayahTranslations !== next.ayahTranslations ||
+      prev.wbwWords !== next.wbwWords
+    ) {
       return false;
     }
     const prevHasActive = prev.block.verses.some((v) => prev.activeBundleIndexByKey.has(`${v.surah}:${v.ayah}`));
@@ -230,6 +297,10 @@ interface RecitationSlateProps {
   textScale: number;
   lang: LangCode;
   strings: UiStrings;
+  translationMode: TranslationMode;
+  trRtl: boolean;
+  ayahTranslations: Record<string, string>;
+  wbwWords: Record<string, string[]>;
   onCycleSpeed: () => void;
   onCycleLines: () => void;
   onStepTextScale: (delta: 1 | -1) => void;
@@ -257,6 +328,10 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   textScale,
   lang,
   strings,
+  translationMode,
+  trRtl,
+  ayahTranslations,
+  wbwWords,
   onCycleSpeed,
   onCycleLines,
   onStepTextScale,
@@ -598,7 +673,11 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                     showDivider={pIdx > 0}
                     dividerLabel={dividerLabel}
                     rtl={isRtlLanguage(lang)}
+                    trRtl={trRtl}
                     rowHeight={rowHeight}
+                    translationMode={translationMode}
+                    ayahTranslations={ayahTranslations}
+                    wbwWords={wbwWords}
                     bundles={bundles}
                     activeBundleIndexByKey={activeBundleIndexByKey}
                     currentAyahIdx={currentAyahIdx}
@@ -613,6 +692,8 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                   aIdx < currentAyahIdx ||
                   (aIdx === currentAyahIdx && activeWordIndex >= bundle.words.length);
 
+                const showWbw = (translationMode === 'wbw' || translationMode === 'both') && !bundle.isBismillah;
+                const showAyahTr = (translationMode === 'ayah' || translationMode === 'both') && !bundle.isBismillah;
                 const wordNodes = bundle.words.map((w) => {
                   const isActive = aIdx === currentAyahIdx && w.wordIndex === activeWordIndex;
                   let cls = 'word-token';
@@ -624,6 +705,8 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                   } else if (isActive) {
                     cls += ' active';
                   }
+                  const gloss = showWbw ? wbwWords[bundle.verseKey]?.[w.wordIndex] : undefined;
+                  if (showWbw) cls += ' wbw-word-stack';
                   return (
                     <React.Fragment key={`${bundle.verseKey}-${w.wordIndex}`}>
                       <span
@@ -633,7 +716,14 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                         data-ayah-num={bundle.isBismillah ? undefined : bundle.ayah}
                         data-page-num={bundle.isBismillah ? undefined : currentPage}
                       >
-                        {w.textUthmani}
+                        {showWbw ? (
+                          <>
+                            <span className="wbw-ar">{w.textUthmani}</span>
+                            <span className="wbw-gloss">{gloss || ' '}</span>
+                          </>
+                        ) : (
+                          w.textUthmani
+                        )}
                       </span>{' '}
                     </React.Fragment>
                   );
@@ -669,6 +759,15 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                     >
                       ﴿{toArabicDigits(bundle.ayah)}﴾
                     </span>{' '}
+                    {showAyahTr && ayahTranslations[bundle.verseKey] && (
+                      <div
+                        className={`ayah-translation-line ${aIdx <= currentAyahIdx ? 'visible' : ''}`}
+                        dir={trRtl ? 'rtl' : 'ltr'}
+                        style={{ lineHeight: `${rowHeight.toFixed(2)}px` }}
+                      >
+                        {ayahTranslations[bundle.verseKey]}
+                      </div>
+                    )}
                   </React.Fragment>
                 );
               })

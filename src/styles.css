@@ -2904,3 +2904,157 @@
     .reading-page-section {
       touch-action: pan-y;
     }
+
+
+    /* v2.6.0 Top-Left Translate Button, Translator Dropdown, WBW & Alternate-Line Translations */
+    .top-utility-bar {
+      justify-content: space-between !important;
+    }
+
+    .top-utility-left,
+    .top-utility-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .translate-round-btn {
+      position: relative;
+    }
+
+    .translate-mode-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -5px;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: #FF5C35;
+      color: #0B0D10;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+
+    .translate-popover-portal {
+      position: fixed !important;
+      z-index: 2147483647 !important;
+      width: 224px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tr-popover-head {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.8);
+      padding: 0 2px;
+    }
+
+    .tr-mode-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .tr-mode-pill {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(203, 213, 225, 0.72);
+      border-radius: 7px;
+      padding: 5px 2px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 130ms ease;
+    }
+
+    .tr-mode-pill.active {
+      background: rgba(255, 92, 53, 0.22);
+      border-color: rgba(255, 110, 68, 0.75);
+      color: #FF8A65;
+    }
+
+    .tr-translators-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: rgba(148, 163, 184, 0.65);
+      padding: 2px 2px 0 2px;
+    }
+
+    .tr-translators-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* Word-by-Word interlinear stack */
+    .wbw-word-stack {
+      display: inline-flex !important;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: top;
+      line-height: 1.15 !important;
+      margin: 2px 3px 4px 3px;
+    }
+
+    .wbw-ar {
+      display: block;
+      line-height: 1.35;
+    }
+
+    .wbw-gloss {
+      display: block;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: 0;
+      color: transparent;
+      max-width: 96px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 120ms ease-out;
+    }
+
+    .word-token.revealed .wbw-gloss,
+    .word-token.active .wbw-gloss,
+    .face-b.reading-mode .wbw-gloss {
+      color: rgba(154, 218, 244, 0.86) !important;
+      opacity: 1 !important;
+    }
+
+    /* Alternate-line Ayah translation (green lines) */
+    .ayah-translation-line {
+      display: block;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(12px, 2.7vw, 14px);
+      font-weight: 400;
+      letter-spacing: 0;
+      text-align: start;
+      color: transparent;
+      padding: 2px 4px 4px 4px;
+      transition: color 150ms ease-out;
+      unicode-bidi: plaintext;
+    }
+
+    .ayah-translation-line.visible,
+    .face-b.reading-mode .ayah-translation-line {
+      color: rgba(176, 226, 246, 0.88) !important;
+      opacity: 1 !important;
+    }

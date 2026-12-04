@@ -1,6 +1,6 @@
 {
   "name": "quran-instrument",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,7 +13,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri": "tauri",
-    "build:packs": "node scripts/build-offline-packs.mjs"
+    "build:packs": "node scripts/build-offline-packs.mjs",
+    "generate:translations": "node scripts/generate-translations-data.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",

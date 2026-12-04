@@ -815,5 +815,22 @@ test('v2.4.0 Calligraphic Makki/Madani Surah Banner & Centered Bismillah (Except
   assert.ok(css.includes('.surah-ornament-banner'), 'styles.css must style .surah-ornament-banner');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.4.0', 'package.json version must be 2.4.0');
+  assert.ok(/^2\.[4-9]\./.test(pkg.version), 'package.json version must be >= 2.4.0');
+});
+
+test('v2.5.0 Android DownloadManager, dataSync Foreground Service & Fresh Notification Logo', () => {
+  const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(patchAnd.includes('DownloadManager') && patchAnd.includes('QuranBoardSyncService') && patchAnd.includes('FOREGROUND_SERVICE_DATA_SYNC'), 'Android must support DownloadManager and dataSync Foreground Service');
+
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes('startBackgroundApkUpdate') && upd.includes('pollApkDownloadProgress'), 'updater.ts must use Android DownloadManager in background');
+
+  const nn = fs.readFileSync(path.join(root, 'src/core/native-notify.ts'), 'utf8');
+  assert.ok(nn.includes("resolveResource('icons/128x128.png')") && nn.includes('updateAndroidBackgroundSync'), 'Desktop notifications must resolve fresh 128x128.png icon');
+
+  const wf = fs.readFileSync(path.join(root, '.github/workflows/release-offline.yml'), 'utf8');
+  assert.ok(wf.includes('Generate Fresh Desktop Icons'), 'Desktop CI must run npx tauri icon public/icons/icon-512.png');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.5.0', 'package.json version must be 2.5.0');
 });

@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.5.0';
 export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
 
@@ -185,9 +185,61 @@ export async function downloadAndInstallUpdate(
       return;
     }
 
-    // 2. Android Native Tauri Rust Downloader + In-Place FileProvider Installer
+    // 2. Android System DownloadManager (survives app switching & screen lock) + Fallback Rust Downloader
     if (info.platform === 'android' && info.assetUrl && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)) {
       onProgress({ phase: 'downloading', pct: 0, downloadedMb: '0.0', totalMb: '0.0' });
+      const androidBridge = (window as unknown as {
+        QuranBoardAndroid?: {
+          startBackgroundApkUpdate?: (url: string, title: string, desc: string) => string;
+          pollApkDownloadProgress?: () => string;
+        };
+      }).QuranBoardAndroid;
+
+      if (androidBridge?.startBackgroundApkUpdate && androidBridge?.pollApkDownloadProgress) {
+        const dlId = androidBridge.startBackgroundApkUpdate(
+          info.assetUrl,
+          `Quran-Board v${info.latestVersion}`,
+          `v${info.latestVersion}`
+        );
+        if (dlId && dlId !== '-1') {
+          await new Promise<void>((resolve, reject) => {
+            const timer = window.setInterval(() => {
+              try {
+                const raw = androidBridge.pollApkDownloadProgress?.() || '{}';
+                const st = JSON.parse(raw) as {
+                  status?: string;
+                  pct?: number;
+                  downloadedBytes?: number;
+                  totalBytes?: number;
+                };
+                if (st.status === 'running' || st.status === 'pending') {
+                  onProgress({
+                    phase: 'downloading',
+                    pct: st.pct ?? 0,
+                    downloadedMb: ((st.downloadedBytes ?? 0) / 1048576).toFixed(1),
+                    totalMb: (st.totalBytes ?? 0) > 0 ? ((st.totalBytes ?? 0) / 1048576).toFixed(1) : '?'
+                  });
+                } else if (st.status === 'successful') {
+                  window.clearInterval(timer);
+                  onProgress({
+                    phase: 'done',
+                    pct: 100,
+                    downloadedMb: ((st.downloadedBytes ?? 0) / 1048576).toFixed(1),
+                    totalMb: ((st.totalBytes ?? st.downloadedBytes ?? 0) / 1048576).toFixed(1)
+                  });
+                  resolve();
+                } else if (st.status === 'failed') {
+                  window.clearInterval(timer);
+                  reject(new Error('Background download failed'));
+                }
+              } catch {
+                // Keep polling
+              }
+            }, 450);
+          });
+          return;
+        }
+      }
       const { invoke } = await import('@tauri-apps/api/core');
       const { listen } = await import('@tauri-apps/api/event');
 

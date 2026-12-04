@@ -3,6 +3,7 @@ import type { Reciter } from '../core/types';
 import surahsJson from '../assets/data/surahs-114.json';
 import type { PlatformBridge } from '../platform/bridge';
 import { formatAyahCount, formatLocalizedDigits, formatSurahShortLabel, getOfflineCopy, getReciterDisplayName, getSurahDisplayName, isRtlLanguage, type LangCode, type UiStrings } from '../core/i18n';
+import { sendOsNotification, stopAndroidBackgroundSync, updateAndroidBackgroundSync } from '../core/native-notify';
 
 interface SurahItem {
   id: number;
@@ -201,8 +202,11 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
     }));
 
     try {
+      updateAndroidBackgroundSync(strings.offlineHeader, copy.caching(surahLabel, formatLocalizedDigits(0, lang), totalNum), 0);
       const res = await downloadSingleSurah(rec, curSurah, ac.signal, (done, total) => {
-        setSinglePct((prev) => ({ ...prev, [key]: Math.round((done / total) * 100) }));
+        const pct = Math.round((done / total) * 100);
+        setSinglePct((prev) => ({ ...prev, [key]: pct }));
+        updateAndroidBackgroundSync(strings.offlineHeader, copy.caching(surahLabel, formatLocalizedDigits(done, lang), formatLocalizedDigits(total, lang)), pct);
         setSingleNote((prev) => ({
           ...prev,
           [key]: copy.caching(surahLabel, formatLocalizedDigits(done, lang), formatLocalizedDigits(total, lang))
@@ -211,8 +215,10 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
 
       if (res.aborted) return;
 
+      stopAndroidBackgroundSync();
       if (res.succeeded === res.total) {
         markSurahCached(rec.id, curSurah.id);
+        void sendOsNotification(strings.offlineHeader, copy.savedOffline(surahLabel, ayahsLabel));
         setSinglePct((prev) => ({ ...prev, [key]: 100 }));
         setSingleNote((prev) => ({
           ...prev,
@@ -291,8 +297,10 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
         }
       }));
 
+      updateAndroidBackgroundSync(strings.offlineHeader, `${sLabel} (${formatLocalizedDigits(completed, lang)}/${totalSurahsLabel})`, Math.round((completed / TOTAL_SURAHS) * 100));
       const res = await downloadSingleSurah(rec, surah, ac.signal, (done, total) => {
         const sPct = Math.round((done / total) * 100);
+        updateAndroidBackgroundSync(strings.offlineHeader, `${sLabel} · ${formatLocalizedDigits(sPct, lang)}%`, Math.round((completed / TOTAL_SURAHS) * 100));
         setFullState((prev) => ({
           ...prev,
           [rec.id]: {
@@ -331,8 +339,12 @@ export const OfflineDrawer: React.FC<OfflineDrawerProps> = ({
       }
     }
 
+    stopAndroidBackgroundSync();
     if (!ac.signal.aborted) {
       const finalCount = Math.min(TOTAL_SURAHS, completed);
+      if (finalCount === TOTAL_SURAHS) {
+        void sendOsNotification(strings.offlineHeader, copy.fullAllOk(totalSurahsLabel, totalAyahsLabel));
+      }
       setFullState((prev) => ({
         ...prev,
         [rec.id]: {

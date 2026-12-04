@@ -119,6 +119,8 @@ jobs:
           name: pwa-offline-bundle
           path: Quran-Board-pwa-offline-*.zip
           retention-days: 7
+      - name: Generate Fresh Desktop Icons
+        run: npx tauri icon public/icons/icon-512.png
       - name: Build Native Tauri v2 Desktop Installers
         uses: tauri-apps/tauri-action@v0
         env:

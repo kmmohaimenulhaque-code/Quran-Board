@@ -29,7 +29,7 @@ export async function requestOsNotificationPermission(): Promise<boolean> {
       }
     }
   } catch {
-    // Ignore permission errors on unsupported environments
+    // Ignore permission errors
   }
   return false;
 }
@@ -49,7 +49,14 @@ export async function sendOsNotification(title: string, body: string): Promise<v
       const mod = await import('@tauri-apps/plugin-notification');
       const granted = await mod.isPermissionGranted();
       if (granted) {
-        mod.sendNotification({ title, body });
+        let iconPath: string | undefined;
+        try {
+          const { resolveResource } = await import('@tauri-apps/api/path');
+          iconPath = await resolveResource('icons/128x128.png');
+        } catch {
+          iconPath = undefined;
+        }
+        mod.sendNotification(iconPath ? { title, body, icon: iconPath } : { title, body });
       }
       return;
     }
@@ -59,5 +66,27 @@ export async function sendOsNotification(title: string, body: string): Promise<v
     }
   } catch {
     // Ignore OS notification dispatch errors
+  }
+}
+
+export function updateAndroidBackgroundSync(title: string, body: string, pct: number): void {
+  try {
+    const bridge = (window as unknown as {
+      QuranBoardAndroid?: { startOrUpdateSyncService?: (t: string, b: string, p: number) => void };
+    }).QuranBoardAndroid;
+    bridge?.startOrUpdateSyncService?.(title, body, pct);
+  } catch {
+    // Ignore outside Android
+  }
+}
+
+export function stopAndroidBackgroundSync(): void {
+  try {
+    const bridge = (window as unknown as {
+      QuranBoardAndroid?: { stopSyncService?: () => void };
+    }).QuranBoardAndroid;
+    bridge?.stopSyncService?.();
+  } catch {
+    // Ignore outside Android
   }
 }

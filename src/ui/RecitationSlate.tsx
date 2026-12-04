@@ -408,10 +408,13 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
 
   useEffect(() => clearHoldTimer, [clearHoldTimer]);
 
-  const handleViewportScroll = useCallback(() => {
-    if (!isProgrammaticScrollRef.current && phase === 'PLAYING') {
+  const handleUserManualScroll = useCallback(() => {
+    if (phase === 'PLAYING') {
       setUserScrolledAway(true);
     }
+  }, [phase]);
+
+  const handleViewportScroll = useCallback(() => {
     if (!readingMode || readingPages.length === 0) return;
     if (scrollRafRef.current !== null) return;
 
@@ -510,6 +513,8 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
           ref={viewportRef}
           className={`slate-text-viewport scrollable-slate ${phase === 'PASS_RESET' ? 'fading' : ''}`}
           onScroll={handleViewportScroll}
+          onWheel={handleUserManualScroll}
+          onTouchMove={handleUserManualScroll}
           onPointerDown={(e) => {
             tapOriginRef.current = { x: e.clientX, y: e.clientY };
             suppressTapRef.current = false;

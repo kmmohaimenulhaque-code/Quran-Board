@@ -859,5 +859,17 @@ test('v2.5.1 Periodic Cross-Platform Background Update Polling, CDN latest.json 
   assert.ok(patchAnd.includes('QuranBoardUpdateJobService') && patchAnd.includes('BIND_JOB_SERVICE') && patchAnd.includes('scheduleBackgroundUpdateJob'), 'Android must schedule QuranBoardUpdateJobService for closed-app background update checks');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.5.1', 'package.json version must be 2.5.1');
+  assert.ok(/^2\.[5-9]\./.test(pkg.version), 'package.json version must be >= 2.5.1');
+});
+
+test('v2.5.2 Auto-Scroll Fix (Wheel/TouchMove Only) & Android APK Asset Readiness Guard', () => {
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('handleUserManualScroll') && rs.includes('onWheel={handleUserManualScroll}') && rs.includes('onTouchMove={handleUserManualScroll}'), 'RecitationSlate must only set userScrolledAway on real user wheel/touchMove');
+  assert.ok(!rs.includes("if (!isProgrammaticScrollRef.current && phase === 'PLAYING')"), 'handleViewportScroll must not hijack auto-scroll during smooth scroll animations');
+
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes("const assetReady = platform === 'android' ? Boolean(picked?.browser_download_url) : true") && upd.includes("APK asset not published yet"), 'Android updater must require published .apk asset before showing Update Now or falling back to browser');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.5.2', 'package.json version must be 2.5.2');
 });

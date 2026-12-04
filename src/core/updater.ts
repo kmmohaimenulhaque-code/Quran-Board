@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.5.1';
+export const APP_VERSION = '2.5.2';
 export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
 const GITHUB_LATEST_JSON = 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
@@ -176,8 +176,9 @@ export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
             else picked = assets.find((a) => a.name?.endsWith('.AppImage'));
           }
 
+          const assetReady = platform === 'android' ? Boolean(picked?.browser_download_url) : true;
           return {
-            available,
+            available: available && assetReady,
             currentVersion: APP_VERSION,
             latestVersion: latest,
             notes: (data.body ?? '').slice(0, 220),
@@ -194,8 +195,17 @@ export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
 
     if (cdnLatest && compareSemver(cdnLatest, APP_VERSION) > 0) {
       const det = deterministicAssetForPlatform(cdnLatest, platform);
+      let assetExists = true;
+      if (platform === 'android' && det.url) {
+        try {
+          const headRes = await fetch(det.url, { method: 'HEAD', signal: AbortSignal.timeout(4500) });
+          assetExists = headRes.ok;
+        } catch {
+          assetExists = false;
+        }
+      }
       return {
-        available: true,
+        available: assetExists,
         currentVersion: APP_VERSION,
         latestVersion: cdnLatest,
         notes: cdnNotes,
@@ -261,7 +271,11 @@ export async function downloadAndInstallUpdate(
     }
 
     // 2. Android System DownloadManager (survives app switching & screen lock) + Fallback Rust Downloader
-    if (info.platform === 'android' && info.assetUrl && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)) {
+    if (info.platform === 'android' && ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)) {
+      if (!info.assetUrl) {
+        onProgress({ phase: 'error', pct: 0, downloadedMb: '0.0', totalMb: '0.0', errorMsg: 'APK asset not published yet' });
+        return;
+      }
       onProgress({ phase: 'downloading', pct: 0, downloadedMb: '0.0', totalMb: '0.0' });
       const androidBridge = (window as unknown as {
         QuranBoardAndroid?: {

@@ -48,7 +48,7 @@ export function loadSettings(): AppSettings {
       readingMode: typeof parsed.readingMode === 'boolean' ? parsed.readingMode : false,
       notifSound: parsed.notifSound && VALID_SOUNDS.has(parsed.notifSound) ? parsed.notifSound : 'soft-chime',
       customNotifSoundDataUrl: typeof parsed.customNotifSoundDataUrl === 'string' ? parsed.customNotifSoundDataUrl : null,
-      translationMode: parsed.translationMode && VALID_TR_MODES.has(parsed.translationMode) ? parsed.translationMode : (parsed.translationMode === 'both' ? 'ayah' : 'off'),
+      translationMode: parsed.translationMode && VALID_TR_MODES.has(parsed.translationMode) ? parsed.translationMode : (String(parsed.translationMode) === 'both' ? 'ayah' : 'off'),
       translationEditions: parsed.translationEditions && typeof parsed.translationEditions === 'object' ? parsed.translationEditions : {}
     };
   } catch {

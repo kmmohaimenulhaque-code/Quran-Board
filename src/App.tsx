@@ -1249,10 +1249,6 @@ export const App: React.FC = () => {
           localMp3Loaded={Boolean(localMp3Url)}
           lang={lang}
           strings={strings}
-          translationMode={settings.translationMode}
-          trRtl={trRtl}
-          ayahTranslations={ayahTranslations}
-          wbwWords={wbwWords}
           onSelectRow={setActiveRow}
           onStepReciter={handleStepReciter}
           onStepPage={handleStepPage}
@@ -1281,6 +1277,10 @@ export const App: React.FC = () => {
           textScale={textScale}
           lang={lang}
           strings={strings}
+          translationMode={settings.translationMode}
+          trRtl={trRtl}
+          ayahTranslations={ayahTranslations}
+          wbwWords={wbwWords}
           onCycleSpeed={handleCycleSpeed}
           onCycleLines={handleCycleLines}
           onStepTextScale={handleStepTextScale}

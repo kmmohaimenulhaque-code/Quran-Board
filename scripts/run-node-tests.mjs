@@ -902,5 +902,16 @@ test('v2.6.2 Translation Font Size Boost & Universal MP3 Slot Playback + Face B 
   assert.ok(css.includes('.lang-bn .ayah-translation-line') && css.includes('clamp(15.5px, 3.4vw, 17.5px)'), 'styles.css must boost translation font sizes for non-Latin scripts');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.2', 'package.json version must be 2.6.2');
+  assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.2');
+});
+
+test('v2.6.3 Native Android Kotlin Update Checker (Zero CORS / Zero 60-hr API Rate Limit)', () => {
+  const patchAnd = fs.readFileSync(path.join(root, 'scripts/patch-android-updater.mjs'), 'utf8');
+  assert.ok(patchAnd.includes('fun checkLatestReleaseNative(): String') && patchAnd.includes('head.requestMethod = "HEAD"'), 'patch-android-updater.mjs must implement native Kotlin checkLatestReleaseNative with HEAD asset verification');
+
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(upd.includes('androidBridge?.checkLatestReleaseNative') && upd.includes("if (platform === 'desktop')"), 'updater.ts must use native Kotlin checker on Android while keeping Desktop tauri-plugin-updater intact');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.6.3', 'package.json version must be 2.6.3');
 });

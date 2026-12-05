@@ -1,4 +1,4 @@
-export const APP_VERSION = '2.6.2';
+export const APP_VERSION = '2.6.3';
 export const LAST_SEEN_VERSION_KEY = 'quran-board-last-seen-version-v1';
 const GITHUB_LATEST_JSON = 'https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json';
 const GITHUB_LATEST_API = 'https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest';
@@ -119,6 +119,40 @@ export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
         }
       } catch {
         // Fallback to rate-limit-free latest.json CDN check
+      }
+    }
+
+    if (platform === 'android') {
+      try {
+        const androidBridge = (window as unknown as {
+          QuranBoardAndroid?: { checkLatestReleaseNative?: () => string };
+        }).QuranBoardAndroid;
+        if (androidBridge?.checkLatestReleaseNative) {
+          const raw = androidBridge.checkLatestReleaseNative();
+          const data = JSON.parse(raw || '{}') as {
+            version?: string;
+            notes?: string;
+            apkReady?: boolean;
+            apkUrl?: string;
+            apkName?: string;
+          };
+          const latest = normalizeVersion(data.version ?? '');
+          if (latest) {
+            const isNewer = compareSemver(latest, APP_VERSION) > 0;
+            return {
+              available: isNewer && Boolean(data.apkReady),
+              currentVersion: APP_VERSION,
+              latestVersion: latest,
+              notes: (data.notes ?? '').slice(0, 220),
+              releaseUrl: `https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/tag/v${latest}`,
+              assetUrl: data.apkUrl ?? null,
+              assetName: data.apkName ?? null,
+              platform: 'android'
+            };
+          }
+        }
+      } catch {
+        // Fall through to Web/API check
       }
     }
 

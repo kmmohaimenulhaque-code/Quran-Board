@@ -343,6 +343,50 @@ class QuranBoardUpdateJobService : JobService() {
     scheduleBackgroundUpdateJob()
     webView.addJavascriptInterface(object {
       @android.webkit.JavascriptInterface
+      fun checkLatestReleaseNative(): String {
+        return try {
+          val conn = java.net.URL("https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest/download/latest.json")
+            .openConnection() as java.net.HttpURLConnection
+          conn.connectTimeout = 6500
+          conn.readTimeout = 6500
+          conn.instanceFollowRedirects = true
+          if (conn.responseCode !in 200..299) {
+            conn.disconnect()
+            return "{}"
+          }
+          val body = conn.inputStream.bufferedReader().use { it.readText() }
+          conn.disconnect()
+          val obj = org.json.JSONObject(body)
+          val ver = obj.optString("version", "").trim().removePrefix("v")
+          val notes = obj.optString("notes", "")
+          if (ver.isEmpty()) return "{}"
+          val apkName = "Quran-Board-android-universal-v$ver.apk"
+          val apkUrl = "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download/v$ver/$apkName"
+          var apkReady = false
+          try {
+            val head = java.net.URL(apkUrl).openConnection() as java.net.HttpURLConnection
+            head.requestMethod = "HEAD"
+            head.connectTimeout = 4500
+            head.readTimeout = 4500
+            head.instanceFollowRedirects = true
+            apkReady = head.responseCode in 200..299
+            head.disconnect()
+          } catch (_: Exception) {
+            apkReady = false
+          }
+          org.json.JSONObject()
+            .put("version", ver)
+            .put("notes", notes)
+            .put("apkReady", apkReady)
+            .put("apkUrl", apkUrl)
+            .put("apkName", apkName)
+            .toString()
+        } catch (_: Exception) {
+          "{}"
+        }
+      }
+
+      @android.webkit.JavascriptInterface
       fun startBackgroundApkUpdate(url: String, title: String, desc: String): String {
         return try {
           val dm = getSystemService(android.content.Context.DOWNLOAD_SERVICE) as android.app.DownloadManager

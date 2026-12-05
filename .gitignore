@@ -6,3 +6,5 @@
 *.jks
 *.keystore
 *.b64
+.vercel
+.env*

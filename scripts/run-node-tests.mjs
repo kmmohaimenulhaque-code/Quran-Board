@@ -913,5 +913,33 @@ test('v2.6.3 Native Android Kotlin Update Checker (Zero CORS / Zero 60-hr API Ra
   assert.ok(upd.includes('androidBridge?.checkLatestReleaseNative') && upd.includes("if (platform === 'desktop')"), 'updater.ts must use native Kotlin checker on Android while keeping Desktop tauri-plugin-updater intact');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.3', 'package.json version must be 2.6.3');
+  assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.3');
+});
+
+test('v2.6.4 Windows WebView2 Stale Service Worker Purge & Cross-Platform Feature Parity', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.strictEqual(pkg.version, '2.6.4');
+  assert.strictEqual(tauriConf.version, '2.6.4');
+  assert.ok(cargo.includes('version = "2.6.4"'));
+  assert.ok(upd.includes("APP_VERSION = '2.6.4'"));
+
+  const vite = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+  assert.ok(vite.includes('injectRegister: false') && vite.includes('cleanupOutdatedCaches: true') && vite.includes('skipWaiting: true') && vite.includes('clientsClaim: true'), 'vite.config.ts must disable auto SW injection inside Tauri and clean up outdated caches');
+
+  const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(idx.includes('qb-sw-reloaded') && idx.includes('unregister'), 'index.html must unregister legacy Tauri Service Workers before boot');
+
+  const mainTsx = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf8');
+  assert.ok(mainTsx.includes('!inTauri') && mainTsx.includes("register('/sw.js')"), 'main.tsx must register sw.js only on Web/PWA');
+
+  const libRs = fs.readFileSync(path.join(root, 'src-tauri/src/lib.rs'), 'utf8');
+  assert.ok(libRs.includes('sw-purged-v264.flag') && libRs.includes('Service Worker'), 'lib.rs must purge stale Windows WebView2 Service Worker cache on first v2.6.4 launch');
+
+  // Verify all bundle targets & core features are present
+  for (const target of ['appimage', 'deb', 'dmg', 'msi', 'nsis']) {
+    assert.ok(tauriConf.bundle.targets.includes(target), `Missing bundle target: ${target}`);
+  }
 });

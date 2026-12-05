@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      injectRegister: false,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'audio/baqarah-preview.mp3', 'audio/notif/soft-chime.mp3', 'audio/notif/crystal-bell.mp3', 'audio/notif/warm-wood.mp3', 'audio/shamim/002000.mp3', 'audio/shamim/002001.mp3', 'audio/shamim/002002.mp3', 'audio/shamim/002003.mp3', 'audio/shamim/002004.mp3', 'audio/shamim/002005.mp3', 'audio/shamim/002006.mp3', 'audio/shamim/002007.mp3', 'audio/shamim/002008.mp3', 'audio/shamim/002009.mp3', 'audio/shamim/002010.mp3'],
       manifest: {
@@ -22,6 +23,9 @@ export default defineConfig({
         ]
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,woff2,json,mp3}'],
         runtimeCaching: [

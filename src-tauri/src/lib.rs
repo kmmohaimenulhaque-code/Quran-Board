@@ -88,6 +88,20 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "windows")]
+    if let Some(local_app_data) = std::env::var_os("LOCALAPPDATA") {
+        let data_dir = std::path::PathBuf::from(local_app_data).join("com.quran.instrument");
+        let flag = data_dir.join("sw-purged-v264.flag");
+        if !flag.exists() {
+            let eb_default = data_dir.join("EBWebView").join("Default");
+            let _ = std::fs::remove_dir_all(eb_default.join("Service Worker"));
+            let _ = std::fs::remove_dir_all(eb_default.join("Cache"));
+            let _ = std::fs::remove_dir_all(eb_default.join("Code Cache"));
+            let _ = std::fs::create_dir_all(&data_dir);
+            let _ = std::fs::write(&flag, b"1");
+        }
+    }
+
     #[cfg(target_os = "linux")]
     if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");

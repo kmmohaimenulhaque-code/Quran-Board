@@ -8,6 +8,33 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+      (function () {
+        var inTauri = '__TAURI_INTERNALS__' in window || '__TAURI__' in window;
+        if (!inTauri || !('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          var hadController = Boolean(navigator.serviceWorker.controller);
+          var tasks = regs.map(function (r) { return r.unregister(); });
+          if (window.caches && caches.keys) {
+            tasks.push(
+              caches.keys().then(function (keys) {
+                return Promise.all(
+                  keys
+                    .filter(function (k) { return k.indexOf('workbox-precache') !== -1; })
+                    .map(function (k) { return caches.delete(k); })
+                );
+              })
+            );
+          }
+          Promise.all(tasks).then(function () {
+            if (hadController && !sessionStorage.getItem('qb-sw-reloaded')) {
+              sessionStorage.setItem('qb-sw-reloaded', '1');
+              window.location.reload();
+            }
+          });
+        }).catch(function () {});
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

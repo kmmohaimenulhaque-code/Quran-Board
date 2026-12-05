@@ -28,6 +28,7 @@ interface ControlFaceProps {
   onFocusRange: (focus: RangeFocus) => void;
   onStepRepetition: (delta: 1 | -1) => void;
   onOpenMp3Slot: () => void;
+  onClearMp3Slot?: () => void;
 }
 
 export const ControlFace: React.FC<ControlFaceProps> = ({
@@ -52,7 +53,8 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
   onStepRange,
   onFocusRange,
   onStepRepetition,
-  onOpenMp3Slot
+  onOpenMp3Slot,
+  onClearMp3Slot
 }) => {
   const isThreeDigitRange = rangeStart >= 100 || rangeEnd >= 100;
   const rtl = isRtlLanguage(lang);
@@ -180,14 +182,27 @@ export const ControlFace: React.FC<ControlFaceProps> = ({
         <span className={`reciter-peek ${bezelPeek ? 'visible' : ''} ${isError ? 'error' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
           {bezelPeek ?? ''}
         </span>
-        <button
-          type="button"
-          className={`mp3-slot-btn ${localMp3Loaded ? 'loaded' : ''}`}
-          onClick={onOpenMp3Slot}
-          title="Load local Surah Al-Baqarah MP3"
-        >
-          {localMp3Loaded ? strings.mp3Ok : strings.mp3Slot}
-        </button>
+        <div className="mp3-slot-wrap">
+          <button
+            type="button"
+            className={`mp3-slot-btn ${localMp3Loaded ? 'loaded' : ''}`}
+            onClick={onOpenMp3Slot}
+            title="Load local MP3 recitation"
+          >
+            {localMp3Loaded ? strings.mp3Ok : strings.mp3Slot}
+          </button>
+          {localMp3Loaded && onClearMp3Slot && (
+            <button
+              type="button"
+              className="mp3-eject-btn"
+              onClick={onClearMp3Slot}
+              aria-label="Unload local MP3"
+              title="Unload local MP3"
+            >
+              ×
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

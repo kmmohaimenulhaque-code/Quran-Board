@@ -3015,7 +3015,7 @@
       display: block;
       width: 100%;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: clamp(12px, 2.7vw, 14px);
+      font-size: clamp(13.5px, 3vw, 15.5px);
       font-weight: 400;
       letter-spacing: 0;
       text-align: start;
@@ -3030,4 +3030,41 @@
     .face-b.reading-mode .ayah-translation-line {
       color: rgba(176, 226, 246, 0.9) !important;
       opacity: 1 !important;
+    }
+
+
+    /* v2.6.2 Script-Specific Translation Font Boost & MP3 Eject Pill */
+    .lang-bn .ayah-translation-line,
+    .lang-ur .ayah-translation-line,
+    .lang-ar .ayah-translation-line,
+    .lang-hi .ayah-translation-line,
+    .lang-zh .ayah-translation-line,
+    .lang-ja .ayah-translation-line {
+      font-size: clamp(15.5px, 3.4vw, 17.5px);
+    }
+
+    .lang-ur .ayah-translation-line {
+      font-family: 'Noto Nastaliq Urdu', 'Amiri', serif;
+    }
+
+    .lang-ar .ayah-translation-line {
+      font-family: 'Amiri', 'Scheherazade New', serif;
+    }
+
+    .mp3-slot-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mp3-eject-btn {
+      background: rgba(255, 92, 53, 0.14);
+      border: 1px solid rgba(255, 92, 53, 0.35);
+      border-radius: 99px;
+      color: #FF8A65;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      line-height: 1;
+      padding: 1px 6px;
+      cursor: pointer;
     }

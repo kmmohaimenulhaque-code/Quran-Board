@@ -103,6 +103,8 @@ export const App: React.FC = () => {
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>(() => loadBookmarks());
   const [bookmarkTarget, setBookmarkTarget] = useState<BookmarkTapTarget | null>(null);
   const [localMp3Url, setLocalMp3Url] = useState<string | null>(null);
+  const [localMp3Name, setLocalMp3Name] = useState<string | null>(null);
+  const [localMp3DurationSec, setLocalMp3DurationSec] = useState<number>(0);
 
   const peekTimer = useRef<number | null>(null);
   const longPressTimer = useRef<number | null>(null);
@@ -332,7 +334,9 @@ export const App: React.FC = () => {
       const selected = expandVersesWithBismillah(slicePageVerses(verses, s.rangeStart, s.rangeEnd));
       const reciter = RECITERS[s.reciterId - 1] ?? RECITERS[0];
       // Build all bundles synchronously (<2ms) and resolve ONLY the first bundle before flipping
-      const bundles = selected.map((v) => provider.buildProvisionalBundle(v, reciter, localMp3Url));
+      const bundles = localMp3Url
+        ? provider.buildLocalMp3Bundles(selected, reciter, localMp3Url, localMp3DurationSec)
+        : selected.map((v) => provider.buildProvisionalBundle(v, reciter, null));
       if (bundles[0]) {
         await provider.resolveBundleAudio(bundles[0]);
       }
@@ -360,7 +364,7 @@ export const App: React.FC = () => {
       s.failPrefetch(msg);
       showPeek(msg, true);
     }
-  }, [bridge, clearWaqfTimer, getDeck, localMp3Url, playbackMode, provider, selectedSurahId, showPeek]);
+  }, [bridge, clearWaqfTimer, getDeck, localMp3DurationSec, localMp3Url, playbackMode, provider, selectedSurahId, showPeek]);
 
   const handleTogglePause = useCallback(() => {
     const s = useInstrumentStore.getState();
@@ -1001,7 +1005,7 @@ export const App: React.FC = () => {
     settings.readingMode && visibleReadingPage && visibleReadingPage.verses.length > 0
       ? formatTelemetryRange(visibleReadingPage.verses)
       : verseSpan;
-  const telemetryLeft = formatFaceBTelemetry({
+  const baseTelemetryLeft = formatFaceBTelemetry({
     currentPass: store.currentPass,
     repetition: store.repetition,
     playbackMode: settings.readingMode && visibleReadingPage ? 'page' : playbackMode,
@@ -1010,6 +1014,7 @@ export const App: React.FC = () => {
     verseSpan: effectiveSpan,
     lang
   });
+  const telemetryLeft = localMp3Name ? `${localMp3Name} · ${baseTelemetryLeft}` : baseTelemetryLeft;
 
   // Map 1-based scope indices to actual Surah Ayah numbers for Face A LEDs
   const displayRangeStart = activeScopeVerses[store.rangeStart - 1]?.ayah ?? store.rangeStart;
@@ -1241,6 +1246,13 @@ export const App: React.FC = () => {
             playMechanicalClick();
             fileInputRef.current?.click();
           }}
+          onClearMp3Slot={() => {
+            playMechanicalClick();
+            if (localMp3Url) URL.revokeObjectURL(localMp3Url);
+            setLocalMp3Url(null);
+            setLocalMp3Name(null);
+            setLocalMp3DurationSec(0);
+          }}
         />
 
         <RecitationSlate
@@ -1321,9 +1333,22 @@ export const App: React.FC = () => {
         style={{ display: 'none' }}
         onChange={(e) => {
           const f = e.target.files?.[0];
+          e.target.value = '';
           if (!f) return;
           if (localMp3Url) URL.revokeObjectURL(localMp3Url);
-          setLocalMp3Url(URL.createObjectURL(f));
+          const url = URL.createObjectURL(f);
+          setLocalMp3Url(url);
+          setLocalMp3Name(f.name);
+          setLocalMp3DurationSec(0);
+          const probe = new Audio();
+          probe.preload = 'metadata';
+          probe.src = url;
+          probe.onloadedmetadata = () => {
+            if (Number.isFinite(probe.duration) && probe.duration > 0) {
+              setLocalMp3DurationSec(probe.duration);
+            }
+            probe.src = '';
+          };
           showPeek(`Loaded: ${f.name.slice(0, 32)}`);
         }}
       />

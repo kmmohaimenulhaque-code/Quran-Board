@@ -888,5 +888,19 @@ test('v2.6.1 Top-Left Option 1 Translate Button, Standalone Dropdown, Strict Edi
   assert.ok(css.includes('.face-b.reading-mode .ayah-translation-line') && !css.includes('.wbw-word-stack'), 'Reading Mode must render alternate-line translations in flat-PDF style without WBW');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.1', 'package.json version must be 2.6.1');
+  assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.1');
+});
+
+test('v2.6.2 Translation Font Size Boost & Universal MP3 Slot Playback + Face B Filename', () => {
+  const pp = fs.readFileSync(path.join(root, 'src/engine/public-provider.ts'), 'utf8');
+  assert.ok(pp.includes('buildLocalMp3Bundles('), 'public-provider.ts must support buildLocalMp3Bundles for any Surah and Reciter');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('localMp3Name') && app.includes('localMp3DurationSec') && app.includes("e.target.value = ''"), 'App.tsx must track localMp3Name, probe duration, reset input, and display filename on Face B');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('.lang-bn .ayah-translation-line') && css.includes('clamp(15.5px, 3.4vw, 17.5px)'), 'styles.css must boost translation font sizes for non-Latin scripts');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.6.2', 'package.json version must be 2.6.2');
 });

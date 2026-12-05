@@ -249,6 +249,52 @@ export class PublicRecitationProvider implements RecitationProvider {
     return bundle;
   }
 
+
+  buildLocalMp3Bundles(
+    verses: VerseEntry[],
+    reciter: Reciter,
+    localOverrideUrl: string,
+    localDurationSec: number
+  ): AyahBundle[] {
+    const isFullBaqarah =
+      reciter.providerMode === 'local-baqarah' &&
+      verses.length > 0 &&
+      verses.every((v) => v.surah === 2) &&
+      localDurationSec > 1800;
+
+    if (isFullBaqarah) {
+      return verses.map((v) => this.buildProvisionalBundle(v, reciter, localOverrideUrl));
+    }
+
+    const totalSec = localDurationSec > 0 ? localDurationSec : Math.max(8, verses.length * 6);
+    const weights = verses.map((v) =>
+      v.isBismillah ? 18 : Math.max(12, v.textUthmani.replace(/\s+/g, '').length)
+    );
+    const totalWeight = weights.reduce((acc, w) => acc + w, 0) || 1;
+
+    let cursorSec = 0;
+    return verses.map((v, idx) => {
+      const shareSec = (weights[idx] / totalWeight) * totalSec;
+      const startSec = cursorSec;
+      const endSec = idx === verses.length - 1 ? totalSec : cursorSec + shareSec;
+      cursorSec = endSec;
+      const durationMs = Math.max(800, Math.round((endSec - startSec) * 1000));
+      const text = v.isBismillah ? BISMILLAH_TEXT : v.textUthmani;
+      return {
+        verseKey: v.verseKey,
+        surah: v.surah,
+        ayah: v.isBismillah ? 0 : v.ayah,
+        isBismillah: Boolean(v.isBismillah),
+        reciterId: reciter.id,
+        audioUrl: localOverrideUrl,
+        clipStartSec: startSec,
+        clipEndSec: endSec,
+        durationMs,
+        words: synthesizeWordSegments(text, durationMs, 0)
+      };
+    });
+  }
+
   async buildAyahBundle(
     verse: VerseEntry,
     reciter: Reciter,

@@ -342,10 +342,12 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
     return () => window.removeEventListener('resize', measure);
   }, []);
 
-  const { safeLines, safeScale, rowHeight, fontSize, baselineLiftPx } = useMemo(
+  const { safeLines, safeScale, rowHeight, fontSize, translationFontSize, translationFontSizeNonLatin, baselineLiftPx } = useMemo(
     () => computeSlateMetrics(frameSize.height, slateLines, textScale),
     [frameSize.height, slateLines, textScale]
   );
+  const isNonLatinTr = lang === 'bn' || lang === 'ur' || lang === 'ar' || lang === 'hi' || lang === 'zh' || lang === 'ja';
+  const trFontSize = isNonLatinTr ? translationFontSizeNonLatin : translationFontSize;
 
   const ruledBgImage = useMemo(() => buildRuledGridSvgUrl(rowHeight), [rowHeight]);
   const rmCopy = getReadingModeCopy(lang);
@@ -621,6 +623,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
             style={{
               lineHeight: `${rowHeight.toFixed(2)}px`,
               fontSize: `${fontSize.toFixed(1)}px`,
+              ['--tr-font-size' as string]: `${trFontSize.toFixed(1)}px`,
               transform: `translateY(-${baselineLiftPx.toFixed(2)}px)`,
               paddingBottom: `${(rowHeight * 1.5).toFixed(2)}px`
             }}

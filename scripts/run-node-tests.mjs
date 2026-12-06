@@ -899,7 +899,7 @@ test('v2.6.2 Translation Font Size Boost & Universal MP3 Slot Playback + Face B 
   assert.ok(app.includes('localMp3Name') && app.includes('localMp3DurationSec') && app.includes("e.target.value = ''"), 'App.tsx must track localMp3Name, probe duration, reset input, and display filename on Face B');
 
   const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
-  assert.ok(css.includes('.lang-bn .ayah-translation-line') && css.includes('clamp(15.5px, 3.4vw, 17.5px)'), 'styles.css must boost translation font sizes for non-Latin scripts');
+  assert.ok(css.includes('var(--tr-font-size, 14px)'), 'styles.css must scale translation font sizes via --tr-font-size');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.2');
@@ -921,10 +921,10 @@ test('v2.6.4 Windows WebView2 Stale Service Worker Purge & Cross-Platform Featur
   const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
   const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
   const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
-  assert.strictEqual(pkg.version, '2.6.4');
-  assert.strictEqual(tauriConf.version, '2.6.4');
-  assert.ok(cargo.includes('version = "2.6.4"'));
-  assert.ok(upd.includes("APP_VERSION = '2.6.4'"));
+  assert.ok(/^2\.[6-9]\./.test(pkg.version));
+  assert.strictEqual(tauriConf.version, pkg.version);
+  assert.ok(cargo.includes(`version = "${pkg.version}"`));
+  assert.ok(upd.includes(`APP_VERSION = '${pkg.version}'`));
 
   const vite = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
   assert.ok(vite.includes('injectRegister: false') && vite.includes('cleanupOutdatedCaches: true') && vite.includes('skipWaiting: true') && vite.includes('clientsClaim: true'), 'vite.config.ts must disable auto SW injection inside Tauri and clean up outdated caches');
@@ -942,4 +942,18 @@ test('v2.6.4 Windows WebView2 Stale Service Worker Purge & Cross-Platform Featur
   for (const target of ['appimage', 'deb', 'dmg', 'msi', 'nsis']) {
     assert.ok(tauriConf.bundle.targets.includes(target), `Missing bundle target: ${target}`);
   }
+});
+
+test('v2.6.5 Adaptive Translation Font Size Coupled to A+/A- & 8L..15L', () => {
+  const sm = fs.readFileSync(path.join(root, 'src/core/slate-metrics.ts'), 'utf8');
+  assert.ok(sm.includes('translationFontSize') && sm.includes('translationFontSizeNonLatin'), 'slate-metrics.ts must compute adaptive translationFontSize');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('--tr-font-size'), 'RecitationSlate.tsx must pass --tr-font-size CSS variable');
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('font-size: var(--tr-font-size, 14px);'), 'styles.css must drive .ayah-translation-line from --tr-font-size');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.6.5', 'package.json version must be 2.6.5');
 });

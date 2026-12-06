@@ -10,6 +10,8 @@ export interface SlateMetrics {
   safeScale: number;
   rowHeight: number;
   fontSize: number;
+  translationFontSize: number;
+  translationFontSizeNonLatin: number;
   baselineLiftPx: number;
   viewportHeight: number;
 }
@@ -52,6 +54,8 @@ export function computeSlateMetrics(
     11,
     Math.min(30, Math.min(maxSafeFontSize, Math.round(baseFontSize * safeScale * 10) / 10))
   );
+  const translationFontSize = Math.max(10, Math.min(20, Math.round(fontSize * 0.62 * 10) / 10));
+  const translationFontSizeNonLatin = Math.max(11, Math.min(22, Math.round(fontSize * 0.72 * 10) / 10));
   const baselineLiftPx = Math.max(2, Math.round(rowHeight * 0.085));
 
   return {
@@ -59,6 +63,8 @@ export function computeSlateMetrics(
     safeScale,
     rowHeight,
     fontSize,
+    translationFontSize,
+    translationFontSizeNonLatin,
     baselineLiftPx,
     viewportHeight: rowHeight * safeLines
   };

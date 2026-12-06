@@ -3015,7 +3015,7 @@
       display: block;
       width: 100%;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: clamp(13.5px, 3vw, 15.5px);
+      font-size: var(--tr-font-size, 14px);
       font-weight: 400;
       letter-spacing: 0;
       text-align: start;
@@ -3033,15 +3033,7 @@
     }
 
 
-    /* v2.6.2 Script-Specific Translation Font Boost & MP3 Eject Pill */
-    .lang-bn .ayah-translation-line,
-    .lang-ur .ayah-translation-line,
-    .lang-ar .ayah-translation-line,
-    .lang-hi .ayah-translation-line,
-    .lang-zh .ayah-translation-line,
-    .lang-ja .ayah-translation-line {
-      font-size: clamp(15.5px, 3.4vw, 17.5px);
-    }
+    /* v2.6.5 Adaptive Script-Specific Translation Fonts (scaled via --tr-font-size) */
 
     .lang-ur .ayah-translation-line {
       font-family: 'Noto Nastaliq Urdu', 'Amiri', serif;

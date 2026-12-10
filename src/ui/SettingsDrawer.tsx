@@ -165,7 +165,9 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                   onClick={() => onPreviewNotifSound(settings.notifSound)}
                   aria-label="Preview notification sound"
                 >
-                  ▶
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true" style={{ display: 'block' }}>
+                    <path d="M4 2.75a.75.75 0 0 1 1.14-.64l8.25 5.25a.75.75 0 0 1 0 1.28l-8.25 5.25A.75.75 0 0 1 4 13.25V2.75Z" />
+                  </svg>
                 </button>
               </div>
             </div>

@@ -107,6 +107,8 @@ jobs:
         run: node scripts/sync-version.mjs
       - name: Bundle All 604 Madani Mushaf Pages Offline
         run: npm run generate:mushaf
+      - name: Bundle Offline Translations (Best-Effort)
+        run: npm run generate:translations || true
       - name: Build Offline PWA Zip (Linux runner)
         if: matrix.os == 'ubuntu-22.04'
         run: |
@@ -166,6 +168,7 @@ jobs:
       - run: npm ci
       - run: node scripts/sync-version.mjs
       - run: npm run generate:mushaf
+      - run: npm run generate:translations || true
       - name: Cache Gradle & Maven Dependencies
         uses: actions/cache@v4
         with:
@@ -244,6 +247,7 @@ jobs:
       - run: npm ci
       - run: node scripts/sync-version.mjs
       - run: npm run generate:mushaf
+      - run: npm run generate:translations || true
       - name: Initialize iOS, Apply Logo, Patch Unsigned Signing & Build IPA via Tauri CLI
         run: |
           brew install xcodegen || true

@@ -955,5 +955,24 @@ test('v2.6.5 Adaptive Translation Font Size Coupled to A+/A- & 8L..15L', () => {
   assert.ok(css.includes('font-size: var(--tr-font-size, 14px);'), 'styles.css must drive .ayah-translation-line from --tr-font-size');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.5', 'package.json version must be 2.6.5');
+  assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.5');
+});
+
+test('v2.6.6 Localized Offline + 2.5s Not Downloaded Bezel & Standby Audio Recovery', () => {
+  const i18n = fs.readFileSync(path.join(root, 'src/core/i18n.ts'), 'utf8');
+  const notDownloadedMatches = i18n.match(/notDownloaded:\s*'[^']+'/g) || [];
+  assert.strictEqual(notDownloadedMatches.length, 13, 'All 13 languages must define notDownloaded');
+
+  const deck = fs.readFileSync(path.join(root, 'src/engine/audio-deck.ts'), 'utf8');
+  assert.ok(deck.includes('!this.standbyAudio.error') && deck.includes('networkState !== 3'), 'audio-deck.ts must skip errored standbyAudio');
+  assert.ok(deck.includes("err.name === 'NotSupportedError'") && deck.includes('no supported sources'), 'audio-deck.ts must map NotSupportedError cleanly');
+
+  const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
+  assert.ok(app.includes('stringsRef.current.offline') && app.includes('stringsRef.current.notDownloaded') && app.includes('2500'), 'App.tsx must show localized Offline then Not Downloaded after 2.5s');
+
+  const sd = fs.readFileSync(path.join(root, 'src/ui/SettingsDrawer.tsx'), 'utf8');
+  assert.ok(!sd.includes('▶') && sd.includes('Preview notification sound'), 'SettingsDrawer must use SVG play icon instead of emoji');
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.6.6', 'package.json version must be 2.6.6');
 });

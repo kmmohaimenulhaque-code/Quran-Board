@@ -46,6 +46,7 @@ export interface UiStrings {
   faceB: string;
   surahs114: string;
   offline: string;
+  notDownloaded: string;
   mp3Slot: string;
   mp3Ok: string;
   deck: string;
@@ -75,6 +76,9 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'Face B',
     surahs114: '114 Surahs',
     offline: 'Offline',
+    notDownloaded: 'Nicht heruntergeladen',
+    notDownloaded: 'Não baixado',
+    notDownloaded: 'Not Downloaded',
     mp3Slot: 'MP3 SLOT',
     mp3Ok: 'MP3 OK',
     deck: '↺ DECK',
@@ -102,6 +106,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'Face B',
     surahs114: '114 Sourates',
     offline: 'Hors ligne',
+    notDownloaded: 'Non téléchargé',
     mp3Slot: 'FENTE MP3',
     mp3Ok: 'MP3 OK',
     deck: '↺ DECK',
@@ -129,6 +134,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'التلاوة',
     surahs114: '١١٤ سورة',
     offline: 'دون إنترنت',
+    notDownloaded: 'غير محمّل',
     mp3Slot: 'منفذ MP3',
     mp3Ok: 'تم MP3',
     deck: '↺ التحكم',
@@ -156,6 +162,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'Cara B',
     surahs114: '114 Suras',
     offline: 'Sin conexión',
+    notDownloaded: 'No descargado',
     mp3Slot: 'RANURA MP3',
     mp3Ok: 'MP3 OK',
     deck: '↺ PANEL',
@@ -237,6 +244,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'Чтение',
     surahs114: '114 Сур',
     offline: 'Офлайн',
+    notDownloaded: 'Не скачано',
     mp3Slot: 'СЛОТ MP3',
     mp3Ok: 'MP3 ОК',
     deck: '↺ ПАНЕЛЬ',
@@ -264,6 +272,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: '诵读面',
     surahs114: '一一四 章',
     offline: '离线缓存',
+    notDownloaded: '未下载',
     mp3Slot: 'MP3 插槽',
     mp3Ok: 'MP3 就绪',
     deck: '↺ 返回',
@@ -291,6 +300,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'तिलावत',
     surahs114: '११४ सूरतें',
     offline: 'ऑफ़लाइन',
+    notDownloaded: 'डाउनलोड नहीं',
     mp3Slot: 'MP3 स्लॉट',
     mp3Ok: 'MP3 ठीक',
     deck: '↺ डेक',
@@ -318,6 +328,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'تلاوت',
     surahs114: '۱۱۴ سورتیں',
     offline: 'آف لائن',
+    notDownloaded: 'ڈاؤن لوڈ نہیں',
     mp3Slot: 'MP3 سلاٹ',
     mp3Ok: 'MP3 تیار',
     deck: '↺ ڈیک',
@@ -345,6 +356,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'তেলাওয়াত',
     surahs114: '১১৪ সূরা',
     offline: 'অফলাইন',
+    notDownloaded: 'ডাউনলোড করা নেই',
     mp3Slot: 'MP3 স্লট',
     mp3Ok: 'MP3 প্রস্তুত',
     deck: '↺ ডেক',
@@ -372,6 +384,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: 'Tilawah',
     surahs114: '114 Surah',
     offline: 'Luring',
+    notDownloaded: 'Belum diunduh',
     mp3Slot: 'SLOT MP3',
     mp3Ok: 'MP3 SIAP',
     deck: '↺ PANEL',
@@ -399,6 +412,7 @@ export const UI_TRANSLATIONS: Record<LangCode, UiStrings> = {
     faceB: '朗誦面',
     surahs114: '一一四 章',
     offline: 'オフライン',
+    notDownloaded: '未ダウンロード',
     mp3Slot: 'MP3',
     mp3Ok: 'MP3 済',
     deck: '↺ 戻る',

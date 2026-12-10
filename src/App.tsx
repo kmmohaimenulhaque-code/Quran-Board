@@ -107,6 +107,9 @@ export const App: React.FC = () => {
   const [localMp3DurationSec, setLocalMp3DurationSec] = useState<number>(0);
 
   const peekTimer = useRef<number | null>(null);
+  const peekFollowupTimer = useRef<number | null>(null);
+  const stringsRef = useRef(strings);
+  stringsRef.current = strings;
   const longPressTimer = useRef<number | null>(null);
   const waqfTimerRef = useRef<number | null>(null);
   const didLongPress = useRef(false);
@@ -130,7 +133,11 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     void provider.cacheAllReciterBismillahs(RECITERS);
-    return () => clearWaqfTimer();
+    return () => {
+      clearWaqfTimer();
+      if (peekTimer.current) window.clearTimeout(peekTimer.current);
+      if (peekFollowupTimer.current) window.clearTimeout(peekFollowupTimer.current);
+    };
   }, [provider, clearWaqfTimer]);
 
   // Keep Face A verse range synced in real time with either the active Page or active Full Surah
@@ -207,11 +214,23 @@ export const App: React.FC = () => {
   const deckRef = useRef<DualBufferAudioDeck | null>(null);
 
   const showPeek = useCallback((msg: string, isErr = false) => {
+    if (peekFollowupTimer.current) {
+      window.clearTimeout(peekFollowupTimer.current);
+      peekFollowupTimer.current = null;
+    }
     setBezelPeek(msg);
     setPeekError(isErr);
     if (peekTimer.current) window.clearTimeout(peekTimer.current);
     peekTimer.current = window.setTimeout(() => setBezelPeek(null), 2600);
   }, []);
+
+  const showOfflineSequence = useCallback(() => {
+    showPeek(stringsRef.current.offline, true);
+    peekFollowupTimer.current = window.setTimeout(() => {
+      peekFollowupTimer.current = null;
+      showPeek(stringsRef.current.notDownloaded, true);
+    }, 2500);
+  }, [showPeek]);
 
   const showScopePeek = useCallback(
     (verses: VerseEntry[], pageNum: number, rStart: number, rEnd: number) => {
@@ -231,7 +250,7 @@ export const App: React.FC = () => {
     if (!deckRef.current) {
       deckRef.current = new DualBufferAudioDeck({
         onWordChange: (w) => useInstrumentStore.getState().setActiveWord(w),
-        onOfflineError: (_bundle, message) => {
+        onOfflineError: () => {
           clearWaqfTimer();
           void bridge.releaseWakeLock();
           const st = useInstrumentStore.getState();
@@ -241,7 +260,7 @@ export const App: React.FC = () => {
               useInstrumentStore.getState().finishFlipToControl();
             }, 420);
           }
-          showPeek(message, true);
+          showOfflineSequence();
         },
         onAyahEnded: () => {
           clearWaqfTimer();
@@ -302,7 +321,7 @@ export const App: React.FC = () => {
       });
     }
     return deckRef.current;
-  }, [bridge, clearWaqfTimer, provider]);
+  }, [bridge, clearWaqfTimer, provider, showOfflineSequence]);
 
   const cancelPrefetchIfActive = useCallback(() => {
     const s = useInstrumentStore.getState();
@@ -362,9 +381,13 @@ export const App: React.FC = () => {
       if (startTokenRef.current !== token) return;
       const msg = err instanceof Error ? err.message : 'Unable to load audio';
       s.failPrefetch(msg);
-      showPeek(msg, true);
+      if ((typeof navigator !== 'undefined' && navigator.onLine === false) || /offline|failed to fetch/i.test(msg)) {
+        showOfflineSequence();
+      } else {
+        showPeek(msg, true);
+      }
     }
-  }, [bridge, clearWaqfTimer, getDeck, localMp3DurationSec, localMp3Url, playbackMode, provider, selectedSurahId, showPeek]);
+  }, [bridge, clearWaqfTimer, getDeck, localMp3DurationSec, localMp3Url, playbackMode, provider, selectedSurahId, showOfflineSequence, showPeek]);
 
   const handleTogglePause = useCallback(() => {
     const s = useInstrumentStore.getState();

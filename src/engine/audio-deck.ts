@@ -337,7 +337,11 @@ export class DualBufferAudioDeck {
       (bundle.clipStartSec ?? 0) > 0;
 
     if (!reuseSameClip) {
+      const standbyHealthy =
+        !this.standbyAudio.error &&
+        this.standbyAudio.networkState !== 3;
       const standbyMatches =
+        standbyHealthy &&
         Boolean(this.standbyAudio.src) &&
         (this.standbyAudio.src === bundle.audioUrl || this.standbyAudio.src.endsWith(bundle.audioUrl));
       if (standbyMatches) {
@@ -408,12 +412,16 @@ export class DualBufferAudioDeck {
     } catch (err) {
       if (this.currentBundle !== bundle) return;
       this.stop();
+      const rawErr = err instanceof Error ? err.message : '';
+      const isSourceErr =
+        (err instanceof Error && err.name === 'NotSupportedError') ||
+        /no supported sources|MEDIA_ERR/i.test(rawErr);
       const msg =
         typeof navigator !== 'undefined' && navigator.onLine === false
           ? `Offline · S.${bundle.surah} not cached — open OFFLINE tab`
-          : err instanceof Error
-          ? err.message
-          : `Audio unavailable for ${bundle.verseKey}`;
+          : isSourceErr || !rawErr
+          ? `Audio unavailable for ${bundle.verseKey} — cache in OFFLINE tab`
+          : rawErr;
       this.callbacks.onOfflineError?.(bundle, msg);
     }
   }

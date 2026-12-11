@@ -103,3 +103,4 @@ npm run build
    - Click **Cancel** on the popup (do **not** click *Move to Trash*).
    - Open **Terminal** (`Cmd + Space`, type `Terminal`, press `Return`) and run:
      ```xattr -cr /Applications/Quran-Board.app```
+> **Alternative (Zero-Terminal Install via Safari):** Open [quran-board.vercel.app](https://quran-board.vercel.app) in **Safari**, click **File > Add to Dock** (or **Share > Add to Dock**), and click **Add** to install Quran-Board as a standalone offline Mac app with no Gatekeeper warnings.

@@ -41,7 +41,7 @@ Live Web App: https://quran-board.vercel.app/
 - **Dual-Face Hardware Slab:** Flip smoothly between Face A (Control Deck) and Face B (Recitation Slate) via the bottom dock, right-edge hardware button, or keyboard.
 - **6 Integrated Reciters:**
   1. Sheikh Muhammad Hisham
-  2. Sheikh Mishary Rashid Alafasy
+  2. Sheikh Abdur Rahman As-Sudais
   3. Sheikh Mahmoud Khalil Al-Husary
   4. Sheikh Mohamed Siddiq Al-Minshawy
   5. Sheikh Abdul Basit Abdus Samad

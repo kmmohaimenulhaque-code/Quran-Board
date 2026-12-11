@@ -102,4 +102,4 @@ npm run build
 3. **Clear the Gatekeeper Quarantine Flag (First Launch):** Because this build is not signed with a paid Apple Developer certificate, macOS may show *"Quran-Board is damaged and can't be opened"*. The file is safe; macOS shows this message whenever an unsigned app carries a browser download quarantine attribute:
    - Click **Cancel** on the popup (do **not** click *Move to Trash*).
    - Open **Terminal** (`Cmd + Space`, type `Terminal`, press `Return`) and run:
-     ```bash
+     ```xattr -cr /Applications/Quran-Board.app```

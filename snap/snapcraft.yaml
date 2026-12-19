@@ -1,0 +1,73 @@
+# Quran-Board Snap Store package, AUTO-UPDATE version
+# Place at: snap/snapcraft.yaml in kmmohaimenulhaque-code/Quran-Board
+# Unlike v1 (hardcoded 2.6.6), this fetches the LATEST GitHub release
+# .deb at build time and adopts its version. No manual version bump
+# ever again: new release -> trigger commit -> Snapcraft builds ->
+# edge channel automatically.
+name: quran-board
+title: Quran-Board
+base: core22
+adopt-info: quran-board
+summary: Offline-first Hifz tool with tactile dials and word-by-word recitation
+description: |
+  Quran-Board is a free, offline-first Hifz (Quran memorisation) tool.
+
+  Face A gives you tactile dials to pick surah, ayah and reciter.
+  Face B recites word by word in Uthmani script so you can follow,
+  repeat and memorise without an internet connection.
+
+  All 114 surahs and 6 integrated reciters, with offline audio
+  caching per surah or for the complete Quran.
+  No account, no ads, no tracking.
+grade: stable
+confinement: strict
+license: PolyForm-Noncommercial-1.0.0
+website: https://quran-board.vercel.app
+source-code: https://github.com/kmmohaimenulhaque-code/Quran-Board
+issues: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
+contact: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
+
+architectures:
+  - build-on: amd64
+    run-on: amd64
+
+layout:
+  /usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1:
+    bind: $SNAP/usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1
+  /usr/lib/Quran-Board:
+    bind: $SNAP/usr/lib/Quran-Board
+
+apps:
+  quran-board:
+    command: usr/bin/quran-instrument
+    desktop: usr/share/applications/Quran-Board.desktop
+    extensions: [gnome]
+    plugs:
+      - home
+      - network
+      - audio-playback
+
+parts:
+  quran-board:
+    plugin: nil
+    build-packages:
+      - curl
+      - jq
+      - dpkg
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libayatana-appindicator3-1
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-ugly
+      - gstreamer1.0-libav
+    override-pull: |
+      set -eu
+      TAG="$(curl -fsSL https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest | jq -r .tag_name)"
+      VERSION="${TAG#v}"
+      echo "Latest Quran-Board release: $TAG"
+      curl -fL -o quran-board.deb "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download/${TAG}/Quran-Board_${VERSION}_amd64.deb"
+      craftctl set version="$VERSION"
+    override-build: |
+      set -eu
+      dpkg -x quran-board.deb "${CRAFT_PART_INSTALL:-$SNAPCRAFT_PART_INSTALL}/"

@@ -1,0 +1,49 @@
+# Quran-Board Snap auto-update trigger
+# Place at: .github/workflows/snap-auto-trigger.yml
+#
+# Why this exists: Snapcraft's Build with GitHub only builds when code
+# is pushed. A new GitHub Release alone does not trigger it, and a
+# release created by another workflow's token does not trigger
+# workflows either. So this checks daily (and on release, when that
+# event does fire): if the latest release tag changed, it commits
+# snap/.last-release, and that push triggers Snapcraft to build the
+# new version into the edge channel automatically.
+name: Snap Auto Trigger
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Trigger Snapcraft build if a new release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          TAG="$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name)"
+          LAST="$(cat snap/.last-release 2>/dev/null || echo none)"
+          echo "Latest release: $TAG (last triggered: $LAST)"
+          if [ "$TAG" = "$LAST" ]; then
+            echo "No new release, nothing to do."
+            exit 0
+          fi
+          mkdir -p snap
+          echo "$TAG" > snap/.last-release
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add snap/.last-release
+          git commit -m "Trigger Snap build for Quran-Board $TAG"
+          git push

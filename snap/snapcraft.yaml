@@ -1,9 +1,14 @@
-# Quran-Board Snap Store package, AUTO-UPDATE version (v4 fix pack, adds store/launcher icon)
+# Quran-Board Snap Store package, AUTO-UPDATE version (v5 fix pack, core22 build-for fix)
 # Place at: snap/snapcraft.yaml in kmmohaimenulhaque-code/Quran-Board
 # Fetches the LATEST GitHub release .deb at build time and adopts its
 # version. No manual version bump ever again: new release -> trigger
 # commit -> Snapcraft builds -> edge channel automatically.
 # MHA promotes edge -> stable manually (locked Option 1, 2026-12-19).
+#
+# v5 fix over v4 (first Launchpad build 3393301 failed 2026-12-19):
+# core22 uses build-for, not core20's run-on. Snapcraft 9.3 rejected
+# run-on as an extra field. Layout triplet variable updated to the
+# core22 name, and part dirs use CRAFT_* only.
 #
 # v3 fixes over v2:
 # 1. override-build now reads the .deb from the part SOURCE dir.
@@ -43,15 +48,15 @@ contact: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
 # The wrapped .deb is amd64 only; without this the Snapcraft build
 # service also tries arm64 and that build fails.
 architectures:
-  - build-on: amd64
-    run-on: amd64
+  - build-on: [amd64]
+    build-for: [amd64]
 
 # WebKitGTK looks for its helper processes at a fixed system path;
 # bind the snap's copy there. Same for Tauri's resource directory
 # (audio packs live under usr/lib/Quran-Board in the .deb).
 layout:
-  /usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1:
-    bind: $SNAP/usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1
+  /usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/webkit2gtk-4.1
   /usr/lib/Quran-Board:
     bind: $SNAP/usr/lib/Quran-Board
 
@@ -97,8 +102,8 @@ parts:
       set -eu
       # override-build runs in the part BUILD dir; the .deb was
       # downloaded into the part SOURCE dir by override-pull.
-      SRC="${CRAFT_PART_SRC:-$SNAPCRAFT_PART_SRC}"
-      INSTALL="${CRAFT_PART_INSTALL:-$SNAPCRAFT_PART_INSTALL}"
+      SRC="$CRAFT_PART_SRC"
+      INSTALL="$CRAFT_PART_INSTALL"
       mkdir -p "$INSTALL"
       dpkg -x "$SRC/quran-board.deb" "$INSTALL/"
       # The .deb ships Categories= empty; fill it for the launcher/store.

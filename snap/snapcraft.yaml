@@ -1,10 +1,23 @@
-# Quran-Board Snap Store package, AUTO-UPDATE version
+# Quran-Board Snap Store package, AUTO-UPDATE version (v4 fix pack, adds store/launcher icon)
 # Place at: snap/snapcraft.yaml in kmmohaimenulhaque-code/Quran-Board
-# Unlike v1 (hardcoded 2.6.6), this fetches the LATEST GitHub release
-# .deb at build time and adopts its version. No manual version bump
-# ever again: new release -> trigger commit -> Snapcraft builds ->
-# edge channel automatically.
+# Fetches the LATEST GitHub release .deb at build time and adopts its
+# version. No manual version bump ever again: new release -> trigger
+# commit -> Snapcraft builds -> edge channel automatically.
+# MHA promotes edge -> stable manually (locked Option 1, 2026-12-19).
+#
+# v3 fixes over v2:
+# 1. override-build now reads the .deb from the part SOURCE dir.
+#    v2 used a bare relative path, but override-build runs in the
+#    part BUILD dir, so the first build would fail to find it.
+# 2. Latest tag is read from the releases/latest redirect, not the
+#    GitHub API, so Canonical's shared build IPs cannot hit the
+#    unauthenticated API rate limit and fail the build.
+# 3. GIO_USE_PROXY_RESOLVER=dummy: GLib's system proxy lookup fails
+#    inside the snap sandbox and breaks WebKit network requests
+#    (audio-pack caching / update check), even with network plug.
+# 4. Desktop Categories filled in (the .deb ships it empty).
 name: quran-board
+icon: snap/gui/quran-board.png
 title: Quran-Board
 base: core22
 adopt-info: quran-board
@@ -27,10 +40,15 @@ source-code: https://github.com/kmmohaimenulhaque-code/Quran-Board
 issues: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
 contact: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
 
+# The wrapped .deb is amd64 only; without this the Snapcraft build
+# service also tries arm64 and that build fails.
 architectures:
   - build-on: amd64
     run-on: amd64
 
+# WebKitGTK looks for its helper processes at a fixed system path;
+# bind the snap's copy there. Same for Tauri's resource directory
+# (audio packs live under usr/lib/Quran-Board in the .deb).
 layout:
   /usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1:
     bind: $SNAP/usr/lib/$SNAPCRAFT_ARCH_TRIPLET/webkit2gtk-4.1
@@ -43,31 +61,47 @@ apps:
     desktop: usr/share/applications/Quran-Board.desktop
     extensions: [gnome]
     plugs:
-      - home
-      - network
-      - audio-playback
+      - home            # MP3 Slot: user's own reciter audio files
+      - network         # audio-pack caching + update check; core is offline
+      - audio-playback  # tilawah playback
+    environment:
+      # GLib proxy lookup breaks WebKit HTTPS inside the snap sandbox.
+      GIO_USE_PROXY_RESOLVER: dummy
 
 parts:
   quran-board:
     plugin: nil
     build-packages:
       - curl
-      - jq
       - dpkg
     stage-packages:
       - libwebkit2gtk-4.1-0
       - libayatana-appindicator3-1
+      # Tilawah audio: same GStreamer set the .deb depends on.
+      # Without these the snap installs fine and recitation is silent.
       - gstreamer1.0-plugins-base
       - gstreamer1.0-plugins-good
       - gstreamer1.0-plugins-ugly
       - gstreamer1.0-libav
     override-pull: |
       set -eu
-      TAG="$(curl -fsSL https://api.github.com/repos/kmmohaimenulhaque-code/Quran-Board/releases/latest | jq -r .tag_name)"
+      # Read the latest tag from the redirect, not api.github.com:
+      # no unauthenticated API rate limit on shared build IPs.
+      TAG="$(curl -fsSI https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/latest | tr -d '\r' | sed -n 's|^[Ll]ocation: .*/releases/tag/||p')"
+      test -n "$TAG"
       VERSION="${TAG#v}"
       echo "Latest Quran-Board release: $TAG"
       curl -fL -o quran-board.deb "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download/${TAG}/Quran-Board_${VERSION}_amd64.deb"
       craftctl set version="$VERSION"
     override-build: |
       set -eu
-      dpkg -x quran-board.deb "${CRAFT_PART_INSTALL:-$SNAPCRAFT_PART_INSTALL}/"
+      # override-build runs in the part BUILD dir; the .deb was
+      # downloaded into the part SOURCE dir by override-pull.
+      SRC="${CRAFT_PART_SRC:-$SNAPCRAFT_PART_SRC}"
+      INSTALL="${CRAFT_PART_INSTALL:-$SNAPCRAFT_PART_INSTALL}"
+      mkdir -p "$INSTALL"
+      dpkg -x "$SRC/quran-board.deb" "$INSTALL/"
+      # The .deb ships Categories= empty; fill it for the launcher/store.
+      sed -i 's|^Categories=.*|Categories=Education;|' \
+        "$INSTALL/usr/share/applications/Quran-Board.desktop"
+      test -x "$INSTALL/usr/bin/quran-instrument"

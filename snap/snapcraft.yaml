@@ -1,4 +1,4 @@
-# Quran-Board Snap Store package, AUTO-UPDATE version (v5 fix pack, core22 build-for fix)
+# Quran-Board Snap Store package, AUTO-UPDATE version (v6 pack: amd64 + arm64, simple listing wording)
 # Place at: snap/snapcraft.yaml in kmmohaimenulhaque-code/Quran-Board
 # Fetches the LATEST GitHub release .deb at build time and adopts its
 # version. No manual version bump ever again: new release -> trigger
@@ -31,7 +31,7 @@ description: |
   Quran-Board is a free, offline-first Hifz (Quran memorisation) tool.
 
   Face A gives you tactile dials to pick surah, ayah and reciter.
-  Face B recites word by word in Uthmani script so you can follow,
+  Face B recites word by word so you can follow,
   repeat and memorise without an internet connection.
 
   All 114 surahs and 6 integrated reciters, with offline audio
@@ -45,11 +45,12 @@ source-code: https://github.com/kmmohaimenulhaque-code/Quran-Board
 issues: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
 contact: https://github.com/kmmohaimenulhaque-code/Quran-Board/issues
 
-# The wrapped .deb is amd64 only; without this the Snapcraft build
-# service also tries arm64 and that build fails.
+# Wrapped .deb per architecture (amd64 + arm64 from v2.6.7 releases).
 architectures:
   - build-on: [amd64]
     build-for: [amd64]
+  - build-on: [arm64]
+    build-for: [arm64]
 
 # WebKitGTK looks for its helper processes at a fixed system path;
 # bind the snap's copy there. Same for Tauri's resource directory
@@ -96,7 +97,7 @@ parts:
       test -n "$TAG"
       VERSION="${TAG#v}"
       echo "Latest Quran-Board release: $TAG"
-      curl -fL -o quran-board.deb "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download/${TAG}/Quran-Board_${VERSION}_amd64.deb"
+      curl -fL -o quran-board.deb "https://github.com/kmmohaimenulhaque-code/Quran-Board/releases/download/${TAG}/Quran-Board_${VERSION}_${CRAFT_ARCH_BUILD_FOR}.deb"
       craftctl set version="$VERSION"
     override-build: |
       set -eu

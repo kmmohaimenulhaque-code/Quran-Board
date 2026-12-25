@@ -974,5 +974,44 @@ test('v2.6.6 Localized Offline + 2.5s Not Downloaded Bezel & Standby Audio Recov
   assert.ok(!sd.includes('▶') && sd.includes('Preview notification sound'), 'SettingsDrawer must use SVG play icon instead of emoji');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.6.6', 'package.json version must be 2.6.6');
+  assert.ok(/^2\.[6-9]\./.test(pkg.version), 'package.json version must be >= 2.6.6');
+});
+
+test('v2.7.0 Word Meaning, Offline Morphology (114 Surahs), 13-Lang Grammar & 3-Option Hold Menu', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.strictEqual(pkg.version, '2.7.0');
+  assert.strictEqual(tauriConf.version, '2.7.0');
+  assert.ok(cargo.includes('version = "2.7.0"'));
+  assert.ok(upd.includes("APP_VERSION = '2.7.0'"));
+
+  // Preserve updater pubkey & custom README
+  assert.ok(tauriConf.plugins.updater.pubkey.startsWith('dW50cnVzdGVk'), 'tauri.conf.json updater pubkey must remain intact');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.ok(readme.includes('screenshots/QURAN%20BOARD.png') && readme.includes('xattr -cr /Applications/Quran-Board.app'), 'Custom README.md must remain intact');
+
+  // Verify 114 offline morphology JSON files exist & sample 1:5:4 (نستعين)
+  const morphDir = path.join(root, 'public/morphology');
+  assert.ok(fs.existsSync(path.join(morphDir, '1.json')) && fs.existsSync(path.join(morphDir, '114.json')));
+  const m1 = JSON.parse(fs.readFileSync(path.join(morphDir, '1.json'), 'utf8'));
+  assert.ok(Array.isArray(m1['5:4']) && m1['5:4'][0][2].includes('ROOT:عون') && m1['5:4'][0][2].includes('VF:10'), 'Surah 1 morphology must contain 5:4 نستعين Form X root عون');
+
+  // Verify 13-language WORD_UI_COPY & no duplicate i18n keys
+  const wm = fs.readFileSync(path.join(root, 'src/core/word-morphology-i18n.ts'), 'utf8');
+  const wordLangs = ['en','fr','ar','es','pt','de','ru','zh','hi','ur','bn','id','ja'];
+  for (const l of wordLangs) {
+    assert.ok(new RegExp('^  ' + l + ': \\{', 'm').test(wm), 'Missing WORD_UI_COPY for ' + l);
+  }
+
+  // Verify gesture split, 3-option hold menu & WordMeaningPopup wiring
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(rs.includes('tokenizeVerseWords') && rs.includes('data-word-index') && rs.includes('onTapWord'), 'RecitationSlate must tokenize static verses and emit onTapWord');
+
+  const panel = fs.readFileSync(path.join(root, 'src/ui/ReadingModePanel.tsx'), 'utf8');
+  assert.ok(panel.includes('onToggleReadingMode') && panel.includes('onToggleBookmarkAyah') && panel.includes('onToggleBookmarkSurah'), 'ReadingModePanel must expose all 3 hold actions');
+
+  const wp = fs.readFileSync(path.join(root, 'src/ui/WordMeaningPopup.tsx'), 'utf8');
+  assert.ok(wp.includes('word-popup-expand-btn') && wp.includes('word-grammar-panel') && wp.includes('localizeMorphTag'), 'WordMeaningPopup must render expandable localized grammar panel');
 });

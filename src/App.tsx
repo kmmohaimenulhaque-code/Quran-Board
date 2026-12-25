@@ -21,7 +21,9 @@ import { WebPlatformAdapter } from './platform/web-adapter';
 import { Chassis, type ActiveTab } from './ui/Chassis';
 import { ControlFace } from './ui/ControlFace';
 import { RecitationSlate, type ReadingPageBlock } from './ui/RecitationSlate';
-import { ReadingModePanel } from './ui/ReadingModePanel';
+import { ReadingModePanel, type HoldActionTarget } from './ui/ReadingModePanel';
+import { WordMeaningPopup } from './ui/WordMeaningPopup';
+import type { WordTapTarget } from './core/word-analysis';
 import { SurahDrawer } from './ui/SurahDrawer';
 import { OfflineDrawer } from './ui/OfflineDrawer';
 import { BookmarkDrawer } from './ui/BookmarkDrawer';
@@ -97,6 +99,8 @@ export const App: React.FC = () => {
   const [justUpdatedVer, setJustUpdatedVer] = useState<string | null>(() => checkPostUpdateNotice());
   const autoTriggeredVerRef = useRef<string | null>(null);
   const [readingPanelOpen, setReadingPanelOpen] = useState(false);
+  const [holdTarget, setHoldTarget] = useState<HoldActionTarget | null>(null);
+  const [wordTarget, setWordTarget] = useState<WordTapTarget | null>(null);
   const [readingPages, setReadingPages] = useState<ReadingPageBlock[]>([]);
   const [visibleReadingPage, setVisibleReadingPage] = useState<{ page: number; verses: VerseEntry[] } | null>(null);
   const loadingReadingPagesRef = useRef<Set<number>>(new Set());
@@ -418,6 +422,8 @@ export const App: React.FC = () => {
   const handleStopAndFlip = useCallback(() => {
     setOpenDrawer('none');
     setBookmarkTarget(null);
+    setWordTarget(null);
+    setHoldTarget(null);
     setReadingPanelOpen(false);
     pausedByDrawerRef.current = false;
     clearWaqfTimer();
@@ -1302,8 +1308,13 @@ export const App: React.FC = () => {
           onStepTextScale={handleStepTextScale}
           onToggleMute={handleToggleMute}
           onTapAyah={handleTapAyahForBookmark}
-          onHoldReadingPanel={() => {
+          onTapWord={(wt) => {
+            playMechanicalClick();
+            setWordTarget(wt);
+          }}
+          onHoldReadingPanel={(ht) => {
             playMechanicalClick(true);
+            setHoldTarget(ht);
             setReadingPanelOpen(true);
           }}
           onLoadMoreReadingPages={handleLoadMoreReadingPages}
@@ -1314,11 +1325,44 @@ export const App: React.FC = () => {
       <ReadingModePanel
         open={readingPanelOpen}
         readingMode={settings.readingMode}
-        currentPage={effectivePage}
-        currentSurahId={visibleReadingPage?.verses[0]?.surah ?? activeScopeVerses[0]?.surah ?? selectedSurahId ?? 1}
+        target={
+          holdTarget ?? {
+            surahId: visibleReadingPage?.verses[0]?.surah ?? activeScopeVerses[0]?.surah ?? selectedSurahId ?? 1,
+            ayah: visibleReadingPage?.verses[0]?.ayah ?? activeScopeVerses[0]?.ayah ?? 1,
+            page: effectivePage
+          }
+        }
+        ayahSaved={
+          holdTarget
+            ? bookmarks.some((b) => b.id === makeBookmarkId('ayah', holdTarget.surahId, holdTarget.ayah))
+            : false
+        }
+        surahSaved={
+          holdTarget
+            ? bookmarks.some((b) => b.id === makeBookmarkId('surah', holdTarget.surahId))
+            : false
+        }
         lang={lang}
         onToggleReadingMode={handleToggleReadingMode}
-        onClose={() => setReadingPanelOpen(false)}
+        onToggleBookmarkAyah={(t) => {
+          playMechanicalClick();
+          setBookmarks((prev) => toggleAyahBookmark(prev, t.surahId, t.ayah, t.page).next);
+        }}
+        onToggleBookmarkSurah={(surahId) => {
+          playMechanicalClick();
+          const meta = SURAHS[surahId - 1];
+          const sp = meta?.startPage ?? store.page;
+          setBookmarks((prev) => toggleSurahBookmark(prev, surahId, sp).next);
+        }}
+        onClose={() => {
+          setReadingPanelOpen(false);
+          setHoldTarget(null);
+        }}
+      />
+      <WordMeaningPopup
+        target={wordTarget}
+        lang={lang}
+        onClose={() => setWordTarget(null)}
       />
       <BookmarkPopup
         target={bookmarkTarget}

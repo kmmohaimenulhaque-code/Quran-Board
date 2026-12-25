@@ -4,6 +4,7 @@ import surahsJson from '../assets/data/surahs-114.json';
 import { BISMILLAH_TEXT, stripLeadingBismillah } from '../core/bismillah';
 import { computeSlateMetrics, MAX_TEXT_SCALE, MIN_TEXT_SCALE } from '../core/slate-metrics';
 import type { TranslationMode } from '../core/translations';
+import { tokenizeVerseWords, type WordTapTarget } from '../core/word-analysis';
 import {
   formatLocalizedDigits,
   getReadingModeCopy,
@@ -151,6 +152,7 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                       className={cls}
                       data-surah-id={v.surah}
                       data-ayah-num={v.ayah}
+                      data-word-index={w.wordIndex + 1}
                       data-page-num={block.page}
                     >
                       {w.textUthmani}
@@ -196,14 +198,19 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                 <span className="word-token reading-static-verse">{BISMILLAH_TEXT}</span>
               </div>
             )}
-            <span
-              className="word-token reading-static-verse"
-              data-surah-id={v.surah}
-              data-ayah-num={v.ayah}
-              data-page-num={block.page}
-            >
-              {cleanStaticText}
-            </span>{' '}
+            {tokenizeVerseWords(cleanStaticText).map((wText, wIdx) => (
+              <React.Fragment key={`${v.verseKey}-sw-${wIdx}`}>
+                <span
+                  className="word-token reading-static-verse"
+                  data-surah-id={v.surah}
+                  data-ayah-num={v.ayah}
+                  data-word-index={wIdx + 1}
+                  data-page-num={block.page}
+                >
+                  {wText}
+                </span>{' '}
+              </React.Fragment>
+            ))}
             <span
               className="ayah-medallion"
               data-surah-id={v.surah}
@@ -273,7 +280,8 @@ interface RecitationSlateProps {
   onStepTextScale: (delta: 1 | -1) => void;
   onToggleMute: () => void;
   onTapAyah: (target: { surahId: number; ayah: number; page: number }) => void;
-  onHoldReadingPanel: () => void;
+  onTapWord: (target: WordTapTarget) => void;
+  onHoldReadingPanel: (target: { surahId: number; ayah: number; page: number }) => void;
   onLoadMoreReadingPages: (direction: 'prev' | 'next') => void;
   onVisibleReadingPageChange: (page: number, verses: VerseEntry[]) => void;
   onStopAndFlip: () => void;
@@ -303,6 +311,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
   onStepTextScale,
   onToggleMute,
   onTapAyah,
+  onTapWord,
   onHoldReadingPanel,
   onLoadMoreReadingPages,
   onVisibleReadingPageChange,
@@ -562,10 +571,23 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
             tapOriginRef.current = { x: e.clientX, y: e.clientY };
             suppressTapRef.current = false;
             clearHoldTimer();
+            const targetEl = e.target as HTMLElement | null;
+            const ayahNode = targetEl?.closest('[data-surah-id][data-ayah-num]');
+            const heldSurah = Number(ayahNode?.getAttribute('data-surah-id'));
+            const heldAyah = Number(ayahNode?.getAttribute('data-ayah-num'));
+            const heldPage = Number(ayahNode?.getAttribute('data-page-num')) || currentPage;
             holdTimerRef.current = window.setTimeout(() => {
               holdTimerRef.current = null;
               suppressTapRef.current = true;
-              onHoldReadingPanel();
+              if (Number.isFinite(heldSurah) && heldSurah > 0 && Number.isFinite(heldAyah) && heldAyah > 0) {
+                onHoldReadingPanel({ surahId: heldSurah, ayah: heldAyah, page: heldPage });
+              } else {
+                const cur = bundles[currentAyahIdx];
+                const fallback = cur && !cur.isBismillah ? cur : bundles.find((b) => !b.isBismillah);
+                if (fallback) {
+                  onHoldReadingPanel({ surahId: fallback.surah, ayah: fallback.ayah, page: currentPage });
+                }
+              }
             }, 1000);
           }}
           onPointerMove={(e) => {
@@ -592,6 +614,19 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
             }
 
             const targetEl = e.target as HTMLElement | null;
+            const wordNode = targetEl?.closest<HTMLElement>('[data-surah-id][data-ayah-num][data-word-index]');
+            if (wordNode) {
+              const sId = Number(wordNode.getAttribute('data-surah-id'));
+              const aNum = Number(wordNode.getAttribute('data-ayah-num'));
+              const wIdx = Number(wordNode.getAttribute('data-word-index'));
+              const pNum = Number(wordNode.getAttribute('data-page-num')) || currentPage;
+              const txt = (wordNode.textContent ?? '').trim();
+              if (Number.isFinite(sId) && Number.isFinite(aNum) && Number.isFinite(wIdx) && wIdx > 0 && txt) {
+                onTapWord({ surahId: sId, ayah: aNum, wordIndex: wIdx, page: pNum, textUthmani: txt });
+                return;
+              }
+            }
+
             const ayahNode = targetEl?.closest('[data-surah-id][data-ayah-num]');
             if (ayahNode) {
               const sId = Number(ayahNode.getAttribute('data-surah-id'));
@@ -601,12 +636,6 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                 onTapAyah({ surahId: sId, ayah: aNum, page: pNum });
                 return;
               }
-            }
-
-            const cur = bundles[currentAyahIdx];
-            const fallback = cur && !cur.isBismillah ? cur : bundles.find((b) => !b.isBismillah);
-            if (fallback) {
-              onTapAyah({ surahId: fallback.surah, ayah: fallback.ayah, page: currentPage });
             }
           }}
           style={{
@@ -679,6 +708,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                         className={cls}
                         data-surah-id={bundle.isBismillah ? undefined : bundle.surah}
                         data-ayah-num={bundle.isBismillah ? undefined : bundle.ayah}
+                        data-word-index={bundle.isBismillah ? undefined : w.wordIndex + 1}
                         data-page-num={bundle.isBismillah ? undefined : currentPage}
                       >
                         {w.textUthmani}

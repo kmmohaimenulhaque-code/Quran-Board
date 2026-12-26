@@ -94,12 +94,21 @@ export function parseMorphologySegments(rawSegments: RawMorphSegment[] | undefin
  * Splits a raw Arabic ayah string into clean word tokens, skipping standalone pause marks
  * so 1-based word indices match Quran.com API v4 and the morphology corpus.
  */
+const STANDALONE_PAUSE_MARKS = new Set(['ۖ', 'ۗ', 'ۘ', 'ۙ', 'ۚ', 'ۛ', 'ۜ', '۞', '۩']);
+
 export function tokenizeVerseWords(textUthmani: string): string[] {
-  return textUthmani
-    .replace(/^\uFEFF/, '')
-    .trim()
-    .split(/\s+/)
-    .filter((tok) => tok.length > 0 && !/^[۞۩ۖۗۘۙۚۛۜ]+$/.test(tok));
+  const raw = textUthmani.replace(/^\uFEFF/, '').trim().split(/\s+/).filter(Boolean);
+  const words: string[] = [];
+  for (const tok of raw) {
+    if (STANDALONE_PAUSE_MARKS.has(tok)) continue;
+    // 37:130: "إِلْ يَاسِينَ" is one word in both Quran.com API v4 and Quranic Arabic Corpus
+    if (tok === 'يَاسِينَ' && words.length > 0 && words[words.length - 1] === 'إِلْ') {
+      words[words.length - 1] = 'إِلْ يَاسِينَ';
+      continue;
+    }
+    words.push(tok);
+  }
+  return words;
 }
 
 const WBW_STORAGE_PREFIX = 'quran-board-wbw-v1';

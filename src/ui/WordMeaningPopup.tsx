@@ -32,7 +32,7 @@ export const WordMeaningPopup: React.FC<WordMeaningPopupProps> = ({
   const [expanded, setExpanded] = useState(false);
   const [loadingMeaning, setLoadingMeaning] = useState(false);
   const [meaningEntry, setMeaningEntry] = useState<WordMeaningEntry | null>(null);
-  const [meaningError, setMeaningError] = useState(false);
+  const [meaningError, setMeaningError] = useState<'none' | 'offline' | 'missing'>('none');
   const [morphology, setMorphology] = useState<ParsedWordMorphology | null>(null);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export const WordMeaningPopup: React.FC<WordMeaningPopupProps> = ({
     if (!target) {
       setMeaningEntry(null);
       setMorphology(null);
-      setMeaningError(false);
+      setMeaningError('none');
       return;
     }
 
@@ -63,7 +63,7 @@ export const WordMeaningPopup: React.FC<WordMeaningPopupProps> = ({
     const key = `${target.ayah}:${target.wordIndex}`;
 
     setLoadingMeaning(true);
-    setMeaningError(false);
+    setMeaningError('none');
     setMeaningEntry(null);
 
     void loadSurahWordMeanings(target.surahId, lang)
@@ -71,11 +71,11 @@ export const WordMeaningPopup: React.FC<WordMeaningPopupProps> = ({
         if (cancelled) return;
         const entry = map[key] ?? null;
         setMeaningEntry(entry);
-        if (!entry) setMeaningError(true);
+        if (!entry) setMeaningError('missing');
       })
       .catch(() => {
         if (cancelled) return;
-        setMeaningError(true);
+        setMeaningError('offline');
       })
       .finally(() => {
         if (!cancelled) setLoadingMeaning(false);
@@ -146,8 +146,10 @@ export const WordMeaningPopup: React.FC<WordMeaningPopupProps> = ({
                 <span className="word-popup-lang-badge">{wCopy.englishGlossTag}</span>
               )}
             </div>
-          ) : meaningError ? (
+          ) : meaningError === 'offline' ? (
             <span className="word-popup-muted">{wCopy.noMeaningOffline}</span>
+          ) : meaningError === 'missing' ? (
+            <span className="word-popup-muted">—</span>
           ) : null}
         </div>
 

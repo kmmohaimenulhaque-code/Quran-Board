@@ -152,7 +152,7 @@ const ReadingPageSection: React.FC<ReadingPageSectionProps> = React.memo(
                       className={cls}
                       data-surah-id={v.surah}
                       data-ayah-num={v.ayah}
-                      data-word-index={w.wordIndex + 1}
+                      data-word-index={w.wordIndex}
                       data-page-num={block.page}
                     >
                       {w.textUthmani}
@@ -708,7 +708,7 @@ export const RecitationSlate: React.FC<RecitationSlateProps> = ({
                         className={cls}
                         data-surah-id={bundle.isBismillah ? undefined : bundle.surah}
                         data-ayah-num={bundle.isBismillah ? undefined : bundle.ayah}
-                        data-word-index={bundle.isBismillah ? undefined : w.wordIndex + 1}
+                        data-word-index={bundle.isBismillah ? undefined : w.wordIndex}
                         data-page-num={bundle.isBismillah ? undefined : currentPage}
                       >
                         {w.textUthmani}

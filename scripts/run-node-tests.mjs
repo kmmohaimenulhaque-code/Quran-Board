@@ -982,10 +982,10 @@ test('v2.7.0 Word Meaning, Offline Morphology (114 Surahs), 13-Lang Grammar & 3-
   const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
   const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
   const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
-  assert.strictEqual(pkg.version, '2.7.0');
-  assert.strictEqual(tauriConf.version, '2.7.0');
-  assert.ok(cargo.includes('version = "2.7.0"'));
-  assert.ok(upd.includes("APP_VERSION = '2.7.0'"));
+  assert.ok(/^2\.[7-9]\./.test(pkg.version));
+  assert.strictEqual(tauriConf.version, pkg.version);
+  assert.ok(cargo.includes('version = "' + pkg.version + '"'));
+  assert.ok(upd.includes("APP_VERSION = '" + pkg.version + "'"));
 
   // Preserve updater pubkey & custom README
   assert.ok(tauriConf.plugins.updater.pubkey.startsWith('dW50cnVzdGVk'), 'tauri.conf.json updater pubkey must remain intact');
@@ -1014,4 +1014,22 @@ test('v2.7.0 Word Meaning, Offline Morphology (114 Surahs), 13-Lang Grammar & 3-
 
   const wp = fs.readFileSync(path.join(root, 'src/ui/WordMeaningPopup.tsx'), 'utf8');
   assert.ok(wp.includes('word-popup-expand-btn') && wp.includes('word-grammar-panel') && wp.includes('localizeMorphTag'), 'WordMeaningPopup must render expandable localized grammar panel');
+});
+
+test('v2.7.1 1-Based Word Index, Hizb Mark Skip, 37:130 Merge & Honest Offline Error State', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.strictEqual(pkg.version, '2.7.1');
+
+  const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
+  assert.ok(!rs.includes('w.wordIndex + 1'), 'RecitationSlate must NOT double-add +1 to already 1-based w.wordIndex');
+  assert.ok(rs.includes('data-word-index={w.wordIndex}') || rs.includes('data-word-index={bundle.isBismillah ? undefined : w.wordIndex}'), 'RecitationSlate must bind 1-based w.wordIndex directly');
+
+  const sr = fs.readFileSync(path.join(root, 'src/core/sync-resolver.ts'), 'utf8');
+  assert.ok(sr.includes("continue;") && sr.includes("إِلْ يَاسِينَ"), 'sync-resolver must skip leading ۞ pause marks and merge 37:130');
+
+  const wa = fs.readFileSync(path.join(root, 'src/core/word-analysis.ts'), 'utf8');
+  assert.ok(wa.includes("STANDALONE_PAUSE_MARKS") && wa.includes("إِلْ يَاسِينَ"), 'word-analysis tokenizeVerseWords must skip leading ۞ and merge 37:130');
+
+  const wp = fs.readFileSync(path.join(root, 'src/ui/WordMeaningPopup.tsx'), 'utf8');
+  assert.ok(wp.includes("'missing'") && wp.includes("'offline'"), 'WordMeaningPopup must distinguish missing word key from network offline error');
 });

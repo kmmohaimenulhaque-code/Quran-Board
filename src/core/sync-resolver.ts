@@ -4,14 +4,21 @@ const PAUSE_MARKS = new Set(['ۖ', 'ۗ', 'ۘ', 'ۙ', 'ۚ', 'ۛ', 'ۜ', '۞', '۩
 const PAUSE_MARK_REGEX = /[ۖۗۘۙۚۛۜ]/;
 
 export function tokenizeArabicWords(textUthmani: string): string[] {
-  const raw = textUthmani.trim().split(/\s+/).filter(Boolean);
+  const raw = textUthmani.replace(/^\uFEFF/, '').trim().split(/\s+/).filter(Boolean);
   const words: string[] = [];
   for (const tok of raw) {
-    if (PAUSE_MARKS.has(tok) && words.length > 0) {
-      words[words.length - 1] += ` ${tok}`;
-    } else {
-      words.push(tok);
+    if (PAUSE_MARKS.has(tok)) {
+      if (words.length > 0) {
+        words[words.length - 1] += ` ${tok}`;
+      }
+      continue;
     }
+    // 37:130: "إِلْ يَاسِينَ" is one word in both Quran.com API v4 and Quranic Arabic Corpus
+    if (tok === 'يَاسِينَ' && words.length > 0 && words[words.length - 1] === 'إِلْ') {
+      words[words.length - 1] = 'إِلْ يَاسِينَ';
+      continue;
+    }
+    words.push(tok);
   }
   return words;
 }

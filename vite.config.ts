@@ -28,6 +28,7 @@ export default defineConfig({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,woff2,json,mp3}'],
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/everyayah\.com\/data\/.+\.mp3$/i,
@@ -38,7 +39,15 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /^https:\/\/(api\.alquran\.cloud|api\.quran\.com)\/.+/i,
+            urlPattern: /^https:\/\/api\.alquran\.cloud\/.+/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'quran-instrument-pages-v1',
+              expiration: { maxEntries: 700, maxAgeSeconds: 60 * 60 * 24 * 365 }
+            }
+          },
+          {
+            urlPattern: /^https:\/\/api\.quran\.com\/api\/v4\/(?!tafsirs\/).+/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'quran-instrument-pages-v1',

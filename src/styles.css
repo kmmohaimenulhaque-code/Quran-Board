@@ -3014,6 +3014,9 @@
     .ayah-translation-line {
       display: block;
       width: 100%;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: var(--tr-font-size, 14px);
       font-weight: 400;
@@ -3063,9 +3066,16 @@
 
 /* v2.7.0 Word Meaning & Grammar Popover + 3-Option Hold Menu */
 .word-token[data-word-index] {
+  position: relative;
+  z-index: 2;
   cursor: pointer;
+  pointer-events: auto;
   border-radius: 5px;
   transition: background-color 140ms ease, color 140ms ease;
+}
+.ayah-medallion {
+  position: relative;
+  z-index: 2;
 }
 .word-token[data-word-index]:hover {
   background: rgba(116, 208, 236, 0.14);
@@ -3303,4 +3313,305 @@
   font-size: 10.5px;
   color: rgba(238, 242, 246, 0.78);
   line-height: 1.25;
+}
+
+/* ==========================================================================
+   v2.8.0 — Meaning | Tafsir Tabs, Book List, Shan-e-Nuzul & Reader
+   ========================================================================== */
+.word-popup-card.tafsir-open {
+  width: min(440px, 100%);
+  max-height: 86dvh;
+}
+.word-popup-tabs {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.word-popup-tab {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(238, 242, 246, 0.68);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.word-popup-tab.active {
+  background: rgba(116, 208, 236, 0.16);
+  color: #e6f8ff;
+  box-shadow: inset 0 0 0 1px rgba(116, 208, 236, 0.34);
+}
+.tafsir-list-view {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tafsir-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8ee2fa;
+  margin-top: 2px;
+}
+.tafsir-books-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tafsir-book-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tafsir-book-row.is-gold {
+  border-color: rgba(255, 178, 107, 0.3);
+  background: linear-gradient(155deg, rgba(255, 178, 107, 0.07), rgba(255, 255, 255, 0.03));
+}
+.tafsir-book-row.is-last-used {
+  box-shadow: inset 0 0 0 1px rgba(116, 208, 236, 0.28);
+}
+.tafsir-book-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tafsir-book-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f4f7fb;
+}
+.tafsir-gold-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 178, 107, 0.16);
+  border: 1px solid rgba(255, 178, 107, 0.36);
+  color: #ffb26b;
+}
+.tafsir-book-author {
+  font-size: 11px;
+  color: rgba(238, 242, 246, 0.56);
+  margin-top: 2px;
+}
+.tafsir-lang-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tafsir-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(238, 242, 246, 0.86);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tafsir-lang-pill.glow {
+  border-color: rgba(116, 208, 236, 0.55);
+  background: rgba(116, 208, 236, 0.18);
+  color: #e6f8ff;
+  box-shadow: 0 0 12px rgba(116, 208, 236, 0.25);
+}
+.tafsir-lang-pill.last-used {
+  border-color: rgba(255, 178, 107, 0.52);
+}
+.tafsir-pill-dot.offline {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #66e3a4;
+  box-shadow: 0 0 6px rgba(102, 227, 164, 0.7);
+}
+.tafsir-pill-star {
+  font-size: 10px;
+  color: #ffb26b;
+}
+.tafsir-shan-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(116, 208, 236, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tafsir-shan-sub {
+  font-size: 11px;
+  color: rgba(238, 242, 246, 0.58);
+}
+.tafsir-reader {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tafsir-reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tafsir-back-btn,
+.tafsir-bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(116, 208, 236, 0.24);
+  background: rgba(116, 208, 236, 0.08);
+  color: #bceeff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tafsir-bookmark-btn.active {
+  border-color: rgba(255, 178, 107, 0.55);
+  background: rgba(255, 178, 107, 0.16);
+  color: #ffd09e;
+}
+.tafsir-reader-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tafsir-offline-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(102, 227, 164, 0.16);
+  border: 1px solid rgba(102, 227, 164, 0.4);
+  color: #8bf0bd;
+}
+.tafsir-reader-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4f7fb;
+}
+.tafsir-reader-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgba(238, 242, 246, 0.62);
+}
+.tafsir-reader-body {
+  max-height: 44dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: rgba(244, 247, 251, 0.92);
+}
+.tafsir-reader-body.rtl-prose {
+  text-align: right;
+  font-size: 15px;
+  line-height: 1.95;
+}
+.tafsir-reader-body.ltr-prose {
+  text-align: left;
+}
+.tafsir-html-content p {
+  margin: 0 0 10px;
+}
+.tafsir-html-content p:last-child {
+  margin-bottom: 0;
+}
+.tafsir-grading-pill {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(116, 208, 236, 0.14);
+  border: 1px solid rgba(116, 208, 236, 0.34);
+  color: #bceeff;
+}
+.tafsir-empty-box {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(238, 242, 246, 0.72);
+  text-align: center;
+  padding: 12px 6px;
+}
+.tafsir-readmore-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(116, 208, 236, 0.28);
+  background: rgba(116, 208, 236, 0.1);
+  color: #bceeff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tafsir-pack-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tafsir-pack-btn {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #eef2f6;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tafsir-pack-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tafsir-pack-btn.danger {
+  border-color: rgba(255, 112, 112, 0.35);
+  color: #ffb0b0;
+}
+.tafsir-download-err {
+  font-size: 11.5px;
+  color: #ffb26b;
+}
+.tafsir-attribution {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  color: rgba(238, 242, 246, 0.5);
+  line-height: 1.45;
+}
+.tafsir-resync-note {
+  color: rgba(139, 240, 189, 0.72);
 }

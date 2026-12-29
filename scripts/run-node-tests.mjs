@@ -1018,7 +1018,7 @@ test('v2.7.0 Word Meaning, Offline Morphology (114 Surahs), 13-Lang Grammar & 3-
 
 test('v2.7.1 1-Based Word Index, Hizb Mark Skip, 37:130 Merge & Honest Offline Error State', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.strictEqual(pkg.version, '2.7.1');
+  assert.ok(/^2\.[7-9]\./.test(pkg.version));
 
   const rs = fs.readFileSync(path.join(root, 'src/ui/RecitationSlate.tsx'), 'utf8');
   assert.ok(!rs.includes('w.wordIndex + 1'), 'RecitationSlate must NOT double-add +1 to already 1-based w.wordIndex');
@@ -1032,4 +1032,97 @@ test('v2.7.1 1-Based Word Index, Hizb Mark Skip, 37:130 Merge & Honest Offline E
 
   const wp = fs.readFileSync(path.join(root, 'src/ui/WordMeaningPopup.tsx'), 'utf8');
   assert.ok(wp.includes("'missing'") && wp.includes("'offline'"), 'WordMeaningPopup must distinguish missing word key from network offline error');
+});
+
+test('v2.7.2 Translation Overlay Non-Blocking & Word Token Tap Layering', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.ok(/^2\.[7-9]\./.test(pkg.version));
+  assert.ok(/^2\.[7-9]\./.test(tauriConf.version));
+  assert.ok(/version = "2\.[7-9]\./.test(cargo));
+  assert.ok(/APP_VERSION = '2\.[7-9]\./.test(upd));
+
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  const trIdx = css.indexOf('.ayah-translation-line {');
+  const trBlock = css.slice(trIdx, trIdx + 400);
+  assert.ok(trBlock.includes('pointer-events: none;'), '.ayah-translation-line must set pointer-events: none so it never intercepts word taps');
+
+  const wtIdx = css.indexOf('.word-token[data-word-index] {');
+  const wtBlock = css.slice(wtIdx, wtIdx + 300);
+  assert.ok(wtBlock.includes('position: relative;') && wtBlock.includes('z-index: 2;'), '.word-token[data-word-index] must sit above translation line boxes');
+});
+
+test('v2.8.0 Tafsir & Shan-e-Nuzul: Tabs, 20-Edition Catalog, Sanitizer, Bookmarks, Offline Packs & Vercel/SW Safety', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.strictEqual(pkg.version, '2.8.0');
+  assert.strictEqual(tauriConf.version, '2.8.0');
+  assert.ok(cargo.includes('version = "2.8.0"'));
+  assert.ok(upd.includes("APP_VERSION = '2.8.0'"));
+
+  // Preserve updater pubkey
+  assert.ok(tauriConf.plugins?.updater?.pubkey && tauriConf.plugins.updater.pubkey.length > 100, 'Updater pubkey must remain intact');
+
+  // 1. vercel.json excludes /api/ from SPA rewrite
+  const vercelCfg = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  assert.ok(vercelCfg.rewrites.some((r) => String(r.source).includes('(?!api/)')), 'vercel.json must exclude /api/ from SPA fallback rewrite');
+
+  // 2. vite.config.ts excludes /api/ and /tafsirs/ from 365-day Workbox cache
+  const viteCfg = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf8');
+  assert.ok(viteCfg.includes('navigateFallbackDenylist') && viteCfg.includes('(?!tafsirs\\/)'), 'vite.config.ts must exclude /api/ and /tafsirs/ from Workbox 365-day caching');
+
+  // 3. Bundled 20-edition verified catalog JSON
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'public/tafsir/catalog.json'), 'utf8'));
+  assert.strictEqual(catalog.editionCount, 20, 'Catalog snapshot must contain all 20 verified QF editions');
+  const expectedIds = [169, 168, 14, 164, 160, 16, 15, 90, 91, 170, 94, 93, 381, 165, 166, 157, 804, 817, 818, 159];
+  const actualIds = catalog.editions.map((e) => e.id);
+  for (const id of expectedIds) {
+    assert.ok(actualIds.includes(id), `Catalog missing verified QF edition ${id}`);
+  }
+  // Gold standard books pinned first
+  assert.strictEqual(catalog.books[0].bookSlug, 'maarif-ul-quran', "Ma'arif al-Qur'an must be pinned first");
+  assert.strictEqual(catalog.books[1].bookSlug, 'ibn-kathir', 'Tafsir Ibn Kathir must be pinned second');
+  // Ibn Kathir has all 4 verified languages (en, ar, ur, bn)
+  const ikLangs = catalog.books[1].editions.map((e) => e.languageCode).sort();
+  assert.deepStrictEqual(ikLangs, ['ar', 'bn', 'en', 'ur']);
+  // Ma'arif al-Qur'an has English only (no fake Urdu/Bengali tags)
+  assert.deepStrictEqual(catalog.books[0].editions.map((e) => e.languageCode), ['en']);
+  // Shan-e-Nuzul Al-Wahidi en & ar present
+  assert.ok(catalog.shanENuzul.length === 1 && catalog.shanENuzul[0].bookSlug === 'asbab-al-nuzul-al-wahidi');
+  assert.deepStrictEqual(catalog.shanENuzul[0].editions.map((e) => e.languageCode).sort(), ['ar', 'en']);
+
+  // 4. All serverless API files exist & contain no hardcoded secrets
+  const apiFiles = [
+    'api/_lib/catalog-data.ts',
+    'api/_lib/sanitize-tafsir.ts',
+    'api/_lib/qf-auth.ts',
+    'api/tafsir/catalog.ts',
+    'api/tafsir/ayah.ts',
+    'api/tafsir/pack.ts'
+  ];
+  for (const f of apiFiles) {
+    const content = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.ok(content.length > 100, `${f} must exist and be non-empty`);
+    assert.ok(!/client_secret\s*=\s*['"][a-zA-Z0-9_-]{8,}/.test(content), `${f} must not hardcode client_secret`);
+  }
+
+  // 5. WordMeaningPopup has Meaning | Tafsir tabs and retains Grammar & Forms
+  const wp = fs.readFileSync(path.join(root, 'src/ui/WordMeaningPopup.tsx'), 'utf8');
+  assert.ok(wp.includes('role="tablist"') && wp.includes("activeTab === 'meaning'") && wp.includes("activeTab === 'tafsir'"), 'WordMeaningPopup must render Meaning | Tafsir tabs');
+  assert.ok(wp.includes('word-popup-expand-btn') && wp.includes('TafsirTab'), 'Meaning tab keeps Grammar & Forms and Tafsir tab renders TafsirTab');
+
+  // 6. TafsirTab supports book-list-first, bookmarks, preview/read-more, single-surah & full-book downloads
+  const tt = fs.readFileSync(path.join(root, 'src/ui/TafsirTab.tsx'), 'utf8');
+  assert.ok(tt.includes('handleToggleBookmark') && tt.includes('handleDownloadSurah') && tt.includes('handleDownloadFullBook'), 'TafsirTab must support bookmarks plus single-surah and full-book downloads');
+  assert.ok(tt.includes('setSelectedEdition(null)') && tt.includes('shanENuzul'), 'TafsirTab must reset to book list first and show Shan-e-Nuzul section');
+
+  // 7. 13-language Tafsir UI copy complete
+  const ti = fs.readFileSync(path.join(root, 'src/core/tafsir-i18n.ts'), 'utf8');
+  for (const code of ['en','fr','ar','es','pt','de','ru','zh','hi','ur','bn','id','ja']) {
+    assert.ok(ti.includes(`  ${code}: {`), `tafsir-i18n missing locale ${code}`);
+  }
 });

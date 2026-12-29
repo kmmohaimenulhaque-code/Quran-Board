@@ -1,0 +1,673 @@
+{
+  "version": "2.8.0",
+  "sourceMode": "bundled",
+  "fetchedAt": "2026-12-29T00:00:00.000Z",
+  "resyncIntervalDays": 7,
+  "editionCount": 20,
+  "books": [
+    {
+      "bookSlug": "maarif-ul-quran",
+      "bookTitle": "Ma'arif al-Qur'an",
+      "author": "Mufti Muhammad Shafi",
+      "isGoldStandard": true,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 168,
+          "slug": "en-tafsir-maarif-ul-quran",
+          "bookSlug": "maarif-ul-quran",
+          "bookTitle": "Ma'arif al-Qur'an",
+          "author": "Mufti Muhammad Shafi",
+          "languageCode": "en",
+          "languageName": "English",
+          "direction": "ltr",
+          "source": "qf",
+          "isGoldStandard": true,
+          "attribution": "Ma'arif al-Qur'an — Mufti Muhammad Shafi (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "ibn-kathir",
+      "bookTitle": "Tafsir Ibn Kathir",
+      "author": "Hafiz Ibn Kathir",
+      "isGoldStandard": true,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 14,
+          "slug": "ar-tafsir-ibn-kathir",
+          "bookSlug": "ibn-kathir",
+          "bookTitle": "Tafsir Ibn Kathir",
+          "author": "Hafiz Ibn Kathir",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "isGoldStandard": true,
+          "attribution": "تفسير ابن كثير — الحافظ ابن كثير (via Quran Foundation)"
+        },
+        {
+          "id": 164,
+          "slug": "bn-tafseer-ibn-e-kaseer",
+          "bookSlug": "ibn-kathir",
+          "bookTitle": "Tafsir Ibn Kathir",
+          "author": "Hafiz Ibn Kathir",
+          "languageCode": "bn",
+          "languageName": "Bengali",
+          "direction": "ltr",
+          "source": "qf",
+          "isGoldStandard": true,
+          "attribution": "তাফসীর ইবনে কাসীর — হাফিয ইবনে কাসীর (via Quran Foundation)"
+        },
+        {
+          "id": 169,
+          "slug": "en-tafisr-ibn-kathir",
+          "bookSlug": "ibn-kathir",
+          "bookTitle": "Tafsir Ibn Kathir",
+          "author": "Hafiz Ibn Kathir",
+          "languageCode": "en",
+          "languageName": "English",
+          "direction": "ltr",
+          "source": "qf",
+          "isGoldStandard": true,
+          "attribution": "Tafsir Ibn Kathir (Abridged) — Hafiz Ibn Kathir (via Quran Foundation)"
+        },
+        {
+          "id": 160,
+          "slug": "ur-tafseer-ibn-e-kaseer",
+          "bookSlug": "ibn-kathir",
+          "bookTitle": "Tafsir Ibn Kathir",
+          "author": "Hafiz Ibn Kathir",
+          "languageCode": "ur",
+          "languageName": "Urdu",
+          "direction": "rtl",
+          "source": "qf",
+          "isGoldStandard": true,
+          "attribution": "تفسیر ابن کثیر — حافظ ابن کثیر (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "bayan-ul-quran",
+      "bookTitle": "Bayan ul Quran",
+      "author": "Dr. Israr Ahmed",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 159,
+          "slug": "ur-tafsir-bayan-ul-quran",
+          "bookSlug": "bayan-ul-quran",
+          "bookTitle": "Bayan ul Quran",
+          "author": "Dr. Israr Ahmed",
+          "languageCode": "ur",
+          "languageName": "Urdu",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "بیان القرآن — ڈاکٹر اسرار احمد (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "fi-zilal-al-quran",
+      "bookTitle": "Fi Zilal al-Quran",
+      "author": "Sayyid Qutb",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 157,
+          "slug": "ur-tafsir-fi-zilal-al-quran",
+          "bookSlug": "fi-zilal-al-quran",
+          "bookTitle": "Fi Zilal al-Quran",
+          "author": "Sayyid Qutb",
+          "languageCode": "ur",
+          "languageName": "Urdu",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "فی ظلال القرآن — سید قطب (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "rebar",
+      "bookTitle": "Rebar Kurdish Tafsir",
+      "author": "Rebar",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 804,
+          "slug": "kurd-tafsir-rebar",
+          "bookSlug": "rebar",
+          "bookTitle": "Rebar Kurdish Tafsir",
+          "author": "Rebar",
+          "languageCode": "ku",
+          "languageName": "Kurdish",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تەفسیری ڕێبەر (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "abu-bakr-zakaria",
+      "bookTitle": "Tafsir Abu Bakr Zakaria",
+      "author": "Dr. Abu Bakr Muhammad Zakaria",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 166,
+          "slug": "bn-tafsir-abu-bakr-zakaria",
+          "bookSlug": "abu-bakr-zakaria",
+          "bookTitle": "Tafsir Abu Bakr Zakaria",
+          "author": "Dr. Abu Bakr Muhammad Zakaria",
+          "languageCode": "bn",
+          "languageName": "Bengali",
+          "direction": "ltr",
+          "source": "qf",
+          "attribution": "তাফসীর আবু বকর যাকারিয়া (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "ahsanul-bayaan",
+      "bookTitle": "Tafsir Ahsanul Bayaan",
+      "author": "Bayaan Foundation",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 165,
+          "slug": "bn-tafsir-ahsanul-bayaan",
+          "bookSlug": "ahsanul-bayaan",
+          "bookTitle": "Tafsir Ahsanul Bayaan",
+          "author": "Bayaan Foundation",
+          "languageCode": "bn",
+          "languageName": "Bengali",
+          "direction": "ltr",
+          "source": "qf",
+          "attribution": "তাফসীর আহসানুল বায়ান (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "fathul-majid",
+      "bookTitle": "Tafsir Fathul Majid",
+      "author": "Abdul Rahman bin Hasan",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 381,
+          "slug": "bn-tafsir-fathul-majid",
+          "bookSlug": "fathul-majid",
+          "bookTitle": "Tafsir Fathul Majid",
+          "author": "Abdul Rahman bin Hasan",
+          "languageCode": "bn",
+          "languageName": "Bengali",
+          "direction": "ltr",
+          "source": "qf",
+          "attribution": "তাফসীর ফাতহুল মাজীদ (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-baghawi",
+      "bookTitle": "Tafsir al-Baghawi",
+      "author": "Imam al-Baghawi",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 94,
+          "slug": "ar-tafsir-al-baghawi",
+          "bookSlug": "al-baghawi",
+          "bookTitle": "Tafsir al-Baghawi",
+          "author": "Imam al-Baghawi",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تفسير البغوي — الإمام البغوي (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-muyassar",
+      "bookTitle": "Tafsir al-Muyassar",
+      "author": "King Fahd Quran Complex",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 16,
+          "slug": "ar-tafsir-muyassar",
+          "bookSlug": "al-muyassar",
+          "bookTitle": "Tafsir al-Muyassar",
+          "author": "King Fahd Quran Complex",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "التفسير الميسر — مجمع الملك فهد (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-qurtubi",
+      "bookTitle": "Tafsir al-Qurtubi",
+      "author": "Imam al-Qurtubi",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 90,
+          "slug": "ar-tafseer-al-qurtubi",
+          "bookSlug": "al-qurtubi",
+          "bookTitle": "Tafsir al-Qurtubi",
+          "author": "Imam al-Qurtubi",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تفسير القرطبي — الإمام القرطبي (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-tabari",
+      "bookTitle": "Tafsir al-Tabari",
+      "author": "Imam Ibn Jarir al-Tabari",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 15,
+          "slug": "ar-tafsir-al-tabari",
+          "bookSlug": "al-tabari",
+          "bookTitle": "Tafsir al-Tabari",
+          "author": "Imam Ibn Jarir al-Tabari",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تفسير الطبري — الإمام الطبري (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-wasit",
+      "bookTitle": "Tafsir al-Wasit",
+      "author": "Muhammad Sayyid Tantawi",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 93,
+          "slug": "ar-tafsir-al-wasit",
+          "bookSlug": "al-wasit",
+          "bookTitle": "Tafsir al-Wasit",
+          "author": "Muhammad Sayyid Tantawi",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "التفسير الوسيط — محمد سيد طنطاوي (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "as-sadi",
+      "bookTitle": "Tafsir as-Sa'di",
+      "author": "Shaykh Abdur-Rahman as-Sa'di",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 91,
+          "slug": "ar-tafseer-al-saddi",
+          "bookSlug": "as-sadi",
+          "bookTitle": "Tafsir as-Sa'di",
+          "author": "Shaykh Abdur-Rahman as-Sa'di",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تفسير السعدي — الشيخ عبد الرحمن السعدي (via Quran Foundation)"
+        },
+        {
+          "id": 170,
+          "slug": "ru-tafseer-al-saddi",
+          "bookSlug": "as-sadi",
+          "bookTitle": "Tafsir as-Sa'di",
+          "author": "Shaykh Abdur-Rahman as-Sa'di",
+          "languageCode": "ru",
+          "languageName": "Russian",
+          "direction": "ltr",
+          "source": "qf",
+          "attribution": "Тафсир ас-Са'ади (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "tazkirul-quran",
+      "bookTitle": "Tazkirul Quran",
+      "author": "Maulana Wahiduddin Khan",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": 817,
+          "slug": "en-tafsir-tazkirul-quran",
+          "bookSlug": "tazkirul-quran",
+          "bookTitle": "Tazkirul Quran",
+          "author": "Maulana Wahiduddin Khan",
+          "languageCode": "en",
+          "languageName": "English",
+          "direction": "ltr",
+          "source": "qf",
+          "attribution": "Tazkirul Quran — Maulana Wahiduddin Khan (via Quran Foundation)"
+        },
+        {
+          "id": 818,
+          "slug": "ur-tazkirul-quran",
+          "bookSlug": "tazkirul-quran",
+          "bookTitle": "Tazkirul Quran",
+          "author": "Maulana Wahiduddin Khan",
+          "languageCode": "ur",
+          "languageName": "Urdu",
+          "direction": "rtl",
+          "source": "qf",
+          "attribution": "تذکیر القرآن — مولانا وحید الدین خان (via Quran Foundation)"
+        }
+      ]
+    }
+  ],
+  "editions": [
+    {
+      "id": 168,
+      "slug": "en-tafsir-maarif-ul-quran",
+      "bookSlug": "maarif-ul-quran",
+      "bookTitle": "Ma'arif al-Qur'an",
+      "author": "Mufti Muhammad Shafi",
+      "languageCode": "en",
+      "languageName": "English",
+      "direction": "ltr",
+      "source": "qf",
+      "isGoldStandard": true,
+      "attribution": "Ma'arif al-Qur'an — Mufti Muhammad Shafi (via Quran Foundation)"
+    },
+    {
+      "id": 169,
+      "slug": "en-tafisr-ibn-kathir",
+      "bookSlug": "ibn-kathir",
+      "bookTitle": "Tafsir Ibn Kathir",
+      "author": "Hafiz Ibn Kathir",
+      "languageCode": "en",
+      "languageName": "English",
+      "direction": "ltr",
+      "source": "qf",
+      "isGoldStandard": true,
+      "attribution": "Tafsir Ibn Kathir (Abridged) — Hafiz Ibn Kathir (via Quran Foundation)"
+    },
+    {
+      "id": 14,
+      "slug": "ar-tafsir-ibn-kathir",
+      "bookSlug": "ibn-kathir",
+      "bookTitle": "Tafsir Ibn Kathir",
+      "author": "Hafiz Ibn Kathir",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "isGoldStandard": true,
+      "attribution": "تفسير ابن كثير — الحافظ ابن كثير (via Quran Foundation)"
+    },
+    {
+      "id": 160,
+      "slug": "ur-tafseer-ibn-e-kaseer",
+      "bookSlug": "ibn-kathir",
+      "bookTitle": "Tafsir Ibn Kathir",
+      "author": "Hafiz Ibn Kathir",
+      "languageCode": "ur",
+      "languageName": "Urdu",
+      "direction": "rtl",
+      "source": "qf",
+      "isGoldStandard": true,
+      "attribution": "تفسیر ابن کثیر — حافظ ابن کثیر (via Quran Foundation)"
+    },
+    {
+      "id": 164,
+      "slug": "bn-tafseer-ibn-e-kaseer",
+      "bookSlug": "ibn-kathir",
+      "bookTitle": "Tafsir Ibn Kathir",
+      "author": "Hafiz Ibn Kathir",
+      "languageCode": "bn",
+      "languageName": "Bengali",
+      "direction": "ltr",
+      "source": "qf",
+      "isGoldStandard": true,
+      "attribution": "তাফসীর ইবনে কাসীর — হাফিয ইবনে কাসীর (via Quran Foundation)"
+    },
+    {
+      "id": 16,
+      "slug": "ar-tafsir-muyassar",
+      "bookSlug": "al-muyassar",
+      "bookTitle": "Tafsir al-Muyassar",
+      "author": "King Fahd Quran Complex",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "التفسير الميسر — مجمع الملك فهد (via Quran Foundation)"
+    },
+    {
+      "id": 15,
+      "slug": "ar-tafsir-al-tabari",
+      "bookSlug": "al-tabari",
+      "bookTitle": "Tafsir al-Tabari",
+      "author": "Imam Ibn Jarir al-Tabari",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تفسير الطبري — الإمام الطبري (via Quran Foundation)"
+    },
+    {
+      "id": 90,
+      "slug": "ar-tafseer-al-qurtubi",
+      "bookSlug": "al-qurtubi",
+      "bookTitle": "Tafsir al-Qurtubi",
+      "author": "Imam al-Qurtubi",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تفسير القرطبي — الإمام القرطبي (via Quran Foundation)"
+    },
+    {
+      "id": 91,
+      "slug": "ar-tafseer-al-saddi",
+      "bookSlug": "as-sadi",
+      "bookTitle": "Tafsir as-Sa'di",
+      "author": "Shaykh Abdur-Rahman as-Sa'di",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تفسير السعدي — الشيخ عبد الرحمن السعدي (via Quran Foundation)"
+    },
+    {
+      "id": 170,
+      "slug": "ru-tafseer-al-saddi",
+      "bookSlug": "as-sadi",
+      "bookTitle": "Tafsir as-Sa'di",
+      "author": "Shaykh Abdur-Rahman as-Sa'di",
+      "languageCode": "ru",
+      "languageName": "Russian",
+      "direction": "ltr",
+      "source": "qf",
+      "attribution": "Тафсир ас-Са'ади (via Quran Foundation)"
+    },
+    {
+      "id": 94,
+      "slug": "ar-tafsir-al-baghawi",
+      "bookSlug": "al-baghawi",
+      "bookTitle": "Tafsir al-Baghawi",
+      "author": "Imam al-Baghawi",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تفسير البغوي — الإمام البغوي (via Quran Foundation)"
+    },
+    {
+      "id": 93,
+      "slug": "ar-tafsir-al-wasit",
+      "bookSlug": "al-wasit",
+      "bookTitle": "Tafsir al-Wasit",
+      "author": "Muhammad Sayyid Tantawi",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "التفسير الوسيط — محمد سيد طنطاوي (via Quran Foundation)"
+    },
+    {
+      "id": 381,
+      "slug": "bn-tafsir-fathul-majid",
+      "bookSlug": "fathul-majid",
+      "bookTitle": "Tafsir Fathul Majid",
+      "author": "Abdul Rahman bin Hasan",
+      "languageCode": "bn",
+      "languageName": "Bengali",
+      "direction": "ltr",
+      "source": "qf",
+      "attribution": "তাফসীর ফাতহুল মাজীদ (via Quran Foundation)"
+    },
+    {
+      "id": 165,
+      "slug": "bn-tafsir-ahsanul-bayaan",
+      "bookSlug": "ahsanul-bayaan",
+      "bookTitle": "Tafsir Ahsanul Bayaan",
+      "author": "Bayaan Foundation",
+      "languageCode": "bn",
+      "languageName": "Bengali",
+      "direction": "ltr",
+      "source": "qf",
+      "attribution": "তাফসীর আহসানুল বায়ান (via Quran Foundation)"
+    },
+    {
+      "id": 166,
+      "slug": "bn-tafsir-abu-bakr-zakaria",
+      "bookSlug": "abu-bakr-zakaria",
+      "bookTitle": "Tafsir Abu Bakr Zakaria",
+      "author": "Dr. Abu Bakr Muhammad Zakaria",
+      "languageCode": "bn",
+      "languageName": "Bengali",
+      "direction": "ltr",
+      "source": "qf",
+      "attribution": "তাফসীর আবু বকর যাকারিয়া (via Quran Foundation)"
+    },
+    {
+      "id": 157,
+      "slug": "ur-tafsir-fi-zilal-al-quran",
+      "bookSlug": "fi-zilal-al-quran",
+      "bookTitle": "Fi Zilal al-Quran",
+      "author": "Sayyid Qutb",
+      "languageCode": "ur",
+      "languageName": "Urdu",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "فی ظلال القرآن — سید قطب (via Quran Foundation)"
+    },
+    {
+      "id": 159,
+      "slug": "ur-tafsir-bayan-ul-quran",
+      "bookSlug": "bayan-ul-quran",
+      "bookTitle": "Bayan ul Quran",
+      "author": "Dr. Israr Ahmed",
+      "languageCode": "ur",
+      "languageName": "Urdu",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "بیان القرآن — ڈاکٹر اسرار احمد (via Quran Foundation)"
+    },
+    {
+      "id": 804,
+      "slug": "kurd-tafsir-rebar",
+      "bookSlug": "rebar",
+      "bookTitle": "Rebar Kurdish Tafsir",
+      "author": "Rebar",
+      "languageCode": "ku",
+      "languageName": "Kurdish",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تەفسیری ڕێبەر (via Quran Foundation)"
+    },
+    {
+      "id": 817,
+      "slug": "en-tafsir-tazkirul-quran",
+      "bookSlug": "tazkirul-quran",
+      "bookTitle": "Tazkirul Quran",
+      "author": "Maulana Wahiduddin Khan",
+      "languageCode": "en",
+      "languageName": "English",
+      "direction": "ltr",
+      "source": "qf",
+      "attribution": "Tazkirul Quran — Maulana Wahiduddin Khan (via Quran Foundation)"
+    },
+    {
+      "id": 818,
+      "slug": "ur-tazkirul-quran",
+      "bookSlug": "tazkirul-quran",
+      "bookTitle": "Tazkirul Quran",
+      "author": "Maulana Wahiduddin Khan",
+      "languageCode": "ur",
+      "languageName": "Urdu",
+      "direction": "rtl",
+      "source": "qf",
+      "attribution": "تذکیر القرآن — مولانا وحید الدین خان (via Quran Foundation)"
+    }
+  ],
+  "shanENuzul": [
+    {
+      "bookSlug": "asbab-al-nuzul-al-wahidi",
+      "bookTitle": "Asbab al-Nuzul",
+      "author": "Imam Ali ibn Ahmad al-Wahidi",
+      "isGoldStandard": false,
+      "isShanENuzul": true,
+      "editions": [
+        {
+          "id": "asbab-al-wahidi-ar",
+          "slug": "ar-asbab-al-nuzul-al-wahidi",
+          "bookSlug": "asbab-al-nuzul-al-wahidi",
+          "bookTitle": "Asbab al-Nuzul",
+          "author": "Imam Ali ibn Ahmad al-Wahidi",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "bundled",
+          "isShanENuzul": true,
+          "attribution": "أسباب النزول — الإمام علي بن أحمد الواحدي"
+        },
+        {
+          "id": "asbab-al-wahidi-en",
+          "slug": "en-asbab-al-nuzul-al-wahidi",
+          "bookSlug": "asbab-al-nuzul-al-wahidi",
+          "bookTitle": "Asbab al-Nuzul",
+          "author": "Imam Ali ibn Ahmad al-Wahidi",
+          "languageCode": "en",
+          "languageName": "English",
+          "direction": "ltr",
+          "source": "bundled",
+          "isShanENuzul": true,
+          "attribution": "Asbab al-Nuzul by Al-Wahidi (English)"
+        }
+      ]
+    }
+  ]
+}

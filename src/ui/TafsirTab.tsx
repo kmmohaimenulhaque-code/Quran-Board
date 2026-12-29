@@ -26,7 +26,12 @@ import {
   resyncStaleTafsirPacks,
   type PackDownloadProgress
 } from '../core/tafsir-offline';
-import { getTafsirUiCopy } from '../core/tafsir-i18n';
+import {
+  getTafsirUiCopy,
+  localizeTafsirAuthor,
+  localizeTafsirBookTitle,
+  localizeTafsirLanguageName
+} from '../core/tafsir-i18n';
 
 interface TafsirTabProps {
   surahId: number;
@@ -59,7 +64,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
     setDownloadError(null);
   }, [surahId, ayah]);
 
-  // Load dynamic catalog (with bundled 20-edition fallback) & run quiet 7-day re-sync.
+  // Load dynamic catalog (with bundled 23-edition fallback) & run quiet 7-day re-sync.
   useEffect(() => {
     let cancelled = false;
     void loadTafsirCatalog().then((cat) => {
@@ -74,7 +79,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
     };
   }, []);
 
-  // Load ayah Tafsir whenever an edition is tapped (offline pack first -> online proxy/v4).
+  // Load ayah Tafsir whenever an edition is tapped (offline pack / bundled -> online proxy/v4).
   useEffect(() => {
     if (!selectedEdition) return;
     let cancelled = false;
@@ -103,7 +108,6 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
     };
   }, [selectedEdition, ayahKey]);
 
-  // Abort ongoing full-book download if user unmounts popup.
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
@@ -134,7 +138,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
   };
 
   const handleDownloadSurah = async () => {
-    if (!selectedEdition) return;
+    if (!selectedEdition || selectedEdition.downloadAllowed === false) return;
     setDownloadError(null);
     setDownloadProgress({
       editionId: String(selectedEdition.id),
@@ -154,7 +158,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
   };
 
   const handleDownloadFullBook = async () => {
-    if (!selectedEdition) return;
+    if (!selectedEdition || selectedEdition.downloadAllowed === false) return;
     setDownloadError(null);
     abortRef.current?.abort();
     const ctrl = new AbortController();
@@ -189,6 +193,8 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
   const renderBookRow = (book: TafsirBookGroup) => {
     const orderedEditions = sortEditionsAppLangFirst(book.editions, lang);
     const isLastBook = lastUsed?.bookSlug === book.bookSlug;
+    const localTitle = localizeTafsirBookTitle(book.bookSlug, book.bookTitle, lang);
+    const localAuthor = localizeTafsirAuthor(book.bookSlug, book.author, lang);
 
     return (
       <div
@@ -197,20 +203,21 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
       >
         <div className="tafsir-book-meta">
           <div className="tafsir-book-title-line">
-            <span className="tafsir-book-title">{book.bookTitle}</span>
+            <span className="tafsir-book-title">{localTitle}</span>
             {book.isGoldStandard && (
               <span className="tafsir-gold-badge">{copy.goldBadge}</span>
             )}
           </div>
-          {book.author && <div className="tafsir-book-author">{book.author}</div>}
+          {localAuthor && <div className="tafsir-book-author">{localAuthor}</div>}
         </div>
 
         <div className="tafsir-lang-tags">
           {orderedEditions.map((ed) => {
             const matchesAppLang = ed.languageCode.toLowerCase() === lang.toLowerCase();
-            const isDownloaded = isEditionDownloaded(ed.id);
+            const isDownloaded = Boolean(ed.isBundledOffline) || isEditionDownloaded(ed.id);
             const isSavedBookmark = isTafsirBookmarked(ayahKey, ed.id, bookmarks);
             const isLastEd = lastUsed?.editionId === String(ed.id);
+            const localLangName = localizeTafsirLanguageName(ed.languageCode, ed.languageName, lang);
 
             return (
               <button
@@ -219,7 +226,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
                 className={`tafsir-lang-pill ${matchesAppLang ? 'glow' : ''} ${isLastEd ? 'last-used' : ''}`}
                 onClick={() => handleOpenEdition(ed)}
               >
-                <span>{ed.languageName}</span>
+                <span>{localLangName}</span>
                 {isDownloaded && (
                   <span className="tafsir-pill-dot offline" title={copy.offlineBadge} aria-label={copy.offlineBadge} />
                 )}
@@ -242,9 +249,15 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
     const saved = isTafsirBookmarked(ayahKey, edId, bookmarks);
     const surahSaved = isSurahPackDownloaded(edId, surahId);
     const fullSaved = isFullBookDownloaded(edId);
-    const anyOffline = isEditionDownloaded(edId);
+    const isBundled = Boolean(selectedEdition.isBundledOffline);
+    const anyOffline = isBundled || isEditionDownloaded(edId);
+    const canDownload = !selectedEdition.isShanENuzul && selectedEdition.downloadAllowed !== false;
     const isDownloading = downloadProgress?.editionId === edId;
-    const isShan = Boolean(selectedEdition.isShanENuzul);
+    const localTitle = localizeTafsirBookTitle(selectedEdition.bookSlug, selectedEdition.bookTitle, lang);
+    const localAuthor = localizeTafsirAuthor(selectedEdition.bookSlug, selectedEdition.author, lang);
+    const localLangName = localizeTafsirLanguageName(selectedEdition.languageCode, selectedEdition.languageName, lang);
+    const isNonCommercial = selectedEdition.licenseNote === 'non_commercial' || ayahData?.licenseNote === 'non_commercial';
+    const isOnlineOnly = selectedEdition.licenseNote === 'online_only_attribution';
 
     return (
       <div className="tafsir-reader" dir={uiRtl ? 'rtl' : 'ltr'}>
@@ -259,9 +272,11 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
           </button>
 
           <div className="tafsir-reader-actions">
-            {anyOffline && (
+            {anyOffline ? (
               <span className="tafsir-offline-chip">{copy.offlineBadge}</span>
-            )}
+            ) : isOnlineOnly ? (
+              <span className="tafsir-online-chip">{copy.onlineOnlyBadge}</span>
+            ) : null}
             <button
               type="button"
               className={`tafsir-bookmark-btn ${saved ? 'active' : ''}`}
@@ -275,14 +290,17 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
         </div>
 
         <div className="tafsir-reader-head">
-          <div className="tafsir-reader-title">{selectedEdition.bookTitle}</div>
+          <div className="tafsir-reader-title">{localTitle}</div>
           <div className="tafsir-reader-sub">
-            <span>{selectedEdition.languageName}</span>
+            <span>{localLangName}</span>
             <span>·</span>
             <span>
               {formatLocalizedDigits(surahId, lang)}:{formatLocalizedDigits(ayah, lang)}
             </span>
           </div>
+          {isNonCommercial && (
+            <div className="tafsir-license-pill">{copy.licenseNonCommercial}</div>
+          )}
         </div>
 
         <div
@@ -308,6 +326,8 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
                 <div className="tafsir-preview-text">{ayahData.previewText}</div>
               )}
             </>
+          ) : ayahData?.emptyReason === 'known_gap' ? (
+            <div className="tafsir-empty-box">{copy.knownGap}</div>
           ) : ayahData?.emptyReason === 'dataset_pending' ? (
             <div className="tafsir-empty-box">{copy.shanPending}</div>
           ) : ayahData?.emptyReason === 'offline' ? (
@@ -327,7 +347,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
           </button>
         )}
 
-        {!isShan && (
+        {canDownload ? (
           <div className="tafsir-pack-controls">
             <button
               type="button"
@@ -351,7 +371,7 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
                 : copy.downloadBook}
             </button>
 
-            {anyOffline && (
+            {isEditionDownloaded(edId) && (
               <button
                 type="button"
                 className="tafsir-pack-btn danger"
@@ -362,15 +382,18 @@ export const TafsirTab: React.FC<TafsirTabProps> = ({ surahId, ayah, lang }) => 
               </button>
             )}
           </div>
-        )}
+        ) : isOnlineOnly ? (
+          <div className="tafsir-online-note">{copy.onlineOnlyNote}</div>
+        ) : null}
 
         {downloadError && <div className="tafsir-download-err">{downloadError}</div>}
 
         <div className="tafsir-attribution">
           <span>
-            {copy.sourceLabel}: {selectedEdition.attribution}
+            {copy.sourceLabel}: {localTitle}
+            {localAuthor ? ` — ${localAuthor}` : ''} ({localLangName})
           </span>
-          {anyOffline && <span className="tafsir-resync-note">{copy.resyncNote}</span>}
+          {!isBundled && anyOffline && <span className="tafsir-resync-note">{copy.resyncNote}</span>}
         </div>
       </div>
     );

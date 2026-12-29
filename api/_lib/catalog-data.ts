@@ -1,4 +1,4 @@
-export type TafsirSourceType = 'qf' | 'qul' | 'public_v4' | 'bundled';
+export type TafsirSourceType = 'qf' | 'qul' | 'public_v4' | 'alquran_cloud' | 'spa5k' | 'quranpedia' | 'bundled';
 
 export interface TafsirEditionRecord {
   id: number | string;
@@ -12,6 +12,9 @@ export interface TafsirEditionRecord {
   source: TafsirSourceType;
   isGoldStandard?: boolean;
   isShanENuzul?: boolean;
+  isBundledOffline?: boolean;
+  downloadAllowed?: boolean;
+  licenseNote?: string;
   attribution: string;
 }
 
@@ -73,9 +76,55 @@ export function normalizeLanguageCode(rawNameOrCode: string): { code: string; na
 }
 
 /**
+ * Extra licence-checked Tafsir al-Jalalayn editions (ar, en, id) pinned below
+ * Ma'arif al-Qur'an and Tafsir Ibn Kathir. Fathul Bari remains PARKED.
+ */
+export const EXTRA_JALALAYN_EDITIONS: TafsirEditionRecord[] = [
+  {
+    id: 'jalalayn-ar',
+    slug: 'ar-tafsir-al-jalalayn',
+    bookSlug: 'al-jalalayn',
+    bookTitle: 'Tafsir al-Jalalayn',
+    author: 'Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti',
+    languageCode: 'ar',
+    languageName: 'Arabic',
+    direction: 'rtl',
+    source: 'alquran_cloud',
+    downloadAllowed: true,
+    attribution: 'تفسير الجلالين — الإمامان المحلي والسيوطي (Public Domain via QUL / AlQuran.cloud)'
+  },
+  {
+    id: 'jalalayn-en',
+    slug: 'en-al-jalalayn',
+    bookSlug: 'al-jalalayn',
+    bookTitle: 'Tafsir al-Jalalayn',
+    author: 'Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti',
+    languageCode: 'en',
+    languageName: 'English',
+    direction: 'ltr',
+    source: 'spa5k',
+    downloadAllowed: true,
+    attribution: 'Tafsir al-Jalalayn (English, via spa5k)'
+  },
+  {
+    id: 'jalalayn-id',
+    slug: 'in-tafsir-jalalayn',
+    bookSlug: 'al-jalalayn',
+    bookTitle: 'Tafsir al-Jalalayn',
+    author: 'Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti',
+    languageCode: 'id',
+    languageName: 'Indonesian',
+    direction: 'ltr',
+    source: 'spa5k',
+    downloadAllowed: true,
+    licenseNote: 'non_commercial',
+    attribution: 'Tafsir al-Jalalayn (Indonesian, via spa5k — non-commercial terms)'
+  }
+];
+
+/**
  * Verified 20-edition Quran Foundation catalog snapshot.
- * Used as a fixture/fallback only — the live /api/tafsir/catalog endpoint
- * dynamically merges upstream QF / QUL catalogs so new editions appear automatically.
+ * Merged dynamically with live QF / public v4 responses plus Tafsir al-Jalalayn.
  */
 export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
   {
@@ -89,6 +138,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     direction: 'ltr',
     source: 'qf',
     isGoldStandard: true,
+    downloadAllowed: true,
     attribution: "Ma'arif al-Qur'an — Mufti Muhammad Shafi (via Quran Foundation)"
   },
   {
@@ -102,6 +152,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     direction: 'ltr',
     source: 'qf',
     isGoldStandard: true,
+    downloadAllowed: true,
     attribution: 'Tafsir Ibn Kathir (Abridged) — Hafiz Ibn Kathir (via Quran Foundation)'
   },
   {
@@ -115,6 +166,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     direction: 'rtl',
     source: 'qf',
     isGoldStandard: true,
+    downloadAllowed: true,
     attribution: 'تفسير ابن كثير — الحافظ ابن كثير (via Quran Foundation)'
   },
   {
@@ -128,6 +180,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     direction: 'rtl',
     source: 'qf',
     isGoldStandard: true,
+    downloadAllowed: true,
     attribution: 'تفسیر ابن کثیر — حافظ ابن کثیر (via Quran Foundation)'
   },
   {
@@ -141,6 +194,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     direction: 'ltr',
     source: 'qf',
     isGoldStandard: true,
+    downloadAllowed: true,
     attribution: 'তাফসীর ইবনে কাসীর — হাফিয ইবনে কাসীর (via Quran Foundation)'
   },
   {
@@ -153,6 +207,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'التفسير الميسر — مجمع الملك فهد (via Quran Foundation)'
   },
   {
@@ -165,6 +220,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تفسير الطبري — الإمام الطبري (via Quran Foundation)'
   },
   {
@@ -177,6 +233,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تفسير القرطبي — الإمام القرطبي (via Quran Foundation)'
   },
   {
@@ -189,6 +246,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تفسير السعدي — الشيخ عبد الرحمن السعدي (via Quran Foundation)'
   },
   {
@@ -201,6 +259,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Russian',
     direction: 'ltr',
     source: 'qf',
+    downloadAllowed: true,
     attribution: "Тафсир ас-Са'ади (via Quran Foundation)"
   },
   {
@@ -213,6 +272,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تفسير البغوي — الإمام البغوي (via Quran Foundation)'
   },
   {
@@ -225,6 +285,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Arabic',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'التفسير الوسيط — محمد سيد طنطاوي (via Quran Foundation)'
   },
   {
@@ -237,6 +298,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Bengali',
     direction: 'ltr',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'তাফসীর ফাতহুল মাজীদ (via Quran Foundation)'
   },
   {
@@ -249,6 +311,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Bengali',
     direction: 'ltr',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'তাফসীর আহসানুল বায়ান (via Quran Foundation)'
   },
   {
@@ -261,6 +324,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Bengali',
     direction: 'ltr',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'তাফসীর আবু বকর যাকারিয়া (via Quran Foundation)'
   },
   {
@@ -273,6 +337,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Urdu',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'فی ظلال القرآن — سید قطب (via Quran Foundation)'
   },
   {
@@ -285,6 +350,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Urdu',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'بیان القرآن — ڈاکٹر اسرار احمد (via Quran Foundation)'
   },
   {
@@ -297,6 +363,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Kurdish',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تەفسیری ڕێبەر (via Quran Foundation)'
   },
   {
@@ -309,6 +376,7 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'English',
     direction: 'ltr',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'Tazkirul Quran — Maulana Wahiduddin Khan (via Quran Foundation)'
   },
   {
@@ -321,24 +389,12 @@ export const VERIFIED_QF_CATALOG_SNAPSHOT: TafsirEditionRecord[] = [
     languageName: 'Urdu',
     direction: 'rtl',
     source: 'qf',
+    downloadAllowed: true,
     attribution: 'تذکیر القرآن — مولانا وحید الدین خان (via Quran Foundation)'
   }
 ];
 
 export const SHAN_E_NUZUL_SNAPSHOT: TafsirEditionRecord[] = [
-  {
-    id: 'asbab-al-wahidi-en',
-    slug: 'en-asbab-al-nuzul-al-wahidi',
-    bookSlug: 'asbab-al-nuzul-al-wahidi',
-    bookTitle: 'Asbab al-Nuzul',
-    author: 'Imam Ali ibn Ahmad al-Wahidi',
-    languageCode: 'en',
-    languageName: 'English',
-    direction: 'ltr',
-    source: 'bundled',
-    isShanENuzul: true,
-    attribution: 'Asbab al-Nuzul by Al-Wahidi (English)'
-  },
   {
     id: 'asbab-al-wahidi-ar',
     slug: 'ar-asbab-al-nuzul-al-wahidi',
@@ -348,9 +404,27 @@ export const SHAN_E_NUZUL_SNAPSHOT: TafsirEditionRecord[] = [
     languageCode: 'ar',
     languageName: 'Arabic',
     direction: 'rtl',
-    source: 'bundled',
+    source: 'quranpedia',
     isShanENuzul: true,
-    attribution: 'أسباب النزول — الإمام علي بن أحمد الواحدي'
+    isBundledOffline: true,
+    downloadAllowed: false,
+    attribution: 'أسباب النزول — الإمام علي بن أحمد الواحدي (via Quranpedia, bundled offline · 564 ayahs)'
+  },
+  {
+    id: 'asbab-al-wahidi-en',
+    slug: 'en-asbab-al-nuzul-by-al-wahidi',
+    bookSlug: 'asbab-al-nuzul-al-wahidi',
+    bookTitle: 'Asbab al-Nuzul',
+    author: 'Imam Ali ibn Ahmad al-Wahidi',
+    languageCode: 'en',
+    languageName: 'English',
+    direction: 'ltr',
+    source: 'spa5k',
+    isShanENuzul: true,
+    isBundledOffline: false,
+    downloadAllowed: false,
+    licenseNote: 'online_only_attribution',
+    attribution: 'Asbab al-Nuzul by Al-Wahidi (English, via spa5k / Aal al-Bayt — online only)'
   }
 ];
 
@@ -361,6 +435,9 @@ function inferBookIdentity(slug: string, name: string): { bookSlug: string; book
   }
   if (s.includes('ibn-kathir') || s.includes('ibn-e-kaseer') || s.includes('ibn kathir') || s.includes('ابن كثير') || s.includes('ابن کثیر') || s.includes('ইবনে কাসীর')) {
     return { bookSlug: 'ibn-kathir', bookTitle: 'Tafsir Ibn Kathir', isGoldStandard: true };
+  }
+  if (s.includes('jalalayn') || s.includes('جلالين')) {
+    return { bookSlug: 'al-jalalayn', bookTitle: 'Tafsir al-Jalalayn', isGoldStandard: false };
   }
   if (s.includes('saddi') || s.includes("sa'di") || s.includes('sadi') || s.includes('سعدي')) {
     return { bookSlug: 'as-sadi', bookTitle: "Tafsir as-Sa'di", isGoldStandard: false };
@@ -435,6 +512,7 @@ export function normalizeUpstreamTafsirResource(
     direction: getEditionDirection(lang.code),
     source,
     isGoldStandard: identity.isGoldStandard,
+    downloadAllowed: true,
     attribution: raw.author_name
       ? `${displayName} — ${raw.author_name}`
       : displayName
@@ -467,7 +545,8 @@ export function groupEditionsByBook(editions: TafsirEditionRecord[]): TafsirBook
   const priority = (g: TafsirBookGroup) => {
     if (g.bookSlug === 'maarif-ul-quran') return 0;
     if (g.bookSlug === 'ibn-kathir') return 1;
-    if (g.isGoldStandard) return 2;
+    if (g.bookSlug === 'al-jalalayn') return 2;
+    if (g.isGoldStandard) return 3;
     if (g.isShanENuzul) return 99;
     return 10;
   };

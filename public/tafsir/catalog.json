@@ -1,9 +1,9 @@
 {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "sourceMode": "bundled",
-  "fetchedAt": "2026-12-29T00:00:00.000Z",
+  "fetchedAt": "2026-12-29T10:45:00.000Z",
   "resyncIntervalDays": 7,
-  "editionCount": 20,
+  "editionCount": 23,
   "books": [
     {
       "bookSlug": "maarif-ul-quran",
@@ -23,6 +23,7 @@
           "direction": "ltr",
           "source": "qf",
           "isGoldStandard": true,
+          "downloadAllowed": true,
           "attribution": "Ma'arif al-Qur'an — Mufti Muhammad Shafi (via Quran Foundation)"
         }
       ]
@@ -45,6 +46,7 @@
           "direction": "rtl",
           "source": "qf",
           "isGoldStandard": true,
+          "downloadAllowed": true,
           "attribution": "تفسير ابن كثير — الحافظ ابن كثير (via Quran Foundation)"
         },
         {
@@ -58,6 +60,7 @@
           "direction": "ltr",
           "source": "qf",
           "isGoldStandard": true,
+          "downloadAllowed": true,
           "attribution": "তাফসীর ইবনে কাসীর — হাফিয ইবনে কাসীর (via Quran Foundation)"
         },
         {
@@ -71,6 +74,7 @@
           "direction": "ltr",
           "source": "qf",
           "isGoldStandard": true,
+          "downloadAllowed": true,
           "attribution": "Tafsir Ibn Kathir (Abridged) — Hafiz Ibn Kathir (via Quran Foundation)"
         },
         {
@@ -84,7 +88,57 @@
           "direction": "rtl",
           "source": "qf",
           "isGoldStandard": true,
+          "downloadAllowed": true,
           "attribution": "تفسیر ابن کثیر — حافظ ابن کثیر (via Quran Foundation)"
+        }
+      ]
+    },
+    {
+      "bookSlug": "al-jalalayn",
+      "bookTitle": "Tafsir al-Jalalayn",
+      "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+      "isGoldStandard": false,
+      "isShanENuzul": false,
+      "editions": [
+        {
+          "id": "jalalayn-ar",
+          "slug": "ar-tafsir-al-jalalayn",
+          "bookSlug": "al-jalalayn",
+          "bookTitle": "Tafsir al-Jalalayn",
+          "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+          "languageCode": "ar",
+          "languageName": "Arabic",
+          "direction": "rtl",
+          "source": "alquran_cloud",
+          "downloadAllowed": true,
+          "attribution": "تفسير الجلالين — الإمامان المحلي والسيوطي (Public Domain via QUL / AlQuran.cloud)"
+        },
+        {
+          "id": "jalalayn-en",
+          "slug": "en-al-jalalayn",
+          "bookSlug": "al-jalalayn",
+          "bookTitle": "Tafsir al-Jalalayn",
+          "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+          "languageCode": "en",
+          "languageName": "English",
+          "direction": "ltr",
+          "source": "spa5k",
+          "downloadAllowed": true,
+          "attribution": "Tafsir al-Jalalayn (English, via spa5k)"
+        },
+        {
+          "id": "jalalayn-id",
+          "slug": "in-tafsir-jalalayn",
+          "bookSlug": "al-jalalayn",
+          "bookTitle": "Tafsir al-Jalalayn",
+          "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+          "languageCode": "id",
+          "languageName": "Indonesian",
+          "direction": "ltr",
+          "source": "spa5k",
+          "downloadAllowed": true,
+          "licenseNote": "non_commercial",
+          "attribution": "Tafsir al-Jalalayn (Indonesian, via spa5k — non-commercial terms)"
         }
       ]
     },
@@ -105,6 +159,7 @@
           "languageName": "Urdu",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "بیان القرآن — ڈاکٹر اسرار احمد (via Quran Foundation)"
         }
       ]
@@ -126,6 +181,7 @@
           "languageName": "Urdu",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "فی ظلال القرآن — سید قطب (via Quran Foundation)"
         }
       ]
@@ -147,6 +203,7 @@
           "languageName": "Kurdish",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تەفسیری ڕێبەر (via Quran Foundation)"
         }
       ]
@@ -168,6 +225,7 @@
           "languageName": "Bengali",
           "direction": "ltr",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "তাফসীর আবু বকর যাকারিয়া (via Quran Foundation)"
         }
       ]
@@ -189,6 +247,7 @@
           "languageName": "Bengali",
           "direction": "ltr",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "তাফসীর আহসানুল বায়ান (via Quran Foundation)"
         }
       ]
@@ -210,6 +269,7 @@
           "languageName": "Bengali",
           "direction": "ltr",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "তাফসীর ফাতহুল মাজীদ (via Quran Foundation)"
         }
       ]
@@ -231,6 +291,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تفسير البغوي — الإمام البغوي (via Quran Foundation)"
         }
       ]
@@ -252,6 +313,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "التفسير الميسر — مجمع الملك فهد (via Quran Foundation)"
         }
       ]
@@ -273,6 +335,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تفسير القرطبي — الإمام القرطبي (via Quran Foundation)"
         }
       ]
@@ -294,6 +357,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تفسير الطبري — الإمام الطبري (via Quran Foundation)"
         }
       ]
@@ -315,6 +379,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "التفسير الوسيط — محمد سيد طنطاوي (via Quran Foundation)"
         }
       ]
@@ -336,6 +401,7 @@
           "languageName": "Arabic",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تفسير السعدي — الشيخ عبد الرحمن السعدي (via Quran Foundation)"
         },
         {
@@ -348,6 +414,7 @@
           "languageName": "Russian",
           "direction": "ltr",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "Тафсир ас-Са'ади (via Quran Foundation)"
         }
       ]
@@ -369,6 +436,7 @@
           "languageName": "English",
           "direction": "ltr",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "Tazkirul Quran — Maulana Wahiduddin Khan (via Quran Foundation)"
         },
         {
@@ -381,6 +449,7 @@
           "languageName": "Urdu",
           "direction": "rtl",
           "source": "qf",
+          "downloadAllowed": true,
           "attribution": "تذکیر القرآن — مولانا وحید الدین خان (via Quran Foundation)"
         }
       ]
@@ -398,6 +467,7 @@
       "direction": "ltr",
       "source": "qf",
       "isGoldStandard": true,
+      "downloadAllowed": true,
       "attribution": "Ma'arif al-Qur'an — Mufti Muhammad Shafi (via Quran Foundation)"
     },
     {
@@ -411,6 +481,7 @@
       "direction": "ltr",
       "source": "qf",
       "isGoldStandard": true,
+      "downloadAllowed": true,
       "attribution": "Tafsir Ibn Kathir (Abridged) — Hafiz Ibn Kathir (via Quran Foundation)"
     },
     {
@@ -424,6 +495,7 @@
       "direction": "rtl",
       "source": "qf",
       "isGoldStandard": true,
+      "downloadAllowed": true,
       "attribution": "تفسير ابن كثير — الحافظ ابن كثير (via Quran Foundation)"
     },
     {
@@ -437,6 +509,7 @@
       "direction": "rtl",
       "source": "qf",
       "isGoldStandard": true,
+      "downloadAllowed": true,
       "attribution": "تفسیر ابن کثیر — حافظ ابن کثیر (via Quran Foundation)"
     },
     {
@@ -450,6 +523,7 @@
       "direction": "ltr",
       "source": "qf",
       "isGoldStandard": true,
+      "downloadAllowed": true,
       "attribution": "তাফসীর ইবনে কাসীর — হাফিয ইবনে কাসীর (via Quran Foundation)"
     },
     {
@@ -462,6 +536,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "التفسير الميسر — مجمع الملك فهد (via Quran Foundation)"
     },
     {
@@ -474,6 +549,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تفسير الطبري — الإمام الطبري (via Quran Foundation)"
     },
     {
@@ -486,6 +562,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تفسير القرطبي — الإمام القرطبي (via Quran Foundation)"
     },
     {
@@ -498,6 +575,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تفسير السعدي — الشيخ عبد الرحمن السعدي (via Quran Foundation)"
     },
     {
@@ -510,6 +588,7 @@
       "languageName": "Russian",
       "direction": "ltr",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "Тафсир ас-Са'ади (via Quran Foundation)"
     },
     {
@@ -522,6 +601,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تفسير البغوي — الإمام البغوي (via Quran Foundation)"
     },
     {
@@ -534,6 +614,7 @@
       "languageName": "Arabic",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "التفسير الوسيط — محمد سيد طنطاوي (via Quran Foundation)"
     },
     {
@@ -546,6 +627,7 @@
       "languageName": "Bengali",
       "direction": "ltr",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "তাফসীর ফাতহুল মাজীদ (via Quran Foundation)"
     },
     {
@@ -558,6 +640,7 @@
       "languageName": "Bengali",
       "direction": "ltr",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "তাফসীর আহসানুল বায়ান (via Quran Foundation)"
     },
     {
@@ -570,6 +653,7 @@
       "languageName": "Bengali",
       "direction": "ltr",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "তাফসীর আবু বকর যাকারিয়া (via Quran Foundation)"
     },
     {
@@ -582,6 +666,7 @@
       "languageName": "Urdu",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "فی ظلال القرآن — سید قطب (via Quran Foundation)"
     },
     {
@@ -594,6 +679,7 @@
       "languageName": "Urdu",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "بیان القرآن — ڈاکٹر اسرار احمد (via Quran Foundation)"
     },
     {
@@ -606,6 +692,7 @@
       "languageName": "Kurdish",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تەفسیری ڕێبەر (via Quran Foundation)"
     },
     {
@@ -618,6 +705,7 @@
       "languageName": "English",
       "direction": "ltr",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "Tazkirul Quran — Maulana Wahiduddin Khan (via Quran Foundation)"
     },
     {
@@ -630,7 +718,48 @@
       "languageName": "Urdu",
       "direction": "rtl",
       "source": "qf",
+      "downloadAllowed": true,
       "attribution": "تذکیر القرآن — مولانا وحید الدین خان (via Quran Foundation)"
+    },
+    {
+      "id": "jalalayn-ar",
+      "slug": "ar-tafsir-al-jalalayn",
+      "bookSlug": "al-jalalayn",
+      "bookTitle": "Tafsir al-Jalalayn",
+      "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+      "languageCode": "ar",
+      "languageName": "Arabic",
+      "direction": "rtl",
+      "source": "alquran_cloud",
+      "downloadAllowed": true,
+      "attribution": "تفسير الجلالين — الإمامان المحلي والسيوطي (Public Domain via QUL / AlQuran.cloud)"
+    },
+    {
+      "id": "jalalayn-en",
+      "slug": "en-al-jalalayn",
+      "bookSlug": "al-jalalayn",
+      "bookTitle": "Tafsir al-Jalalayn",
+      "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+      "languageCode": "en",
+      "languageName": "English",
+      "direction": "ltr",
+      "source": "spa5k",
+      "downloadAllowed": true,
+      "attribution": "Tafsir al-Jalalayn (English, via spa5k)"
+    },
+    {
+      "id": "jalalayn-id",
+      "slug": "in-tafsir-jalalayn",
+      "bookSlug": "al-jalalayn",
+      "bookTitle": "Tafsir al-Jalalayn",
+      "author": "Jalal al-Din al-Mahalli & Jalal al-Din al-Suyuti",
+      "languageCode": "id",
+      "languageName": "Indonesian",
+      "direction": "ltr",
+      "source": "spa5k",
+      "downloadAllowed": true,
+      "licenseNote": "non_commercial",
+      "attribution": "Tafsir al-Jalalayn (Indonesian, via spa5k — non-commercial terms)"
     }
   ],
   "shanENuzul": [
@@ -650,22 +779,27 @@
           "languageCode": "ar",
           "languageName": "Arabic",
           "direction": "rtl",
-          "source": "bundled",
+          "source": "quranpedia",
           "isShanENuzul": true,
-          "attribution": "أسباب النزول — الإمام علي بن أحمد الواحدي"
+          "isBundledOffline": true,
+          "downloadAllowed": false,
+          "attribution": "أسباب النزول — الإمام علي بن أحمد الواحدي (via Quranpedia, bundled offline · 564 ayahs)"
         },
         {
           "id": "asbab-al-wahidi-en",
-          "slug": "en-asbab-al-nuzul-al-wahidi",
+          "slug": "en-asbab-al-nuzul-by-al-wahidi",
           "bookSlug": "asbab-al-nuzul-al-wahidi",
           "bookTitle": "Asbab al-Nuzul",
           "author": "Imam Ali ibn Ahmad al-Wahidi",
           "languageCode": "en",
           "languageName": "English",
           "direction": "ltr",
-          "source": "bundled",
+          "source": "spa5k",
           "isShanENuzul": true,
-          "attribution": "Asbab al-Nuzul by Al-Wahidi (English)"
+          "isBundledOffline": false,
+          "downloadAllowed": false,
+          "licenseNote": "online_only_attribution",
+          "attribution": "Asbab al-Nuzul by Al-Wahidi (English, via spa5k / Aal al-Bayt — online only)"
         }
       ]
     }

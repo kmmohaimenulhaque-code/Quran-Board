@@ -22,6 +22,17 @@ const ALLOWED_TAGS = new Set([
 const VOID_TAGS = new Set(['br']);
 
 /**
+ * Strips conservative trailing stray HTML tag letters left by upstream source typos
+ * (e.g. Ibn Kathir 2:54 ending in `...were also forgiven." p`).
+ * Only matches a lone `p` or `br` preceded by closing punctuation/quote + whitespace
+ * at the very end of the string or right before `</p>` / `</div>`.
+ */
+export function cleanTrailingStrayTags(text: string): string {
+  if (!text || typeof text !== 'string') return '';
+  return text.replace(/([”"'’.)?!۔।])\s+(?:p|br)\s*(?=$|<\/(?:p|div)>)/gi, '$1');
+}
+
+/**
  * Strict allowlist HTML sanitizer for external Tafsir payloads.
  * Pure JS/TS so it runs identically in Vercel Serverless, Node tests, and client fallback.
  */
@@ -43,11 +54,13 @@ export function sanitizeTafsirHtml(rawHtml: string): string {
     return VOID_TAGS.has(tag) ? '<br>' : `<${tag}>`;
   });
 
-  // Clean up redundant whitespace/breaks without altering Arabic/Urdu/Bengali glyphs.
-  return cleaned
+  // Clean up redundant whitespace/breaks and conservative trailing stray tag typos.
+  cleaned = cleaned
     .replace(/(?:<br>\s*){3,}/gi, '<br><br>')
     .replace(/\u00a0/g, ' ')
     .trim();
+
+  return cleanTrailingStrayTags(cleaned).trim();
 }
 
 export function htmlToPlainText(html: string): string {

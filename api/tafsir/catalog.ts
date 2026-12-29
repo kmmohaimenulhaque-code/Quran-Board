@@ -1,11 +1,12 @@
 import {
+  EXTRA_JALALAYN_EDITIONS,
   SHAN_E_NUZUL_SNAPSHOT,
   VERIFIED_QF_CATALOG_SNAPSHOT,
   groupEditionsByBook,
   normalizeUpstreamTafsirResource,
   type TafsirEditionRecord
-} from '../_lib/catalog-data';
-import { resolveQfUpstreamAuth, setCorsHeaders } from '../_lib/qf-auth';
+} from '../_lib/catalog-data.js';
+import { resolveQfUpstreamAuth, setCorsHeaders } from '../_lib/qf-auth.js';
 
 interface VercelReq {
   method?: string;
@@ -28,7 +29,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
 
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
 
-  let editions: TafsirEditionRecord[] = VERIFIED_QF_CATALOG_SNAPSHOT;
+  let baseEditions: TafsirEditionRecord[] = VERIFIED_QF_CATALOG_SNAPSHOT;
   let sourceMode: 'qf_oauth' | 'public_v4' | 'snapshot' = 'snapshot';
 
   try {
@@ -51,23 +52,33 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
 
       if (Array.isArray(payload.tafsirs) && payload.tafsirs.length > 0) {
         const mappedSource = auth.mode === 'qf_oauth' ? 'qf' : 'public_v4';
-        editions = payload.tafsirs.map((item) => normalizeUpstreamTafsirResource(item, mappedSource));
+        baseEditions = payload.tafsirs.map((item) => normalizeUpstreamTafsirResource(item, mappedSource));
         sourceMode = auth.mode;
       }
     }
   } catch {
-    // Gracefully return verified snapshot catalog if upstream is unreachable.
+    // Graceful fallback: NEVER return 500 to client.
     sourceMode = 'snapshot';
   }
 
+  // Merge Tafsir al-Jalalayn (ar, en, id) without duplicating IDs.
+  const seenIds = new Set(baseEditions.map((e) => String(e.id)));
+  const mergedEditions = [...baseEditions];
+  for (const extra of EXTRA_JALALAYN_EDITIONS) {
+    if (!seenIds.has(String(extra.id))) {
+      mergedEditions.push(extra);
+      seenIds.add(String(extra.id));
+    }
+  }
+
   res.status(200).json({
-    version: '2.8.0',
+    version: '2.8.1',
     sourceMode,
     fetchedAt: new Date().toISOString(),
     resyncIntervalDays: 7,
-    editionCount: editions.length,
-    books: groupEditionsByBook(editions),
-    editions,
+    editionCount: mergedEditions.length,
+    books: groupEditionsByBook(mergedEditions),
+    editions: mergedEditions,
     shanENuzul: groupEditionsByBook(SHAN_E_NUZUL_SNAPSHOT)
   });
 }

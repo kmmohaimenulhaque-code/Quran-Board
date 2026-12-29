@@ -1,4 +1,5 @@
 import {
+  EXTRA_JALALAYN_EDITIONS,
   SHAN_E_NUZUL_SNAPSHOT,
   VERIFIED_QF_CATALOG_SNAPSHOT,
   getEditionDirection,
@@ -7,13 +8,19 @@ import {
   type TafsirEditionRecord,
   type TafsirSourceType
 } from '../../api/_lib/catalog-data';
-import { buildTafsirPreview, sanitizeTafsirHtml } from '../../api/_lib/sanitize-tafsir';
+import {
+  buildTafsirPreview,
+  cleanTrailingStrayTags,
+  sanitizeTafsirHtml
+} from '../../api/_lib/sanitize-tafsir';
 
 export type { TafsirBookGroup, TafsirEditionRecord, TafsirSourceType };
 export {
+  EXTRA_JALALAYN_EDITIONS,
   SHAN_E_NUZUL_SNAPSHOT,
   VERIFIED_QF_CATALOG_SNAPSHOT,
   buildTafsirPreview,
+  cleanTrailingStrayTags,
   getEditionDirection,
   groupEditionsByBook,
   sanitizeTafsirHtml
@@ -23,6 +30,7 @@ export const TAFSIR_API_BASE = 'https://quran-board.vercel.app/api/tafsir';
 export const TAFSIR_RESYNC_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days (QF policy)
 export const TAFSIR_BOOKMARKS_STORAGE_KEY = 'quran-board-tafsir-bookmarks-v1';
 export const TAFSIR_LAST_SELECTION_KEY = 'quran-board-tafsir-last-v1';
+export const AL_WAHIDI_KNOWN_GAPS = new Set(['2:218']);
 
 export interface TafsirCatalogPayload {
   version: string;
@@ -41,11 +49,12 @@ export interface TafsirAyahResponse {
   languageCode: string;
   direction: 'ltr' | 'rtl';
   found: boolean;
-  emptyReason?: 'dataset_pending' | 'no_report' | 'offline' | 'error';
+  emptyReason?: 'dataset_pending' | 'no_report' | 'known_gap' | 'offline' | 'error';
   previewText: string;
   fullHtml: string;
   isTruncated: boolean;
   attribution: string;
+  licenseNote?: string;
   source: TafsirSourceType;
   fetchedAt: string;
   grading?: string;
@@ -70,17 +79,31 @@ export interface LastTafsirSelection {
   languageCode: string;
 }
 
+interface BundledAsbabJson {
+  editionId: string;
+  languageCode: string;
+  direction: 'rtl';
+  source: TafsirSourceType;
+  attribution: string;
+  totalAyahs: number;
+  uniqueEntries: number;
+  entries: Record<string, string>;
+  ayahToEntry: Record<string, string>;
+}
+
 let inMemoryCatalog: TafsirCatalogPayload | null = null;
+let bundledAsbabArCache: BundledAsbabJson | null = null;
 
 function buildFallbackCatalog(): TafsirCatalogPayload {
+  const merged = [...VERIFIED_QF_CATALOG_SNAPSHOT, ...EXTRA_JALALAYN_EDITIONS];
   return {
-    version: '2.8.0',
+    version: '2.8.1',
     sourceMode: 'bundled',
     fetchedAt: new Date().toISOString(),
     resyncIntervalDays: 7,
-    editionCount: VERIFIED_QF_CATALOG_SNAPSHOT.length,
-    books: groupEditionsByBook(VERIFIED_QF_CATALOG_SNAPSHOT),
-    editions: VERIFIED_QF_CATALOG_SNAPSHOT,
+    editionCount: merged.length,
+    books: groupEditionsByBook(merged),
+    editions: merged,
     shanENuzul: groupEditionsByBook(SHAN_E_NUZUL_SNAPSHOT)
   };
 }
@@ -136,31 +159,179 @@ export async function loadTafsirCatalog(forceRefresh = false): Promise<TafsirCat
   return fallback;
 }
 
-export async function fetchAyahTafsirOnline(
+async function loadBundledAsbabArabic(): Promise<BundledAsbabJson | null> {
+  if (bundledAsbabArCache) return bundledAsbabArCache;
+  if (typeof fetch !== 'function') return null;
+  try {
+    const res = await fetch('/tafsir/asbab-al-nuzul-ar.json', { headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as BundledAsbabJson;
+    if (data && data.entries && data.ayahToEntry) {
+      bundledAsbabArCache = data;
+      return data;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function fetchSpa5kDirect(
   key: string,
+  slug: string,
   edition: TafsirEditionRecord
 ): Promise<TafsirAyahResponse> {
+  const [surahStr, ayahStr] = key.split(':');
+  const surahNum = Number(surahStr);
+  const ayahNum = Number(ayahStr);
   const editionId = String(edition.id);
 
-  // Honest Shan-e-Nuzul empty state until licensed Al-Wahidi dataset is connected.
-  if (edition.isShanENuzul || editionId.startsWith('asbab-al-wahidi-')) {
+  try {
+    const url = `https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${slug}/${surahNum}.json`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) {
+      return {
+        key,
+        editionId,
+        languageCode: edition.languageCode,
+        direction: edition.direction,
+        found: false,
+        emptyReason: res.status === 404 ? 'no_report' : 'offline',
+        previewText: '',
+        fullHtml: '',
+        isTruncated: false,
+        attribution: edition.attribution,
+        licenseNote: edition.licenseNote,
+        source: edition.source,
+        fetchedAt: new Date().toISOString()
+      };
+    }
+
+    const payload = (await res.json()) as
+      | Array<{ ayah?: number; text?: string }>
+      | { ayahs?: Array<{ ayah?: number; text?: string }> };
+    const items = Array.isArray(payload) ? payload : payload.ayahs ?? [];
+    const hit = items.find((item) => Number(item.ayah) === ayahNum);
+    const fullHtml = sanitizeTafsirHtml(hit?.text ?? '');
+
+    if (!fullHtml) {
+      return {
+        key,
+        editionId,
+        languageCode: edition.languageCode,
+        direction: edition.direction,
+        found: false,
+        emptyReason: 'no_report',
+        previewText: '',
+        fullHtml: '',
+        isTruncated: false,
+        attribution: edition.attribution,
+        licenseNote: edition.licenseNote,
+        source: edition.source,
+        fetchedAt: new Date().toISOString()
+      };
+    }
+
+    const { previewText, isTruncated } = buildTafsirPreview(fullHtml, 420);
+    return {
+      key,
+      editionId,
+      languageCode: edition.languageCode,
+      direction: edition.direction,
+      found: true,
+      previewText,
+      fullHtml,
+      isTruncated,
+      attribution: edition.attribution,
+      licenseNote: edition.licenseNote,
+      source: edition.source,
+      fetchedAt: new Date().toISOString()
+    };
+  } catch {
     return {
       key,
       editionId,
       languageCode: edition.languageCode,
       direction: edition.direction,
       found: false,
-      emptyReason: 'dataset_pending',
+      emptyReason: 'offline',
       previewText: '',
       fullHtml: '',
       isTruncated: false,
       attribution: edition.attribution,
-      source: 'bundled',
+      licenseNote: edition.licenseNote,
+      source: edition.source,
+      fetchedAt: new Date().toISOString()
+    };
+  }
+}
+
+export async function fetchAyahTafsirOnline(
+  key: string,
+  edition: TafsirEditionRecord
+): Promise<TafsirAyahResponse> {
+  const editionId = String(edition.id);
+
+  // Known absent ayah in both Arabic & English Al-Wahidi datasets (2:218) — label honestly.
+  if (edition.isShanENuzul && AL_WAHIDI_KNOWN_GAPS.has(key)) {
+    return {
+      key,
+      editionId,
+      languageCode: edition.languageCode,
+      direction: edition.direction,
+      found: false,
+      emptyReason: 'known_gap',
+      previewText: '',
+      fullHtml: '',
+      isTruncated: false,
+      attribution: edition.attribution,
+      licenseNote: edition.licenseNote,
+      source: edition.source,
       fetchedAt: new Date().toISOString()
     };
   }
 
-  // 1. Try serverless proxy endpoint (/api/tafsir/ayah).
+  // 1. Arabic Al-Wahidi is bundled offline (564 ayahs, Quranpedia licence-clean).
+  if (editionId === 'asbab-al-wahidi-ar') {
+    const bundled = await loadBundledAsbabArabic();
+    if (bundled) {
+      const eid = bundled.ayahToEntry[key];
+      const rawText = eid ? bundled.entries[eid] ?? '' : '';
+      const fullHtml = sanitizeTafsirHtml(rawText);
+      if (!fullHtml) {
+        return {
+          key,
+          editionId,
+          languageCode: 'ar',
+          direction: 'rtl',
+          found: false,
+          emptyReason: 'no_report',
+          previewText: '',
+          fullHtml: '',
+          isTruncated: false,
+          attribution: edition.attribution,
+          source: 'quranpedia',
+          fetchedAt: new Date().toISOString()
+        };
+      }
+      const { previewText, isTruncated } = buildTafsirPreview(fullHtml, 420);
+      return {
+        key,
+        editionId,
+        languageCode: 'ar',
+        direction: 'rtl',
+        found: true,
+        previewText,
+        fullHtml,
+        isTruncated,
+        attribution: edition.attribution,
+        source: 'quranpedia',
+        fetchedAt: new Date().toISOString()
+      };
+    }
+  }
+
+  // 2. Try serverless proxy endpoint (/api/tafsir/ayah).
   for (const base of getApiBaseCandidates()) {
     try {
       const url = `${base}/ayah?key=${encodeURIComponent(key)}&edition=${encodeURIComponent(editionId)}`;
@@ -170,15 +341,56 @@ export async function fetchAyahTafsirOnline(
       if (!contentType.includes('application/json')) continue;
       const data = (await res.json()) as TafsirAyahResponse;
       if (data && typeof data.fullHtml === 'string') {
+        if (data.found) {
+          const cleaned = sanitizeTafsirHtml(data.fullHtml);
+          const { previewText, isTruncated } = buildTafsirPreview(cleaned, 420);
+          return { ...data, fullHtml: cleaned, previewText, isTruncated };
+        }
         return data;
       }
     } catch {
-      // Fall through to next candidate or direct public v4 read.
+      // Fall through to direct fallback.
     }
   }
 
-  // 2. Graceful direct read from public Quran.com v4 API (same edition IDs, sanitized client-side)
-  // so local Vite dev & pre-key testing work seamlessly before Vercel QF keys are added.
+  // 3. Direct client fallbacks for Jalalayn & English Al-Wahidi.
+  if (editionId === 'asbab-al-wahidi-en') {
+    return fetchSpa5kDirect(key, 'en-asbab-al-nuzul-by-al-wahidi', edition);
+  }
+  if (editionId === 'jalalayn-en') {
+    return fetchSpa5kDirect(key, 'en-al-jalalayn', edition);
+  }
+  if (editionId === 'jalalayn-id') {
+    return fetchSpa5kDirect(key, 'in-tafsir-jalalayn', edition);
+  }
+  if (editionId === 'jalalayn-ar') {
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/ayah/${encodeURIComponent(key)}/ar.jalalayn`);
+      if (res.ok) {
+        const payload = (await res.json()) as { data?: { text?: string } };
+        const fullHtml = sanitizeTafsirHtml(payload.data?.text ?? '');
+        const { previewText, isTruncated } = buildTafsirPreview(fullHtml, 420);
+        return {
+          key,
+          editionId,
+          languageCode: 'ar',
+          direction: 'rtl',
+          found: fullHtml.length > 0,
+          emptyReason: fullHtml.length > 0 ? undefined : 'no_report',
+          previewText,
+          fullHtml,
+          isTruncated,
+          attribution: edition.attribution,
+          source: 'alquran_cloud',
+          fetchedAt: new Date().toISOString()
+        };
+      }
+    } catch {
+      // Offline.
+    }
+  }
+
+  // 4. Direct read from public Quran.com v4 API for numeric QF editions.
   try {
     const directUrl = `https://api.quran.com/api/v4/tafsirs/${encodeURIComponent(editionId)}/by_ayah/${encodeURIComponent(key)}`;
     const directRes = await fetch(directUrl, { headers: { Accept: 'application/json' } });
@@ -216,6 +428,7 @@ export async function fetchAyahTafsirOnline(
     fullHtml: '',
     isTruncated: false,
     attribution: edition.attribution,
+    licenseNote: edition.licenseNote,
     source: edition.source,
     fetchedAt: new Date().toISOString()
   };

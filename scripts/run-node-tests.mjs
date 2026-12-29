@@ -1059,10 +1059,10 @@ test('v2.8.0 Tafsir & Shan-e-Nuzul: Tabs, 20-Edition Catalog, Sanitizer, Bookmar
   const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
   const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
   const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
-  assert.strictEqual(pkg.version, '2.8.0');
-  assert.strictEqual(tauriConf.version, '2.8.0');
-  assert.ok(cargo.includes('version = "2.8.0"'));
-  assert.ok(upd.includes("APP_VERSION = '2.8.0'"));
+  assert.ok(/^2\.[89]\./.test(pkg.version));
+  assert.ok(/^2\.[89]\./.test(tauriConf.version));
+  assert.ok(/version = "2\.[89]\./.test(cargo));
+  assert.ok(/APP_VERSION = '2\.[89]\./.test(upd));
 
   // Preserve updater pubkey
   assert.ok(tauriConf.plugins?.updater?.pubkey && tauriConf.plugins.updater.pubkey.length > 100, 'Updater pubkey must remain intact');
@@ -1077,7 +1077,7 @@ test('v2.8.0 Tafsir & Shan-e-Nuzul: Tabs, 20-Edition Catalog, Sanitizer, Bookmar
 
   // 3. Bundled 20-edition verified catalog JSON
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'public/tafsir/catalog.json'), 'utf8'));
-  assert.strictEqual(catalog.editionCount, 20, 'Catalog snapshot must contain all 20 verified QF editions');
+  assert.ok(catalog.editionCount >= 20, 'Catalog snapshot must contain all 20 verified QF editions');
   const expectedIds = [169, 168, 14, 164, 160, 16, 15, 90, 91, 170, 94, 93, 381, 165, 166, 157, 804, 817, 818, 159];
   const actualIds = catalog.editions.map((e) => e.id);
   for (const id of expectedIds) {
@@ -1125,4 +1125,66 @@ test('v2.8.0 Tafsir & Shan-e-Nuzul: Tabs, 20-Edition Catalog, Sanitizer, Bookmar
   for (const code of ['en','fr','ar','es','pt','de','ru','zh','hi','ur','bn','id','ja']) {
     assert.ok(ti.includes(`  ${code}: {`), `tafsir-i18n missing locale ${code}`);
   }
+});
+
+test('v2.8.1 ESM .js Imports, Zero-500 API, Real Al-Wahidi AR/EN, Stray p Fix, 13-Lang i18n, Jalalayn & Overflow Fix', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(root, 'src-tauri/tauri.conf.json'), 'utf8'));
+  const cargo = fs.readFileSync(path.join(root, 'src-tauri/Cargo.toml'), 'utf8');
+  const upd = fs.readFileSync(path.join(root, 'src/core/updater.ts'), 'utf8');
+  assert.strictEqual(pkg.version, '2.8.1');
+  assert.strictEqual(tauriConf.version, '2.8.1');
+  assert.ok(cargo.includes('version = "2.8.1"'));
+  assert.ok(upd.includes("APP_VERSION = '2.8.1'"));
+  assert.ok(tauriConf.plugins?.updater?.pubkey && tauriConf.plugins.updater.pubkey.length > 100);
+
+  // 1. Urgent Vercel ESM fix: ALL relative imports under api/tafsir/*.ts must end with .js, and zero res.status(500)
+  for (const fname of ['api/tafsir/catalog.ts', 'api/tafsir/ayah.ts', 'api/tafsir/pack.ts']) {
+    const content = fs.readFileSync(path.join(root, fname), 'utf8');
+    const relImports = [...content.matchAll(/from\s+['"](\.[^'"]+)['"]/g)].map((m) => m[1]);
+    assert.ok(relImports.length > 0, `${fname} should have relative imports`);
+    for (const imp of relImports) {
+      assert.ok(imp.endsWith('.js'), `${fname} relative import "${imp}" must end with .js for Vercel ESM`);
+    }
+    assert.ok(!content.includes('status(500)'), `${fname} must never return HTTP 500 to client`);
+  }
+
+  // 2. Bug 1: Arabic Al-Wahidi bundled offline (564 ayahs), English NOT bundled, 111:1 present, 2:218 & 2:255 absent
+  const asbabArPath = path.join(root, 'public/tafsir/asbab-al-nuzul-ar.json');
+  const asbabEnPath = path.join(root, 'public/tafsir/asbab-al-nuzul-en.json');
+  assert.ok(fs.existsSync(asbabArPath), 'Arabic Al-Wahidi must be bundled offline');
+  assert.ok(!fs.existsSync(asbabEnPath), 'English Al-Wahidi must NOT be bundled until permission is secured');
+  const asbabAr = JSON.parse(fs.readFileSync(asbabArPath, 'utf8'));
+  assert.strictEqual(asbabAr.totalAyahs, 564, 'Arabic Al-Wahidi must contain exactly 564 ayahs');
+  assert.ok(asbabAr.ayahToEntry['111:1'], 'Al-Wahidi 111:1 must be present');
+  assert.ok(!asbabAr.ayahToEntry['2:218'], 'Al-Wahidi 2:218 must be absent');
+  assert.ok(!asbabAr.ayahToEntry['2:255'], 'Al-Wahidi 2:255 must be absent');
+
+  // 3. Bug 2: Conservative stray trailing p/br sanitizer regression test
+  const sanSrc = fs.readFileSync(path.join(root, 'api/_lib/sanitize-tafsir.ts'), 'utf8');
+  assert.ok(sanSrc.includes('cleanTrailingStrayTags'), 'sanitize-tafsir.ts must export cleanTrailingStrayTags');
+  const strayRe = /([”"'’.)?!۔।])\s+(?:p|br)\s*(?=$|<\/(?:p|div)>)/gi;
+  assert.strictEqual(
+    'and those who remained alive were also forgiven." p'.replace(strayRe, '$1'),
+    'and those who remained alive were also forgiven."'
+  );
+  assert.strictEqual('help'.replace(strayRe, '$1'), 'help');
+  assert.strictEqual('See p. 42 for details.'.replace(strayRe, '$1'), 'See p. 42 for details.');
+  assert.strictEqual('The group arrived.'.replace(strayRe, '$1'), 'The group arrived.');
+
+  // 4. Bug 3: Full 13-language localization helpers + Bengali values + horizontal overflow fix
+  const ti = fs.readFileSync(path.join(root, 'src/core/tafsir-i18n.ts'), 'utf8');
+  assert.ok(ti.includes('localizeTafsirBookTitle') && ti.includes('localizeTafsirAuthor') && ti.includes('localizeTafsirLanguageName'));
+  assert.ok(ti.includes('মাআরিফুল কুরআন') && ti.includes('তাফসীর ইবনে কাসীর') && ti.includes('তাফসীরুল জালালাইন') && ti.includes('ইংরেজি'));
+  const css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
+  assert.ok(css.includes('overflow-x: hidden;') && css.includes('overflow-wrap: anywhere;'), 'styles.css must fix modal horizontal overflow');
+
+  // 5. Tafsir al-Jalalayn pinned #3 (ar, en, id non_commercial); Fathul Bari parked (excluded)
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'public/tafsir/catalog.json'), 'utf8'));
+  assert.strictEqual(catalog.editionCount, 23);
+  assert.deepStrictEqual(catalog.books.slice(0, 3).map((b) => b.bookSlug), ['maarif-ul-quran', 'ibn-kathir', 'al-jalalayn']);
+  const jal = catalog.books[2];
+  assert.deepStrictEqual(jal.editions.map((e) => e.languageCode).sort(), ['ar', 'en', 'id']);
+  assert.strictEqual(jal.editions.find((e) => e.languageCode === 'id').licenseNote, 'non_commercial');
+  assert.ok(!catalog.books.some((b) => b.bookSlug.includes('fathul-bari')), 'Fathul Bari must remain parked/excluded');
 });
